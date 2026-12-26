@@ -4,16 +4,16 @@ Open `/admin` and log in. The first admin is created from `ADMIN_USERNAME` / `AD
 
 ## Questions
 
-Every game except Snowball Showdown and Chimney Drop draws its content from the database, and so does the TV's news ticker. Pick a game on the left to see its items.
+Every game except Snowball Showdown and Chimney Drop draws its content from the database, and so does the TV's news ticker. Pick a game (the list on the left, or the dropdown on a phone) to see its items. Filter by edition and search from the bar above the list; the line under it counts how many items match and how many are on.
 
-- **Add item**: the form's labels change per game and explain each field (for example, quiz questions need a correct answer plus at least 3 wrong answers, and Fibbing Elves facts need a `___` blank).
-- **Turn off / Turn on**: hides an item from games without deleting it.
-- **Delete**: removes it for good.
-- **Export JSON / Import JSON**: back up a game's content, or bulk-load your own. When importing you choose between *replace all* and *add to existing*. The format is an array of:
+- **+ Add**: the form's labels change per game and explain each field (for example, quiz questions need a correct answer plus at least 3 wrong answers, and Fibbing Elves facts need a `___` blank).
+- **The switch** on each row turns an item on or off in games without deleting it. It saves straight away.
+- **Edit** (or tap the question) opens the item. **Delete** is inside the edit form and removes it for good.
+- **More → Export JSON / Import JSON**: back up a game's content, or bulk-load your own. When importing you choose between *replace all* and *add to existing*. The format is an array of:
   ```json
-  { "prompt": "…", "answer": "…", "alternates": ["…"], "note": "…", "tags": ["…"], "enabled": true }
+  { "prompt": "…", "answer": "…", "alternates": ["…"], "note": "…", "tags": ["…"], "editions": ["christmas"], "enabled": true }
   ```
-- **Restore starter items**: re-adds any built-in items you deleted.
+- **More → Restore starter items**: re-adds any built-in items you deleted.
 
 Inside a party, content isn't repeated until a game runs out of unseen items. Edits take effect for the *next* game that starts.
 
