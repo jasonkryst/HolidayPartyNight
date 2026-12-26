@@ -24,8 +24,8 @@ public static class RequestLogging
             await next();
             var elapsed = Stopwatch.GetElapsedTime(started);
             var status = ctx.Response.StatusCode;
-            var method = ctx.Request.Method;
-            var path = ctx.Request.Path.Value;
+            var method = LogSafe.Text(ctx.Request.Method, 10);
+            var path = LogSafe.Text(ctx.Request.Path.Value);
             var ms = (int)elapsed.TotalMilliseconds;
             if (status >= 500)
                 log.LogError("{Method} {Path} → {Status} in {Ms} ms", method, path, status, ms);
@@ -53,12 +53,12 @@ public static class RequestLogging
             // A malformed request (bad JSON, wrong types) is the caller's mistake, not a server error.
             if (feature?.Error is BadHttpRequestException bad)
             {
-                log.LogWarning("Bad request on {Method} {Path}: {Reason}", ctx.Request.Method, feature.Path, bad.Message);
+                log.LogWarning("Bad request on {Method} {Path}: {Reason}", LogSafe.Text(ctx.Request.Method, 10), LogSafe.Text(feature.Path), LogSafe.Text(bad.Message, 300));
                 ctx.Response.StatusCode = bad.StatusCode;
                 await ctx.Response.WriteAsJsonAsync(new { error = "That request didn't make sense to the server.", traceId });
                 return;
             }
-            log.LogError(feature?.Error, "Unhandled exception on {Method} {Path} (trace {TraceId})", ctx.Request.Method, feature?.Path, traceId);
+            log.LogError(feature?.Error, "Unhandled exception on {Method} {Path} (trace {TraceId})", LogSafe.Text(ctx.Request.Method, 10), LogSafe.Text(feature?.Path), traceId);
             ctx.Response.StatusCode = StatusCodes.Status500InternalServerError;
             await ctx.Response.WriteAsJsonAsync(new { error = "Something went wrong on the server.", traceId });
         }));

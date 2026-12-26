@@ -30,7 +30,7 @@ When something throws, the browser gets `{ "error": "Something went wrong on the
 
 ### What phones send (and don't)
 
-Phones and TVs report to `POST /api/client-log`. A report holds the kind of problem, the error message and stack, the page path with the room code masked (`/join/····`) and the kind of device (Phone, TV, Admin). It never includes names, notes, answers or anything else a player typed. The endpoint is anonymous, limited to 30 reports a minute per IP address, and capped in size; control characters are stripped so a report can't forge log lines. Each page load sends at most 25 reports and skips repeats of the same error for a minute.
+Phones and TVs report to `POST /api/client-log`. A report holds the kind of problem, the error message and stack, the page path with the room code masked (`/join/····`) and the kind of device (Phone, TV, Admin). It never includes names, notes, answers or anything else a player typed. The endpoint is anonymous, limited to 30 reports a minute per IP address, and capped in size. Every outside value (reports, request paths, route ids, hub commands) goes through `LogSafe`, which turns line breaks into ⏎ and drops control characters, so nothing can forge a log line. Admin → Logs shows the ⏎ as line breaks again. Each page load sends at most 25 reports and skips repeats of the same error for a minute.
 
 ## Tuning
 

@@ -75,7 +75,8 @@ export function LogsAdmin() {
               <time dateTime={e.time}>{new Date(e.time).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' })}</time>
               <span className="logs__cat">{e.category}</span>
             </div>
-            <p className="logs__msg">{e.message}</p>
+            {/* The server flattens line breaks to ⏎ so nothing can forge a log line; show them as lines here. */}
+            <p className="logs__msg">{e.message.replaceAll(' ⏎ ', '\n')}</p>
             {e.exception && (
               <details className="logs__ex">
                 <summary>Details</summary>

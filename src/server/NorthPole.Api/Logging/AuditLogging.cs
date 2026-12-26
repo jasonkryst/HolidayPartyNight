@@ -16,14 +16,15 @@ public static class AuditLogging
             var http = ctx.HttpContext;
             if (HttpMethods.IsGet(http.Request.Method) || HttpMethods.IsHead(http.Request.Method)) return result;
             var log = http.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(LogCategories.Audit);
-            var admin = http.User.Identity?.Name ?? "?";
-            var route = (http.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? http.Request.Path.Value;
-            var ids = string.Join(", ", http.Request.RouteValues.Select(kv => $"{kv.Key}={kv.Value}"));
+            var admin = LogSafe.Text(http.User.Identity?.Name ?? "?", 60);
+            var method = LogSafe.Text(http.Request.Method, 10);
+            var route = LogSafe.Text((http.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? http.Request.Path.Value);
+            var ids = LogSafe.Text(string.Join(", ", http.Request.RouteValues.Select(kv => $"{kv.Key}={kv.Value}")));
             var status = (result as IStatusCodeHttpResult)?.StatusCode ?? http.Response.StatusCode;
             if (status >= 400)
-                log.LogWarning("Admin {Admin}: {Method} {Route} {Ids} refused ({Status})", admin, http.Request.Method, route, ids, status);
+                log.LogWarning("Admin {Admin}: {Method} {Route} {Ids} refused ({Status})", admin, method, route, ids, status);
             else
-                log.LogInformation("Admin {Admin}: {Method} {Route} {Ids}", admin, http.Request.Method, route, ids);
+                log.LogInformation("Admin {Admin}: {Method} {Route} {Ids}", admin, method, route, ids);
             return result;
         });
         return group;

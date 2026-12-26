@@ -39,7 +39,7 @@ public sealed class HubLogging(ConnectionRegistry registry, RoomManager rooms, I
                 _log.LogInformation("{Method} refused: {Error}", ctx.HubMethodName, Error(result));
                 break;
             case nameof(GameHub.Command):
-                var command = ctx.HubMethodArguments.Count > 0 ? ctx.HubMethodArguments[0] as string : null;
+                var command = ctx.HubMethodArguments.Count > 0 && ctx.HubMethodArguments[0] is string c ? LogSafe.Text(c, 40) : null;
                 var (room, who) = Describe(ctx.Context.ConnectionId);
                 if (result is string error)
                     _games.LogInformation("Command {Command} from {Who} in room {Room} refused: {Error}", command, who, room ?? "-", error);
@@ -74,7 +74,7 @@ public sealed class HubLogging(ConnectionRegistry registry, RoomManager rooms, I
         if (info is null) return (null, "unjoined connection");
         if (info.Role == ClientRole.Host) return (info.RoomCode, "TV");
         var name = info.PlayerId is { } id ? rooms.Find(info.RoomCode)?.Players.FirstOrDefault(p => p.Id == id)?.Name : null;
-        return (info.RoomCode, name is null ? "a player" : $"player {name}");
+        return (info.RoomCode, name is null ? "a player" : $"player {LogSafe.Text(name, 40)}");
     }
 
     private static bool Ok(object? result) => result?.GetType().GetProperty("ok")?.GetValue(result) is true;

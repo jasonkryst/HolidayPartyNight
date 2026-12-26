@@ -17,9 +17,10 @@ public static class ClientLogEndpoints
         {
             var kind = req.Kind is { } k && Kinds.Contains(k) ? k : "error";
             var log = loggers.CreateLogger(LogCategories.Client);
-            var message = Clip(req.Message, 500) ?? "(no message)";
-            var page = Clip(req.Page, 120) ?? "?";
-            var device = Clip(req.Device, 40) ?? "?";
+            var message = LogSafe.Text(req.Message, 500) is { Length: > 0 } m ? m : "(no message)";
+            var page = LogSafe.Text(req.Page, 120) is { Length: > 0 } pg ? pg : "?";
+            var device = LogSafe.Text(req.Device, 40) is { Length: > 0 } d ? d : "?";
+            var stack = LogSafe.Text(req.Stack, 1500);
             switch (kind)
             {
                 case "reconnected":
@@ -30,19 +31,10 @@ public static class ClientLogEndpoints
                     break;
                 default:
                     var what = kind switch { "render" => "a screen crash", "rejection" => "an unhandled async error", _ => "an error" };
-                    log.LogWarning("{Device} on {Page} hit {What}: {Message}{Stack}", device, page, what, message,
-                        Clip(req.Stack, 1500) is { } stack ? "\n" + stack : "");
+                    log.LogWarning("{Device} on {Page} hit {What}: {Message} {Stack}", device, page, what, message, stack);
                     break;
             }
             return Results.NoContent();
         }).RequireRateLimiting("client-log").DisableAntiforgery();
-    }
-
-    /// <summary>Trim, strip control characters (no forged log lines) and cap the length.</summary>
-    private static string? Clip(string? s, int max)
-    {
-        if (string.IsNullOrWhiteSpace(s)) return null;
-        var clean = new string(s.Where(c => c == '\n' || !char.IsControl(c)).ToArray()).Trim();
-        return clean.Length <= max ? clean : clean[..max] + "…";
     }
 }
