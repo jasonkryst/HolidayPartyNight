@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import type { GameInfo } from '../lib/types'
 import { CONTENT_FIELDS } from './contentFields'
@@ -78,16 +78,29 @@ export function ContentAdmin() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Save failed.') }
   }
 
+  // Flip in place (the list is sorted by last change, so reloading would make the row jump to the top).
   const toggle = async (e: Entry) => {
-    await api(`/api/admin/content/${e.id}`, { method: 'PUT', json: { ...fromDraft(toDraft(e)), enabled: !e.enabled } })
-    await refresh(e.enabled ? 'Turned off.' : 'Turned on.')
+    const flip = (on: boolean) => setItems((xs) => xs.map((x) => (x.id === e.id ? { ...x, enabled: on } : x)))
+    flip(!e.enabled)
+    try {
+      await api(`/api/admin/content/${e.id}`, { method: 'PUT', json: { ...fromDraft(toDraft(e)), enabled: !e.enabled } })
+      void loadSummary()
+    } catch (err) {
+      flip(e.enabled)
+      setError(err instanceof Error ? err.message : 'Could not change that item.')
+    }
   }
 
-  const remove = async (e: Entry) => {
-    if (!confirm(`Delete "${e.prompt}"? This can't be undone (you can turn it off instead).`)) return
-    await api(`/api/admin/content/${e.id}`, { method: 'DELETE' })
+  const remove = async (id: string, prompt: string) => {
+    if (!confirm(`Delete "${prompt}"? This can't be undone (you can turn it off instead).`)) return
+    await api(`/api/admin/content/${id}`, { method: 'DELETE' })
+    setDraft(null)
     await refresh('Deleted.')
   }
+
+  const formRef = useRef<HTMLFormElement>(null)
+  const openDraft = (d: Draft) => { setDraft(d); requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
+  const onCount = items.filter((e) => e.enabled).length
 
   const exportJson = async () => {
     const data = await api<unknown[]>(`/api/admin/content/export?gameType=${encodeURIComponent(game)}`)
@@ -125,14 +138,19 @@ export function ContentAdmin() {
       <section className="admin__panel">
         <div className="row">
           <h1 className="grow">{info?.game.icon} {info?.game.name}</h1>
-          {game !== 'snowball-showdown' && <button className="key key--gilt key--small" onClick={() => setDraft(empty(game, edition ? [edition] : []))}>Add item</button>}
+          <div className="admin__gamepick">
+            <select className="input" aria-label="Game" value={game} onChange={(e) => { setGame(e.target.value); setDraft(null) }}>
+              {summary.map((s) => <option key={s.game.id} value={s.game.id}>{s.game.icon} {s.game.name} ({edition ? s.byEdition?.[edition] ?? 0 : `${s.enabled}/${s.total}`})</option>)}
+            </select>
+          </div>
+          {game !== 'snowball-showdown' && <button className="key key--gilt key--small" onClick={() => openDraft(empty(game, edition ? [edition] : []))}>+ Add</button>}
         </div>
         {game === 'snowball-showdown' && <p className="muted">Snowball Showdown doesn't use any questions — nothing to edit here.</p>}
         {flash && <p className="admin__flash" role="status">{flash}</p>}
         {error && <p className="error" role="alert">{error}</p>}
 
         {draft && (
-          <form className="admin__form" onSubmit={(e) => { e.preventDefault(); void save() }}>
+          <form ref={formRef} className="admin__form" onSubmit={(e) => { e.preventDefault(); void save() }}>
             <h2>{draft.id ? 'Edit item' : 'New item'}</h2>
             <Field spec={spec.prompt} value={draft.prompt} onChange={(v) => setDraft({ ...draft, prompt: v })} multiline />
             {spec.answer && <Field spec={spec.answer} value={draft.answer} onChange={(v) => setDraft({ ...draft, answer: v })} />}
@@ -162,6 +180,7 @@ export function ContentAdmin() {
             <div className="row">
               <button className="key key--gilt key--small">Save</button>
               <button type="button" className="key key--ghost key--small" onClick={() => setDraft(null)}>Cancel</button>
+              {draft.id && <button type="button" className="key key--ghost key--small admin__danger" onClick={() => void remove(draft.id!, draft.prompt)}>Delete</button>}
             </div>
           </form>
         )}
@@ -176,29 +195,37 @@ export function ContentAdmin() {
                   {editions.map((ed) => <option key={ed.id} value={ed.id}>{ed.emoji} {ed.label}</option>)}
                 </select>
               )}
-              <button className="key key--ghost key--small" onClick={exportJson}>Export JSON</button>
-              <label className="key key--ghost key--small">
-                Import JSON
-                <input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importJson(f); e.target.value = '' }} />
-              </label>
-              <button className="key key--ghost key--small" onClick={async () => { const r = await api<{ added: number }>(`/api/admin/content/restore/${game}`, { method: 'POST' }); await refresh(`Restored ${r.added} starter items.`) }}>Restore starter items</button>
+              <details className="admin__more">
+                <summary className="key key--ghost key--small">More ▾</summary>
+                <div className="admin__menu">
+                  <button className="key key--ghost key--small key--block" onClick={exportJson}>Export JSON</button>
+                  <label className="key key--ghost key--small key--block">
+                    Import JSON
+                    <input type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importJson(f); e.target.value = '' }} />
+                  </label>
+                  <button className="key key--ghost key--small key--block" onClick={async () => { const r = await api<{ added: number }>(`/api/admin/content/restore/${game}`, { method: 'POST' }); await refresh(`Restored ${r.added} starter items.`) }}>Restore starter items</button>
+                </div>
+              </details>
             </div>
-            <table className="admin__table">
-              <thead><tr><th>{spec.prompt.label}</th>{spec.answer && <th>{spec.answer.label}</th>}<th>Status</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
+            <p className="muted small admin__count">{items.length} {items.length === 1 ? 'item' : 'items'}{q.trim() || edition ? ' match' : ''} · {onCount} on</p>
+            <table className="admin__table admin__table--content">
+              <thead><tr><th>{spec.prompt.label}</th>{spec.answer && <th>{spec.answer.label}</th>}<th>In games</th><th><span className="visually-hidden">Edit</span></th></tr></thead>
               <tbody>
                 {items.map((e) => (
                   <tr key={e.id} className={e.enabled ? '' : 'is-off'}>
-                    <td>
+                    <td className="admin__prompt" onClick={() => openDraft(toDraft(e))}>
                       {e.prompt}
                       {e.tags.length > 0 && <small className="admin__tags">{e.tags.join(', ')}</small>}
                       {editions.length > 1 && <small className="admin__edtags">{(e.editions ?? []).length === 0 ? 'Every edition' : e.editions.map(editionName).join(' · ')}</small>}
                     </td>
-                    {spec.answer && <td>{e.answer}</td>}
-                    <td>{e.enabled ? 'On' : 'Off'}</td>
+                    {spec.answer && <td className="admin__answer">{e.answer}</td>}
+                    <td className="admin__status">
+                      <button type="button" role="switch" aria-checked={e.enabled} aria-label={`Use "${e.prompt}" in games`} className="switch" onClick={() => void toggle(e)}>
+                        <span className="switch__knob" />
+                      </button>
+                    </td>
                     <td className="admin__actions">
-                      <button className="key key--ghost key--small" onClick={() => { setDraft(toDraft(e)); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Edit</button>
-                      <button className="key key--ghost key--small" onClick={() => toggle(e)}>{e.enabled ? 'Turn off' : 'Turn on'}</button>
-                      <button className="key key--ghost key--small" onClick={() => remove(e)}>Delete</button>
+                      <button className="key key--ghost key--small" onClick={() => openDraft(toDraft(e))}>Edit</button>
                     </td>
                   </tr>
                 ))}

@@ -4,21 +4,61 @@
 .admin__login { width: min(24rem, 100%); display: grid; gap: 1rem; }
 .admin__login h1 { font-size: var(--step-4); }
 .admin__loading { padding: 2rem; }
-.admin__bar { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; padding: 0.8rem 1.5rem; background: var(--pine); box-shadow: 0 2px 0 rgb(0 0 0 / 0.2); }
-.admin__brand { font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); color: var(--frost); text-decoration: none; }
-.admin__nav { display: flex; gap: 0.3rem; flex-wrap: wrap; flex: 1; }
-.admin__nav a { padding: 0.4rem 0.8rem; border-radius: 999px; color: var(--frost); text-decoration: none; font-weight: 700; }
+.admin__bar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 1rem; padding: 0.5rem 1rem;
+  background: var(--pine); box-shadow: 0 2px 0 rgb(0 0 0 / 0.2);
+}
+.admin__brand { flex: none; font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); color: var(--frost); text-decoration: none; white-space: nowrap; }
+.admin__brand small { font-family: var(--font-body, inherit); font-size: 0.65em; font-weight: 700; color: var(--kraft); text-transform: uppercase; letter-spacing: 0.08em; }
+.admin__nav {
+  flex: 1; min-width: 0; display: flex; gap: 0.2rem; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.admin__nav::-webkit-scrollbar { display: none; }
+.admin__nav a {
+  flex: none; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; padding: 0 0.8rem;
+  border-radius: 999px; color: var(--frost); text-decoration: none; font-weight: 700; white-space: nowrap;
+}
+.admin__nav a:hover { background: rgb(255 255 255 / 0.08); }
 .admin__nav a.active { background: var(--gilt); color: var(--ink); }
-.admin__me { display: flex; gap: 0.8rem; align-items: center; }
+.admin__me, .admin__more { position: relative; flex: none; }
+.admin__me summary, .admin__more summary { list-style: none; cursor: pointer; }
+.admin__me summary::-webkit-details-marker, .admin__more summary::-webkit-details-marker { display: none; }
+.admin__me summary {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--pine-lit); border: 2px solid var(--gilt); font-weight: 800; color: var(--frost);
+}
+.admin__menu {
+  position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 30; display: grid; gap: 0.4rem;
+  min-width: 13rem; max-width: min(18rem, 90vw); padding: 0.8rem; border-radius: var(--radius-m);
+  background: var(--pine-deep); border: 1px solid rgb(255 255 255 / 0.12); box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+}
+.admin__menu p { margin: 0; }
+.admin__menuname { font-weight: 700; overflow-wrap: anywhere; margin-bottom: 0.4rem !important; }
+.admin__danger { border-color: var(--cranberry) !important; color: #ffb4b4; margin-left: auto; }
+.admin__count { margin: -0.4rem 0 0; }
+.admin__gamepick { display: none; }
+.admin__prompt { cursor: pointer; }
+.admin__prompt:hover { color: var(--gilt); }
+.admin__status { width: 4.5rem; }
+/* On/off switch */
+.switch {
+  position: relative; width: 48px; height: 28px; flex: none; border-radius: 999px; border: 0; cursor: pointer;
+  background: rgb(255 255 255 / 0.18); transition: background 0.15s;
+}
+.switch[aria-checked="true"] { background: var(--leaf, #2f9e5a); }
+.switch__knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.15s; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+.switch[aria-checked="true"] .switch__knob { transform: translateX(20px); }
+.switch:focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
 .admin__main { padding: 1.5rem; max-width: 80rem; margin: 0 auto; }
 .admin__split { display: grid; grid-template-columns: 16rem 1fr; gap: 1.5rem; align-items: start; }
-.admin__games { display: grid; gap: 0.3rem; position: sticky; top: 1rem; }
+.admin__games { display: grid; gap: 0.3rem; position: sticky; top: 4.5rem; }
 .admin__game { display: flex; gap: 0.6rem; align-items: center; padding: 0.6rem 0.8rem; border: 0; border-radius: var(--radius-s); background: transparent; text-align: left; font-weight: 700; }
 .admin__game.is-on { background: var(--pine-lit); }
 .admin__game small { color: var(--kraft); }
 .admin__panel { display: grid; gap: 1rem; min-width: 0; }
 .admin__panel h1 { font-size: var(--step-3); }
-.admin__form { display: grid; gap: 0.9rem; padding: 1.2rem; border-radius: var(--radius-m); background: var(--pine); max-width: 44rem; }
+.admin__form { scroll-margin-top: 7.5rem; display: grid; gap: 0.9rem; padding: 1.2rem; border-radius: var(--radius-m); background: var(--pine); max-width: 44rem; }
 .admin__form h2 { font-size: var(--step-2); }
 .admin__form .input { font-size: var(--step-0); min-height: 44px; font-weight: 400; }
 .admin__form textarea.input { min-height: 5rem; resize: vertical; }
@@ -27,21 +67,41 @@
 .admin__flash { background: var(--leaf-deep); padding: 0.5rem 0.9rem; border-radius: var(--radius-s); font-weight: 700; justify-self: start; }
 .admin__table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
 .admin__table th, .admin__table td { padding: 0.55rem 0.6rem; text-align: left; vertical-align: top; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
-.admin__table th { color: var(--kraft); font-weight: 700; }
-.admin__table tr.is-off td { opacity: 0.5; }
+.admin__table th { color: var(--kraft); font-weight: 700; white-space: nowrap; }
+.admin__table tr.is-off td:not(.admin__status):not(.admin__actions) { opacity: 0.5; }
 .admin__tags { display: block; color: var(--ice); margin-top: 0.2rem; }
 .admin__actions { white-space: nowrap; text-align: right; }
 .admin__actions .key { min-height: 34px; padding: 0.2em 0.7em; font-size: var(--step--1); margin-left: 0.25rem; }
 .admin__player { display: inline-flex; align-items: center; gap: 0.25rem; margin-right: 0.8rem; white-space: nowrap; }
 @media (max-width: 800px) {
-  .admin__split { grid-template-columns: 1fr; }
-  .admin__games { position: static; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+  /* Phones: brand + account on one slim row, the tabs on their own swipeable row underneath. */
+  .admin__bar { flex-wrap: wrap; gap: 0.3rem 0.6rem; padding: 0.45rem 0.75rem 0.35rem; }
+  .admin__brand { flex: 1; font-size: var(--step-0); }
+  .admin__nav { order: 3; flex-basis: 100%; margin: 0 -0.75rem; padding: 0 0.75rem 0.1rem; }
+  .admin__nav a { min-height: 38px; padding: 0 0.7rem; font-size: var(--step--1); }
+  .admin__me summary { width: 36px; height: 36px; }
+  .admin__main { padding: 1rem 0.75rem 2rem; }
+  .admin__split { grid-template-columns: 1fr; gap: 0.8rem; }
+  .admin__games { display: none; }
+  .admin__gamepick { display: block; flex: 1; min-width: 0; }
+  .admin__panel > .row:first-child h1 { display: none; }
+  .admin__gamepick .input { min-height: 48px; font-size: var(--step-0); font-weight: 700; }
+  .admin__panel h1 { font-size: var(--step-2); }
+  .admin__tools { flex-wrap: nowrap; }
+  .admin__tools .admin__search { flex: 1; min-width: 0; max-width: none; }
+  .admin__tools .admin__select { max-width: 9rem; }
   .admin__table thead { display: none; }
   .admin__table tr { display: grid; padding: 0.5rem 0; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
-  .admin__table td { border: 0; padding: 0.2rem 0; }
-  .admin__actions { text-align: left; }
+  /* Questions: each item becomes a card row: text on the left, switch + Edit on the right. */
+  .admin__table--content tr { display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "q s e" "a s e"; align-items: center; column-gap: 0.6rem; padding: 0.6rem 0; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+  .admin__table td { border: 0; padding: 0.1rem 0; }
+  .admin__prompt { grid-area: q; }
+  .admin__answer { grid-area: a; color: var(--kraft); }
+  .admin__answer::before { content: '→ '; }
+  .admin__status { grid-area: s; width: auto; }
+  .admin__actions { grid-area: e; }
+  .admin__form { padding: 1rem; }
 }
-
 /* Game rules */
 .rules__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.9rem 1.2rem; }
 .rules__input { display: flex; align-items: center; gap: 0.5rem; }
