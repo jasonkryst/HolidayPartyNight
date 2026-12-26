@@ -1,0 +1,71 @@
+Holiday Party Night: Source-Available License (All Rights Reserved)
+
+Copyright (c) 2026 Jason Kryst. All rights reserved.
+
+This software and its source code, documentation, content (questions,
+prompts, words and other game text), artwork, sounds and published container
+images (together, the "Software") are made visible so they can be read and
+improved through contributions. The Software is NOT open source.
+
+1. WHAT YOU MAY DO
+
+   a. View the Software on GitHub.
+   b. Fork this repository on GitHub, and clone and run that fork on your own
+      computer, solely to develop and test a contribution that you submit back
+      to this repository as a pull request.
+
+2. WHAT YOU MAY NOT DO without the copyright holder's prior written permission
+
+   a. Use, run, deploy or host the Software, or any container image built from
+      it, for any purpose other than section 1(b), including for private,
+      personal, non-profit or commercial events or services.
+   b. Copy or reproduce the Software, in whole or in part, except as section
+      1(b) requires.
+   c. Distribute, publish, sublicense, sell, rent or lend the Software or any
+      part of it.
+   d. Modify the Software or create derivative works, except for a
+      contribution under section 1(b).
+   e. Use the names "Holiday Party Night", "North Pole Party Night" or
+      "Party Night", or the Software's look, in a way that suggests a
+      connection with, or endorsement by, the copyright holder.
+
+3. FORKS
+
+   A fork may be used only as section 1(b) allows. Do not use it, publish
+   builds of it or point others to it as a way to run the Software. Delete it
+   when you no longer need it to contribute.
+
+4. CONTRIBUTIONS
+
+   By submitting a contribution (code, content, art, documentation or any
+   other material) you:
+
+   a. confirm that you wrote it or otherwise have the right to submit it, and
+      that it does not knowingly infringe anyone else's rights; and
+   b. grant the copyright holder a perpetual, worldwide, non-exclusive,
+      royalty-free, irrevocable license to use, copy, modify, publish,
+      distribute, sublicense and relicense it, under any terms including
+      commercial ones, as part of the Software or otherwise.
+
+   You keep the copyright in your contribution. See CONTRIBUTING.md.
+
+5. THIRD-PARTY COMPONENTS
+
+   Third-party libraries, fonts and other components keep their own licenses
+   (for example, the fonts are under the SIL Open Font License, and npm and
+   NuGet packages under their stated licenses). This license does not change
+   them.
+
+6. TERMINATION
+
+   Any permission under this license ends automatically if you break its
+   terms. You must then stop all use and delete all copies, including forks.
+
+7. NO WARRANTY, NO LIABILITY
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+For permission beyond this license, open an issue on this repository asking
+how to contact the copyright holder.

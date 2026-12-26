@@ -115,3 +115,7 @@ docs/                  Architecture, deployment, admin guide, adding a game, des
 - [Game backlog](docs/game-backlog.md) and the [holiday epics](docs/epics/): what's next, and new editions
 
 The code keeps the `NorthPole.*` names from when this was a Christmas-only app. It's an internal name, and renaming it isn't worth the churn.
+
+## License
+
+**Source-available, all rights reserved.** You may read the code, and fork it only to send contributions back as pull requests. Using, hosting, copying or redistributing it, including the container images, needs written permission. See [LICENSE](LICENSE) and [CONTRIBUTING.md](CONTRIBUTING.md). Third-party libraries and fonts keep their own licenses.

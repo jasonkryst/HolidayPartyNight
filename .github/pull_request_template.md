@@ -14,3 +14,4 @@
 - [ ] Phone checked at 320×568, TV at 1280×610 and 3840×2160 for UI changes
 - [ ] Nothing secret in code, tests or screenshots; no names or room codes sent to analytics
 - [ ] Docs updated (README, docs/) where behaviour changed
+- [ ] I agree to the contribution terms in [LICENSE](../LICENSE) section 4 (see [CONTRIBUTING.md](../CONTRIBUTING.md)): I have the right to submit this, and the project owner may use and relicense it
