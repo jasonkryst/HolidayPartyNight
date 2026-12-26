@@ -66,7 +66,12 @@ Shows the rooms currently open on the server: stage, whether the TV is connected
 
 ## Logs
 
-The latest warnings, errors, admin actions, party events and phone reports since the server started, newest first. Filter by category (admin actions, parties, connections, phones & TVs, requests) or level, or search. Error entries have a **Details** section with the stack. For the full history, see [logging.md](logging.md).
+Warnings, errors, admin actions, party events and phone reports, newest first, stored in the database. Filter by category (admin actions, parties, connections, phones & TVs, requests), level, date range or text, then **Load older** to page back. Error entries have a **Details** section with the stack.
+
+- **⬇️ CSV / ⬇️ JSON** downloads everything matching the current filters.
+- **Retention** sets how long to keep logs (default: forever) and an optional cap on entries.
+
+See [logging.md](logging.md).
 
 ## Admins
 

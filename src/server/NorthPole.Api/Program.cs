@@ -24,11 +24,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------------------------------------------- logging
 // Console: JSON lines in production (docker compose logs), one readable line per entry in development
-// (see Logging:Console in appsettings). Recent warnings, errors and the app's own events are also kept
-// in memory for Admin → Logs. Levels per category are tunable from env, e.g. Logging__LogLevel__NorthPole=Debug.
-var recentLogs = new RecentLogStore();
-builder.Services.AddSingleton(recentLogs);
-builder.Logging.AddProvider(new RecentLogProvider(recentLogs));
+// (see Logging:Console in appsettings). Warnings, errors and the app's own events are also stored in the
+// database for Admin → Logs and export, kept per the retention setting (default: forever).
+// Levels per category are tunable from env, e.g. Logging__LogLevel__NorthPole=Debug.
+var logQueue = new LogQueue();
+builder.Services.AddSingleton(logQueue);
+builder.Logging.AddProvider(new StoredLogProvider(logQueue));
+builder.Services.AddSingleton<LogRetentionStore>();
+builder.Services.AddSingleton<LogWriter>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<LogWriter>());
 
 // ---------------------------------------------------------------- configuration
 builder.Services.Configure<PartyOptions>(builder.Configuration.GetSection("Party"));
