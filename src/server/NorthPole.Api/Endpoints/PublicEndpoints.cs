@@ -82,10 +82,16 @@ public static class PublicEndpoints
                 .OrderBy(_ => Random.Shared.Next()).Take(40));
         }).RequireRateLimiting("lookup");
 
-        api.MapPost("/rooms", (CreateRoomRequest req, RoomManager rooms, HostPinService pin, NorthPole.Api.Persistence.EditionService editions) =>
+        api.MapPost("/rooms", (CreateRoomRequest req, RoomManager rooms, HostPinService pin, NorthPole.Api.Persistence.EditionService editions, ILoggerFactory loggers, HttpContext http) =>
         {
-            if (!pin.Check(req.Pin)) return Results.Json(new { error = "That's not the right host PIN." }, statusCode: 403);
+            var log = loggers.CreateLogger(NorthPole.Api.Logging.LogCategories.Games);
+            if (!pin.Check(req.Pin))
+            {
+                log.LogWarning("Wrong host PIN from {Ip}", http.Connection.RemoteIpAddress?.ToString());
+                return Results.Json(new { error = "That's not the right host PIN." }, statusCode: 403);
+            }
             var room = editions.CreateRoom(rooms);
+            log.LogInformation("Room {Room} created ({Edition}); {Open} parties open", room.Code, room.Edition.Id, rooms.Rooms.Count());
             return Results.Ok(new { code = room.Code, hostToken = room.HostToken });
         }).RequireRateLimiting("strict");
 

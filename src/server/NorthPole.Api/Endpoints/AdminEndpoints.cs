@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using NorthPole.Api.Logging;
 using NorthPole.Api.Persistence;
 using NorthPole.Api.Security;
 using NorthPole.Core.Editions;
@@ -27,14 +28,27 @@ public static class AdminEndpoints
     {
         var open = app.MapGroup("/api/admin");
         open.MapPost("/login", Login).RequireRateLimiting("strict");
-        open.MapPost("/logout", async (HttpContext http) =>
+        open.MapPost("/logout", async (HttpContext http, ILoggerFactory loggers) =>
         {
+            if (NorthPole.Api.Logging.AuditLogging.AdminName(http.User) is { } who)
+                loggers.CreateLogger(NorthPole.Api.Logging.LogCategories.Audit).LogInformation("Admin {Admin} logged out", who);
             await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return Results.NoContent();
         });
 
-        var admin = app.MapGroup("/api/admin").RequireAuthorization();
+        var admin = app.MapGroup("/api/admin").RequireAuthorization().WithAuditLog();
         admin.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(new { username = user.Identity!.Name }));
+
+        // ---- recent logs (in memory; the container log has the full history)
+        admin.MapGet("/logs", (string? level, string? category, string? q, RecentLogStore store) =>
+        {
+            IEnumerable<LogEntry> entries = store.Snapshot();
+            if (level is "Error") entries = entries.Where(e => e.Level is "Error" or "Critical");
+            else if (level is "Warning") entries = entries.Where(e => e.Level is "Warning" or "Error" or "Critical");
+            if (!string.IsNullOrWhiteSpace(category)) entries = entries.Where(e => e.Category.Equals(category, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrWhiteSpace(q)) entries = entries.Where(e => e.Message.Contains(q, StringComparison.OrdinalIgnoreCase) || (e.Exception?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false));
+            return Results.Ok(new { capacity = RecentLogStore.Capacity, entries = entries.Take(500) });
+        });
 
         // ---- content
         admin.MapGet("/content", async (string? gameType, string? q, bool? enabled, string? edition, AppDbContext db, CancellationToken ct) =>
@@ -271,12 +285,20 @@ public static class AdminEndpoints
         };
     }
 
-    private static async Task<IResult> Login(LoginRequest req, HttpContext http, AppDbContext db, PasswordService passwords, CancellationToken ct)
+    private static async Task<IResult> Login(LoginRequest req, HttpContext http, AppDbContext db, PasswordService passwords, ILoggerFactory loggers, CancellationToken ct)
     {
+        var audit = loggers.CreateLogger(NorthPole.Api.Logging.LogCategories.Audit);
+        var ip = http.Connection.RemoteIpAddress?.ToString();
         var username = PasswordService.NormalizeUsername(req.Username);
         var user = await db.AdminUsers.FirstOrDefaultAsync(u => u.Username == username, ct);
         if (user is null || !passwords.Verify(user.PasswordHash, req.Password ?? ""))
+        {
+            // Name the account only if it exists: people sometimes type their password into the username box.
+            if (user is null) audit.LogWarning("Failed admin login for an unknown username from {Ip}", ip);
+            else audit.LogWarning("Failed admin login for {Admin} (wrong password) from {Ip}", user.Username, ip);
             return Results.Json(new { error = "Wrong username or password." }, statusCode: 401);
+        }
+        audit.LogInformation("Admin {Admin} logged in from {Ip}", user.Username, ip);
 
         user.LastLoginAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);

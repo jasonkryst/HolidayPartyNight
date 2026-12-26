@@ -2,8 +2,10 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using NorthPole.Api.Endpoints;
+using NorthPole.Api.Logging;
 using NorthPole.Api.Persistence;
 using NorthPole.Api.Realtime;
 using NorthPole.Api.Security;
@@ -19,6 +21,14 @@ using NorthPole.Data;
 Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ---------------------------------------------------------------- logging
+// Console: JSON lines in production (docker compose logs), one readable line per entry in development
+// (see Logging:Console in appsettings). Recent warnings, errors and the app's own events are also kept
+// in memory for Admin → Logs. Levels per category are tunable from env, e.g. Logging__LogLevel__NorthPole=Debug.
+var recentLogs = new RecentLogStore();
+builder.Services.AddSingleton(recentLogs);
+builder.Logging.AddProvider(new RecentLogProvider(recentLogs));
 
 // ---------------------------------------------------------------- configuration
 builder.Services.Configure<PartyOptions>(builder.Configuration.GetSection("Party"));
@@ -43,7 +53,8 @@ builder.Services.AddSingleton<GamePopularity>();
 builder.Services.AddSingleton<IGameSettingsSource>(sp => sp.GetRequiredService<GameSettingsStore>());
 builder.Services.AddSingleton<DbWriteQueue>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<DbWriteQueue>());
-builder.Services.AddSingleton<IRoomObserver, GameRecorder>();
+builder.Services.AddSingleton<GameRecorder>();
+builder.Services.AddSingleton<IRoomObserver>(sp => new LoggingRoomObserver(sp.GetRequiredService<GameRecorder>(), sp.GetRequiredService<ILoggerFactory>()));
 builder.Services.AddSingleton<RoomManager>();
 builder.Services.AddSingleton<RoomSaver>();
 builder.Services.AddSingleton<ConnectionRegistry>();
@@ -55,6 +66,7 @@ builder.Services.AddSignalR(o =>
     o.MaximumReceiveMessageSize = 64 * 1024;
     o.KeepAliveInterval = TimeSpan.FromSeconds(10);
     o.ClientTimeoutInterval = TimeSpan.FromSeconds(30);
+    o.AddFilter<HubLogging>();
 });
 
 // ---------------------------------------------------------------- security
@@ -85,6 +97,8 @@ builder.Services.AddRateLimiter(o =>
     // Logins and room creation: slow brute force right down.
     o.AddPolicy("strict", c => RateLimitPartition.GetFixedWindowLimiter(Ip(c), _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
     // Room-code lookups: generous for a family sharing one Wi-Fi IP, but no code scanning.
+    // Phones reporting errors: generous enough for a bad moment, small enough that nobody can flood the log.
+    o.AddPolicy("client-log", c => RateLimitPartition.GetFixedWindowLimiter(Ip(c), _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
     o.AddPolicy("lookup", c => RateLimitPartition.GetFixedWindowLimiter(Ip(c), _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
 });
 
@@ -104,8 +118,11 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase);
 
 var app = builder.Build();
+app.Logger.LogInformation("Holiday Party Night {Version} starting ({Environment})", PublicEndpoints.AppVersion, app.Environment.EnvironmentName);
 
 app.UseForwardedHeaders();
+app.UseLoggedExceptionHandler();
+app.UseRequestLogging();
 if (!app.Environment.IsDevelopment()) app.UseHsts();
 app.Use((ctx, next) => SecurityHeaders(ctx, next, analyticsId is not null));
 await app.InitializeDatabaseAsync();
@@ -126,6 +143,7 @@ app.UseAuthorization();
 
 app.MapPublicEndpoints();
 app.MapAdminEndpoints();
+app.MapClientLogEndpoints();
 app.MapHub<GameHub>("/hub");
 app.MapFallback("/api/{**rest}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");

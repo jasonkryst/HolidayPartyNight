@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { installClientLogging } from './lib/clientLog'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/components.css'
@@ -11,8 +13,12 @@ import './styles/games.css'
 import './styles/admin.css'
 import './styles/editions.css'
 
+installClientLogging()
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )

@@ -64,6 +64,10 @@ Every party that started is listed with its room code, status (`playing`, `finis
 
 Shows the rooms currently open on the server: stage, whether the TV is connected, and who's in. It refreshes every 3 seconds.
 
+## Logs
+
+The latest warnings, errors, admin actions, party events and phone reports since the server started, newest first. Filter by category (admin actions, parties, connections, phones & TVs, requests) or level, or search. Error entries have a **Details** section with the stack. For the full history, see [logging.md](logging.md).
+
 ## Admins
 
 Add or remove admins and change your own password (8+ characters). You can't delete yourself or the last admin.

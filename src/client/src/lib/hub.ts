@@ -2,6 +2,7 @@ import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } fro
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { syncClock } from './clock'
 import type { RoomEvent } from './types'
+import { flushClientLog, reportClient } from './clientLog'
 
 export type ConnStatus = 'connecting' | 'connected' | 'reconnecting' | 'disconnected'
 
@@ -41,6 +42,19 @@ export function useRoomHub<V extends { serverNow: number; version: number }>(opt
     let disposed = false
     let retryTimer: ReturnType<typeof setTimeout> | undefined
     let latest = -1
+    // Connection problems are reported to the server log (see lib/clientLog.ts).
+    let offlineSince: number | null = null
+    let failedStarts = 0
+    const wentOffline = () => { offlineSince ??= Date.now() }
+    const backOnline = () => {
+      failedStarts = 0
+      if (offlineSince !== null) {
+        const seconds = Math.round((Date.now() - offlineSince) / 1000)
+        offlineSince = null
+        if (seconds >= 3) reportClient('reconnected', undefined, { seconds })
+      }
+      flushClientLog()
+    }
 
     const conn = new HubConnectionBuilder()
       .withUrl('/hub')
@@ -85,17 +99,27 @@ export function useRoomHub<V extends { serverNow: number; version: number }>(opt
         await conn.start()
         if (disposed) return
         setStatus('connected')
+        backOnline()
         await join()
-      } catch {
+      } catch (e) {
         if (disposed) return
         setStatus('disconnected')
+        wentOffline()
+        // One failed attempt is normal (a phone waking up); three in a row is worth knowing about.
+        if (++failedStarts === 3) reportClient('connection', `Can't connect: ${e instanceof Error ? e.message : String(e)}`)
         scheduleStart()
       }
     }
 
-    conn.onreconnecting(() => setStatus('reconnecting'))
-    conn.onreconnected(async () => { setStatus('connected'); await join() })
-    conn.onclose(() => { if (!disposed) { setStatus('disconnected'); scheduleStart() } })
+    conn.onreconnecting(() => { setStatus('reconnecting'); wentOffline() })
+    conn.onreconnected(async () => { setStatus('connected'); backOnline(); await join() })
+    conn.onclose((err) => {
+      if (disposed) return
+      setStatus('disconnected')
+      wentOffline()
+      reportClient('connection', err ? `Connection closed: ${err.message}` : 'Connection closed')
+      scheduleStart()
+    })
 
     // Phones suspend background tabs; reconnect the moment we're visible again.
     const onVisible = () => {
