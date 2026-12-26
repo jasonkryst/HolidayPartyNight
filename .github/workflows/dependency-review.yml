@@ -10,6 +10,9 @@ permissions:
 
 jobs:
   dependency-review:
+    # Public repos only (private needs GitHub Advanced Security). Trivy in ci.yml's "Security scan"
+    # job is the required dependency gate either way.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

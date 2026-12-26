@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Runs the CI gate on this machine: the same checks as .github/workflows/ci.yml, using Docker for the
+# scanners. Useful before pushing, when GitHub Actions is unavailable, and if the repo goes private.
+#
+#   scripts/local-ci.sh                       all steps
+#   scripts/local-ci.sh --only semgrep,trivy-fs
+#   scripts/local-ci.sh --skip docker,trivy-image
+#
+# Steps: actionlint gitleaks semgrep trivy-fs server client docker trivy-image
+# Image versions come from the local CI kit's kit.env when it's present ($LOCAL_CI_KIT, default
+# ../local-ci-kit), otherwise the defaults below. Trivy reuses the kit's "trivy-cache" volume.
+# A local pass is evidence, not a merge gate: GitHub's required checks still decide.
+set -uo pipefail
+export MSYS_NO_PATHCONV=1   # Git Bash: don't rewrite container paths like /src
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+KIT="${LOCAL_CI_KIT:-$ROOT/../local-ci-kit}"
+# shellcheck disable=SC1091
+[ -f "$KIT/kit.env" ] && . "$KIT/kit.env"
+GITLEAKS_IMAGE="${GITLEAKS_IMAGE:-zricethezav/gitleaks:latest}"
+TRIVY_IMAGE="${TRIVY_IMAGE:-aquasec/trivy:latest}"
+ACTIONLINT_IMAGE="${ACTIONLINT_IMAGE:-rhysd/actionlint:1.7.12}"
+TRIVY_CACHE_VOLUME="${TRIVY_CACHE_VOLUME:-trivy-cache}"
+# Keep in step with the "Security scan" job in ci.yml.
+SEMGREP_IMAGE="${SEMGREP_IMAGE:-semgrep/semgrep:1.189.0}"
+SEMGREP_CONFIGS=(--config p/default --config p/csharp --config p/typescript --config p/react)
+
+# Windows path (C:/...) for Docker Desktop volume mounts; a normal path elsewhere.
+W="$(cd "$ROOT" && (pwd -W 2>/dev/null || pwd))"
+
+ONLY="" SKIP=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --only) ONLY=",$2,"; shift 2 ;;
+    --skip) SKIP=",$2,"; shift 2 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+
+want() { [ -n "$ONLY" ] && [[ "$ONLY" != *",$1,"* ]] && return 1; [[ "$SKIP" == *",$1,"* ]] && return 1; return 0; }
+PASSED=() FAILED=()
+run() {
+  local name="$1"; shift
+  want "$name" || return 0
+  printf '\n== %s\n' "$name"
+  if "$@"; then PASSED+=("$name"); else FAILED+=("$name"); fi
+}
+
+s_actionlint() { docker run --rm -v "$W:/repo" -w /repo "$ACTIONLINT_IMAGE" -color; }
+s_gitleaks()   { docker run --rm -v "$W:/repo:ro" "$GITLEAKS_IMAGE" detect --source /repo --no-banner --redact --log-opts=--all; }
+s_semgrep()    { docker run --rm -v "$W:/src" -w /src "$SEMGREP_IMAGE" semgrep scan "${SEMGREP_CONFIGS[@]}" --metrics=off --error; }
+s_trivy_fs()   {
+  docker run --rm -v "$TRIVY_CACHE_VOLUME:/root/.cache/trivy" -v "$W:/src:ro" "$TRIVY_IMAGE" fs \
+    --scanners vuln,secret,misconfig --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 \
+    --skip-dirs src/client/node_modules --skip-dirs src/client/dist --quiet /src
+}
+s_server() {
+  (cd "$ROOT" && dotnet restore && dotnet build --no-restore -c Release && dotnet test --no-build -c Release) || return 1
+  local out; out="$(cd "$ROOT" && dotnet list package --vulnerable --include-transitive 2>&1)"; echo "$out"
+  if grep -qiE '\b(High|Critical)\b' <<<"$out"; then echo "A NuGet package has a known High/Critical vulnerability."; return 1; fi
+}
+s_client() { (cd "$ROOT/src/client" && npm ci --no-fund && npm run lint && npm run build && npm audit --omit=dev --audit-level=high); }
+s_docker() { (cd "$ROOT" && docker build -t christmas2026:localci .); }
+s_trivy_image() {
+  docker run --rm -v "$TRIVY_CACHE_VOLUME:/root/.cache/trivy" -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+    --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --quiet christmas2026:localci
+}
+
+run actionlint  s_actionlint
+run gitleaks    s_gitleaks
+run semgrep     s_semgrep
+run trivy-fs    s_trivy_fs
+run server      s_server
+run client      s_client
+run docker      s_docker
+run trivy-image s_trivy_image
+
+printf '\n== summary\n'
+for s in "${PASSED[@]}"; do printf '   PASS  %s\n' "$s"; done
+for s in "${FAILED[@]}"; do printf '   FAIL  %s\n' "$s"; done
+[ ${#FAILED[@]} -eq 0 ]

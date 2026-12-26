@@ -53,3 +53,16 @@ Result: **0 failures, 63 passes, 5 warnings**, all reviewed and accepted:
 | Modern web application | Info | Informational only. |
 
 Re-run it against your own host after deploying: `zap-baseline.py -t https://your-party-host`.
+
+## Follow-up scan (2026-12-26): Semgrep, Trivy, gitleaks
+
+Run with the new `Security scan` CI job and `scripts/local-ci.sh`:
+
+| Tool | Result | Action |
+|---|---|---|
+| Semgrep (`p/default`, `p/csharp`, `p/typescript`, `p/react`) | **CSP allowed unencrypted WebSockets** (`ws://host` next to `wss://host` in `connect-src`) | Fixed: `wss://` only on HTTPS pages, `ws://` only when the page itself is plain HTTP (local development, LAN). Production is HTTPS behind the proxy (`X-Forwarded-Proto` is trusted from private networks), so it never allows plaintext sockets. The remaining `ws://` is marked as a reviewed exception. |
+| Semgrep | Dependabot had no **cooldown** (4 ecosystems) | Fixed: 7-day cooldown, so a newly published (possibly hijacked) version isn't proposed on day one. |
+| Trivy filesystem (vulnerabilities, secrets, misconfiguration) | Clean at MEDIUM and above | None |
+| gitleaks, full history (79 commits) | No leaks | None |
+
+Noted, not changed: the site sends **two HSTS headers**, one from the app (30 days) and one from Nginx Proxy Manager (2 years, `includeSubDomains; preload`). Browsers use the first, so the effective policy is 30 days. Harmless, but if you want the longer policy, turn off HSTS in the app or in NPM so only one is sent.

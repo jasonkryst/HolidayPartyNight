@@ -17,10 +17,8 @@ The repository ruleset (Settings → Rules → Rulesets) applies to the default 
   - `Server (build + tests)`
   - `Client (typecheck + lint + build)`
   - `Docker image`
-  - `Analyze (csharp)`
-  - `Analyze (javascript-typescript)`
-  - `dependency-review`
-- **Code scanning gate:** CodeQL and Trivy results must have no errors and no high-or-higher security alerts.
+  - `Security scan` (Semgrep code scan + Trivy dependencies, secrets and config)
+- **Code scanning gate:** CodeQL and Trivy results in the Security tab must have no errors and no high-or-higher security alerts. (Public repos only; see [Going private](#going-private).)
 - **Copilot code review** on each push to a PR.
 - **Bypass:** repository admins, through a pull request only. That's for emergencies; nobody can push straight to `main`.
 
@@ -37,11 +35,34 @@ To create it from scratch, use `-X POST repos/jasonkryst/HolidayPartyNight/rules
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` | PRs, pushes to main | Conventional PR title; actionlint; gitleaks (full history); server build, tests and vulnerable-NuGet check; client typecheck, lint, build and `npm audit`; Docker image build → **container smoke test** (starts against Postgres, checks `/api/health` reports the right version and the client is served) → **Trivy gate** (fixable CRITICAL/HIGH fail) → SARIF to the Security tab. On `main`, pushes the multi-arch image as `:main` and `:sha-<commit>`. |
-| `codeql.yml` | PRs, main, weekly | CodeQL `security-extended` for C# and TypeScript |
-| `dependency-review.yml` | PRs | Blocks new dependencies with high-severity advisories |
+| `ci.yml` → `Security scan` | PRs, pushes to main | **Semgrep** (`p/default`, `p/csharp`, `p/typescript`, `p/react`; any finding fails) and **Trivy filesystem** (vulnerable dependencies, secrets, Dockerfile misconfiguration; fixable CRITICAL/HIGH fail). Free and identical in a private repo. Paths to skip are in `.semgrepignore`; a reviewed false positive gets a `// nosemgrep: <rule> -- reason` comment. |
+| `codeql.yml` | PRs, main, weekly | CodeQL `security-extended` for C# and TypeScript. **Optional extra while the repo is public**; skips itself in a private repo. |
+| `dependency-review.yml` | PRs | Blocks new dependencies with high-severity advisories. **Public only**, like CodeQL; Trivy is the required dependency gate. |
 | `release.yml` | Pushes to main | release-please (see below), then publishes the release images |
 
 Every job runs on every PR, with no path filters, so a required check is never left pending.
+
+## Running the checks locally
+
+`scripts/local-ci.sh` runs the same gate on your machine with Docker: actionlint, gitleaks (full history), Semgrep, Trivy filesystem, the server build/tests/NuGet audit, the client lint/build/`npm audit`, the Docker build and a Trivy image scan.
+
+```bash
+scripts/local-ci.sh                          # everything
+scripts/local-ci.sh --only semgrep,trivy-fs  # just the security scans
+scripts/local-ci.sh --skip docker,trivy-image
+```
+
+It reads image versions from the local CI kit's `kit.env` when present (`$LOCAL_CI_KIT`, default `../local-ci-kit`) and reuses its `trivy-cache` volume, so refresh the kit's databases monthly (`bin/pull-all.sh`). A local pass is evidence, not a merge gate.
+
+## Going private
+
+The required checks already work in a private repository. When you switch (Settings → General → Danger Zone → Change visibility):
+
+1. **Upgrade to GitHub Pro** first, or the "Protect main" ruleset stops being enforced on a private repo.
+2. **Remove the `code_scanning` rule** from `.github/rulesets/protect-main.json` and re-apply it (it needs GitHub Advanced Security). Semgrep and Trivy still gate every PR through the `Security scan` check.
+3. CodeQL and dependency-review skip themselves; Security-tab uploads are skipped quietly.
+4. **Make the container package private** (Packages → christmas2026 → settings), run `docker login ghcr.io` on the server with a read-only packages token, and add a retention job that deletes old image versions (private package storage is limited).
+5. Note: existing public forks stay public as separate copies.
 
 ## Automatic versioning
 

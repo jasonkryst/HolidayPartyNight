@@ -1,0 +1,9 @@
+# Paths Semgrep skips (CI "Security scan" job and scripts/local-ci.sh).
+node_modules/
+dist/
+bin/
+obj/
+src/server/NorthPole.Data/Migrations/
+*.min.js
+# Documentation is prose, not code: it quotes insecure examples on purpose.
+*.md

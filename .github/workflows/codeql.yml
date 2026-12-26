@@ -18,6 +18,9 @@ permissions:
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
+    # Extra depth while the repo is public (free). Private repos need GitHub Advanced Security, so it
+    # skips there; the required "Security scan" job in ci.yml (Semgrep + Trivy) covers both cases.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
