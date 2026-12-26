@@ -63,7 +63,10 @@ public static class DatabaseStartup
         if (PasswordService.ValidatePassword(password) is not null)
         {
             password = Convert.ToBase64String(RandomNumberGenerator.GetBytes(12)).TrimEnd('=').Replace('+', 'x').Replace('/', 'y');
-            log.LogWarning("No valid Admin__Password configured. Created admin '{User}' with generated password: {Password}  (change it in the admin panel)", username, password);
+            // The password goes to the container console only: not through logging, so it never lands in
+            // Admin → Logs or a log shipper. It's shown once, on the very first start with an empty database.
+            Console.Error.WriteLine($"*** First admin '{username}' created with a generated password: {password}  (sign in and change it in Admin → Admins)");
+            log.LogWarning("No valid Admin__Password configured. Created admin '{User}' with a generated password, printed once to the container console (docker compose logs app)", username);
         }
         db.AdminUsers.Add(new AdminUser { Username = username, PasswordHash = passwords.Hash(password!) });
         await db.SaveChangesAsync();

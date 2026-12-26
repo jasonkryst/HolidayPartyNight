@@ -30,7 +30,7 @@ docker compose logs -f app     # watch for "Seeded … starter content items" an
 
 Check it with `curl http://localhost:8080/api/health`, which should return `{"status":"ok"}`.
 
-If you left `ADMIN_PASSWORD` empty, the logs print a generated admin password once. Look for `Created admin 'admin' with generated password`.
+If you left `ADMIN_PASSWORD` empty, the container output shows a generated admin password once (`docker compose logs app | grep 'First admin'`). It is printed straight to the console and is never kept in Admin → Logs. Sign in and change it.
 
 ## 3. Nginx Proxy Manager
 
