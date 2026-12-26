@@ -247,3 +247,8 @@
 @keyframes finale-pulse { 50% { transform: scale(1.06); filter: brightness(1.15); } }
 .finale-chip { margin-left: 0.5em; padding: 0 0.45em; border-radius: 0.4em; background: var(--cranberry); color: var(--frost); font-size: 0.8em; vertical-align: middle; }
 .finale-opt { display: flex; align-items: center; gap: 0.5rem; }
+
+/* ---------- Crash screen (ErrorBoundary) ---------- */
+.crash { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 0.8rem; padding: 2rem; text-align: center; }
+.crash__icon { font-size: 4rem; line-height: 1; margin: 0; }
+.crash h1 { font-size: var(--step-3); margin: 0; }

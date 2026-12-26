@@ -88,6 +88,7 @@ gunzip -c northpole-2026-12-25.sql.gz | docker compose exec -T db psql -U northp
 | TV is silent | Browsers block audio until a click. Click anywhere on the TV page once; a hint is shown until you do. Check "Music on/off" in the footer. |
 | "That's not the right host PIN" | An admin can change or remove the PIN in /admin → Settings. |
 | Admin keeps getting logged out after updates | The `keys` volume must persist. Don't `docker compose down -v`. |
+| Something went wrong at the party | Open /admin → Logs, or run `docker compose logs app`. See [logging.md](logging.md). |
 | App container restarts in a loop | `docker compose logs app`. The usual cause is a wrong `POSTGRES_PASSWORD` after the db volume was already created with a different one. |
 
 ## Google Analytics (optional)

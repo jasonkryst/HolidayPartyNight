@@ -10,6 +10,7 @@ services:
     image: ghcr.io/jasonkryst/christmas2026:${APP_TAG:-latest}
     build: .
     restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: "20m", max-file: "5" } }  # keep at most ~100 MB of logs
     depends_on:
       db:
         condition: service_healthy
@@ -36,6 +37,7 @@ services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: "20m", max-file: "5" } }  # keep at most ~100 MB of logs
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-northpole}
       POSTGRES_USER: ${POSTGRES_USER:-northpole}

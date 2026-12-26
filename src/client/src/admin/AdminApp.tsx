@@ -5,6 +5,7 @@ import { ContentAdmin } from './ContentAdmin'
 import { EditionsAdmin } from './EditionsAdmin'
 import { GameRulesAdmin } from './GameRulesAdmin'
 import { GamesAdmin } from './GamesAdmin'
+import { LogsAdmin } from './LogsAdmin'
 import { RoomsAdmin, SettingsAdmin, UsersAdmin } from './OtherAdmin'
 
 const NAV: [string, string, string][] = [
@@ -13,6 +14,7 @@ const NAV: [string, string, string][] = [
   ['rules', '⚙️', 'Game rules'],
   ['games', '📜', 'History'],
   ['rooms', '📺', 'Live parties'],
+  ['logs', '📋', 'Logs'],
   ['users', '👥', 'Admins'],
   ['settings', '🔒', 'Settings'],
 ]
@@ -71,6 +73,7 @@ export default function AdminApp() {
           <Route path="rules" element={<GameRulesAdmin />} />
           <Route path="games" element={<GamesAdmin />} />
           <Route path="rooms" element={<RoomsAdmin />} />
+          <Route path="logs" element={<LogsAdmin />} />
           <Route path="users" element={<UsersAdmin me={me} />} />
           <Route path="settings" element={<SettingsAdmin />} />
           <Route path="*" element={<Navigate to="/admin/content" replace />} />

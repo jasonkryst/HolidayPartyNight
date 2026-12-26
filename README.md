@@ -106,6 +106,7 @@ docs/                  Architecture, deployment, admin guide, adding a game, des
 ## Docs
 
 - [Architecture](docs/architecture.md): how rooms, snapshots and the ticker fit together
+- [Logging](docs/logging.md): what's logged, Admin → Logs, and tuning levels
 - [Deployment](docs/deployment.md): Docker, Nginx Proxy Manager, HTTPS, backups
 - [Admin guide](docs/admin.md): logging in, editing questions, host PIN, history
 - [Adding a game](docs/adding-a-game.md): the plugin model, step by step
