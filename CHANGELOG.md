@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.4.1](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.4.0...v1.4.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **security:** encrypted WebSockets only on HTTPS; Semgrep + Trivy scan ([#52](https://github.com/jasonkryst/HolidayPartyNight/issues/52)) ([86ae889](https://github.com/jasonkryst/HolidayPartyNight/commit/86ae889149d66f3def7cebad27dc56bd70afac94))
+
 ## [1.4.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.3.0...v1.4.0) (2026-12-26)
 
 
