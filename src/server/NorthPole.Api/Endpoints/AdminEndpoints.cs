@@ -39,16 +39,8 @@ public static class AdminEndpoints
         var admin = app.MapGroup("/api/admin").RequireAuthorization().WithAuditLog();
         admin.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(new { username = user.Identity!.Name }));
 
-        // ---- recent logs (in memory; the container log has the full history)
-        admin.MapGet("/logs", (string? level, string? category, string? q, RecentLogStore store) =>
-        {
-            IEnumerable<LogEntry> entries = store.Snapshot();
-            if (level is "Error") entries = entries.Where(e => e.Level is "Error" or "Critical");
-            else if (level is "Warning") entries = entries.Where(e => e.Level is "Warning" or "Error" or "Critical");
-            if (!string.IsNullOrWhiteSpace(category)) entries = entries.Where(e => e.Category.Equals(category, StringComparison.OrdinalIgnoreCase));
-            if (!string.IsNullOrWhiteSpace(q)) entries = entries.Where(e => e.Message.Contains(q, StringComparison.OrdinalIgnoreCase) || (e.Exception?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false));
-            return Results.Ok(new { capacity = RecentLogStore.Capacity, entries = entries.Take(500) });
-        });
+        // ---- logs (browse, export, retention)
+        admin.MapLogEndpoints();
 
         // ---- content
         admin.MapGet("/content", async (string? gameType, string? q, bool? enabled, string? edition, AppDbContext db, CancellationToken ct) =>

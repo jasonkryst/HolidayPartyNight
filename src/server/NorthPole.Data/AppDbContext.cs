@@ -13,6 +13,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<GameRoundRecord> GameRounds => Set<GameRoundRecord>();
     public DbSet<ScoreEventRecord> ScoreEvents => Set<ScoreEventRecord>();
     public DbSet<RoomSnapshotRecord> RoomSnapshots => Set<RoomSnapshotRecord>();
+    public DbSet<LogRecord> Logs => Set<LogRecord>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -61,6 +62,17 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(x => x.Name).HasMaxLength(32);
             e.Property(x => x.Avatar).HasMaxLength(32);
             e.HasIndex(x => x.ProfileId);
+        });
+
+        b.Entity<LogRecord>(e =>
+        {
+            e.ToTable("logs");
+            e.HasIndex(x => x.Time);
+            e.HasIndex(x => new { x.Category, x.Time });
+            e.Property(x => x.Level).HasMaxLength(16);
+            e.Property(x => x.Category).HasMaxLength(64);
+            e.Property(x => x.Message).HasMaxLength(4000);
+            e.Property(x => x.Exception).HasMaxLength(4000);
         });
 
         b.Entity<RoomSnapshotRecord>(e =>

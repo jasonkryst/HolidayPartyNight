@@ -93,6 +93,17 @@ public sealed class ScoreEventRecord
     public DateTimeOffset At { get; set; } = DateTimeOffset.UtcNow;
 }
 
+/// <summary>One stored log entry (warnings, errors, admin actions, party events, phone reports). Kept per the log retention setting.</summary>
+public sealed class LogRecord
+{
+    public long Id { get; set; }
+    public DateTimeOffset Time { get; set; }
+    public required string Level { get; set; }
+    public required string Category { get; set; }
+    public required string Message { get; set; }
+    public string? Exception { get; set; }
+}
+
 /// <summary>A live room's saved state (JSON of NorthPole.Core.Rooms.RoomState), so parties survive restarts.</summary>
 public sealed class RoomSnapshotRecord
 {
