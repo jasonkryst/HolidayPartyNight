@@ -31,7 +31,7 @@ Off unless `GA_MEASUREMENT_ID` is set. When it's on, the CSP adds only Google's 
 
 1. **Use a host PIN of 6 or more characters.** Even rate-limited (10 tries per minute per IP), a 3-digit PIN falls in under two hours.
 2. **Don't expose the app port to the internet.** Only NPM should reach it: firewall port 8080, or bind it to the LAN or Docker network.
-3. **Set `ADMIN_PASSWORD` in `.env`.** Otherwise a generated password is printed in the container log on first start.
+3. **Set `ADMIN_PASSWORD` in `.env`.** Otherwise a generated password is printed once to the container console on first start (never to Admin → Logs).
 4. **Snapshots hold seat tokens.** `room_snapshots` stores player and host tokens so parties survive restarts. They are only useful while a party is live (rooms expire after 8 hours idle). Keep database backups private.
 
 ## OWASP ZAP baseline scan (2026-12-25)
