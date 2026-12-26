@@ -66,6 +66,43 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: false
 
+  security:
+    name: Security scan
+    # Code (Semgrep) and dependencies/secrets/config (Trivy). Free, and works the same in a private
+    # repo, unlike CodeQL and dependency-review (GitHub Advanced Security). Run locally: scripts/local-ci.sh.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Code scan (Semgrep)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40 \
+            semgrep scan --config p/default --config p/csharp --config p/typescript --config p/react \
+            --metrics=off --error --sarif-output=semgrep.sarif
+      - name: Dependencies, secrets and config (Trivy, fixable CRITICAL/HIGH)
+        if: always()
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: 1
+          format: table
+      - name: Upload Semgrep results to the Security tab
+        # Works while the repo is public; without Advanced Security a private repo just skips it.
+        if: always() && hashFiles('semgrep.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
   server:
     name: Server (build + tests)
     runs-on: ubuntu-24.04

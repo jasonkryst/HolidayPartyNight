@@ -152,12 +152,17 @@ public partial class Program
         h["Cross-Origin-Opener-Policy"] = "same-origin";
         // Google's documented GA4 CSP: the tag loads from googletagmanager.com and sends hits to
         // the (regional) google-analytics.com / analytics.google.com collectors.
+        // WebSocket: encrypted (wss) on HTTPS pages; plain ws only when the page itself is plain HTTP
+        // (local development, or the app port opened directly on the LAN). Behind the proxy, HTTPS is
+        // detected from X-Forwarded-Proto, so production never allows unencrypted sockets.
+        // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket -- reviewed: ws only for plain-HTTP pages
+        var socket = ctx.Request.IsHttps ? $"wss://{host}" : $"ws://{host}";
         var gaScript = analytics ? " https://*.googletagmanager.com" : "";
         var gaConnect = analytics ? " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com" : "";
         var gaImg = analytics ? " https://*.google-analytics.com https://*.googletagmanager.com" : "";
         h["Content-Security-Policy"] =
             $"default-src 'self'; script-src 'self'{gaScript}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:{gaImg}; " +
-            $"font-src 'self' data:; connect-src 'self' wss://{host} ws://{host}{gaConnect}; media-src 'self' blob: data:; " +
+            $"font-src 'self' data:; connect-src 'self' {socket}{gaConnect}; media-src 'self' blob: data:; " +
             "object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'self'";
         return next();
     }

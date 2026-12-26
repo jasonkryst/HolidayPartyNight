@@ -5,6 +5,9 @@ updates:
   - package-ecosystem: nuget
     directory: /
     schedule: { interval: monthly }
+    # Wait a week before proposing a newly published version, so a hijacked release is usually
+    # caught and pulled before it ever reaches us.
+    cooldown: { default-days: 7 }
     commit-message: { prefix: "fix", prefix-development: "chore", include: scope }
     groups:
       nuget-minor:
@@ -18,6 +21,9 @@ updates:
   - package-ecosystem: npm
     directory: /src/client
     schedule: { interval: monthly }
+    # Wait a week before proposing a newly published version, so a hijacked release is usually
+    # caught and pulled before it ever reaches us.
+    cooldown: { default-days: 7 }
     commit-message: { prefix: "fix", prefix-development: "chore", include: scope }
     groups:
       npm-minor:
@@ -25,6 +31,9 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    # Wait a week before proposing a newly published version, so a hijacked release is usually
+    # caught and pulled before it ever reaches us.
+    cooldown: { default-days: 7 }
     commit-message: { prefix: "ci", include: scope }
     groups:
       actions:
@@ -32,6 +41,9 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: { interval: monthly }
+    # Wait a week before proposing a newly published version, so a hijacked release is usually
+    # caught and pulled before it ever reaches us.
+    cooldown: { default-days: 7 }
     commit-message: { prefix: "fix", include: scope }
     ignore:
       # The app targets net10.0: a .NET 11 runtime image can't run it (major versions don't
