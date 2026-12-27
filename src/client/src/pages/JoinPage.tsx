@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { avatarOf } from '../lib/avatars'
 import { ConnectionPill } from '../components/ConnectionPill'
-import { Snowfall } from '../components/Snowfall'
+import { Backdrop } from '../components/Backdrop'
 import { PlayerController } from '../player/PlayerController'
 import { api } from '../lib/api'
 import { useRoomHub, type JoinReply } from '../lib/hub'
@@ -52,7 +52,7 @@ export function JoinPage() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="joinpage">
-      <Snowfall density={0.4} />
+      <Backdrop density={0.4} />
       <main className="joinpage__main">{children}</main>
       <SiteFooter />
     </div>

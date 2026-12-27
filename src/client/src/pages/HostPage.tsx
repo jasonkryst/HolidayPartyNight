@@ -3,9 +3,10 @@ import { track } from '../lib/analytics'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ReactionLayer } from '../components/Reactions'
 import { ConnectionPill } from '../components/ConnectionPill'
-import { Snowfall } from '../components/Snowfall'
+import { Backdrop } from '../components/Backdrop'
 import { HostStage } from '../host/HostStage'
 import { api } from '../lib/api'
+import { registerAvatars } from '../lib/avatars'
 import { emit } from '../lib/bus'
 import { useRoomHub, type JoinReply } from '../lib/hub'
 import { playCue, unlockAudio } from '../lib/sound'
@@ -33,7 +34,7 @@ function HostGate({ message, onCreated }: { message: string | null; onCreated: (
   const [error, setError] = useState<string | null>(message)
   const [busy, setBusy] = useState(false)
   const w = useWords()
-  useEffect(() => { api<AppConfig>('/api/config').then((c) => { setEdition(c.edition); setConfig(c) }).catch((e) => setError(e.message)) }, [])
+  useEffect(() => { api<AppConfig>('/api/config').then((c) => { registerAvatars(c.avatarArt); setEdition(c.edition); setConfig(c) }).catch((e) => setError(e.message)) }, [])
 
   const start = async () => {
     unlockAudio() // this click is our one chance to enable sound on the TV
@@ -53,7 +54,7 @@ function HostGate({ message, onCreated }: { message: string | null; onCreated: (
 
   return (
     <div className="hostgate">
-      <Snowfall />
+      <Backdrop />
       <div className="hostgate__card">
         <h1>{w('titleTop')}<br />{w('titleBottom')}</h1>
         <p>Put this screen where everyone can see it, turn the sound up, and start the party.</p>
@@ -108,7 +109,7 @@ function HostLive({ host, onGone }: { host: SavedHost; onGone: (msg: string) => 
 
   return (
     <>
-      <Snowfall />
+      <Backdrop />
       {view && edition
         ? <HostStage view={view} query={query} onNext={() => send('HostAdvance')} onLeave={() => onGone('Party closed. Start a new one any time!')} />
         : <div className="hostgate"><div className="hostgate__card"><h1>{w('tvLoading')}</h1></div></div>}

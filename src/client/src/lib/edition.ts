@@ -1,9 +1,19 @@
-// The party's edition (Christmas, Party Night…): its words, avatars and look. One tab plays one
-// party, so the current edition is a small global store. Setting it also flips the theme
-// (<html data-edition="…">, see styles/editions.css) and the music.
+// The party's edition (Christmas, Party Night…): its words, avatars, look and sound, all from the
+// edition's file on the server. One tab plays one party, so the current edition is a small global
+// store. Setting it recolours the page (CSS variables on <html>), swaps the sound pack and music.
 import { useEffect, useSyncExternalStore } from 'react'
 import { api } from './api'
-import { setMusicEdition } from './sound'
+import { registerAvatars, type AvatarArt } from './avatars'
+import { setEditionSound, type Song } from './sound'
+
+/** How the edition looks and sounds, picked from the client's built-in library. */
+export interface EditionLook {
+  /** Overrides for the palette tokens in tokens.css (e.g. { pine: '#1b1f4a' }). */
+  colors?: Record<string, string> | null
+  backdrop: 'snow' | 'confetti' | 'leaves' | 'petals' | 'stars' | 'none'
+  scoreRail: 'ornaments' | 'balloons'
+  sounds: string
+}
 
 export interface Edition {
   id: string
@@ -11,6 +21,9 @@ export interface Edition {
   label: string
   emoji: string
   avatars: string[]
+  avatarArt: AvatarArt[]
+  look: EditionLook
+  music: Song[]
   words: Record<string, string>
   quickNotes: string[]
   /** Emoji players can float up the TV (the server accepts only these). */
@@ -26,9 +39,29 @@ export function setEdition(e: Edition) {
   cache.set(e.id, e)
   if (current?.id === e.id && current === e) return
   current = e
-  document.documentElement.dataset.edition = e.id
-  setMusicEdition(e.id)
+  registerAvatars(e.avatarArt)
+  applyLook(e)
+  setEditionSound(e.look?.sounds ?? 'bells', e.music ?? [])
   listeners.forEach((l) => l())
+}
+
+/** Palette overrides currently set on <html>, so switching edition clears the old ones. */
+let appliedColors: string[] = []
+const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i
+
+function applyLook(e: Edition) {
+  const root = document.documentElement
+  root.dataset.edition = e.id
+  root.dataset.backdrop = e.look?.backdrop ?? 'snow'
+  root.dataset.scoreRail = e.look?.scoreRail ?? 'ornaments'
+  for (const name of appliedColors) root.style.removeProperty(`--${name}`)
+  appliedColors = []
+  // The server validates these too; checked again here because they become CSS.
+  for (const [name, value] of Object.entries(e.look?.colors ?? {})) {
+    if (!/^[a-z][a-z-]{1,20}$/.test(name) || !HEX.test(value)) continue
+    root.style.setProperty(`--${name}`, value)
+    appliedColors.push(name)
+  }
 }
 
 export function loadEdition(id: string): Promise<Edition> {
@@ -61,7 +94,7 @@ let today: Promise<Edition> | null = null
 export function useTodayEdition(): Edition | null {
   const e = useEdition()
   useEffect(() => {
-    today ??= api<{ edition: Edition }>('/api/config').then((c) => c.edition)
+    today ??= api<{ edition: Edition; avatarArt?: AvatarArt[] }>('/api/config').then((c) => { registerAvatars(c.avatarArt); return c.edition })
     void today.then((t) => { if (!current) setEdition(t) }).catch(() => { today = null })
   }, [])
   return e

@@ -31,13 +31,39 @@ Every content item has an `editions` list; empty means every edition. A game dra
 - Starter content: `src/server/NorthPole.Core/Content/Seed/<game>.json` is the Christmas pack (items default to `["christmas"]`; neutral items say `"editions": []`). `Content/Seed/<edition>/<game>.json` is an edition's own pack.
 - Admin → Questions has an edition filter, and each item has "Which editions use it?".
 
+## Look and sound
+
+An edition's file picks its presentation from a small built-in library, so a new edition needs no client code:
+
+```jsonc
+"avatars": [ { "id": "balloon", "emoji": "🎈", "label": "Balloon", "color": "#FF6B6B" }, … ],
+"look": {
+  "colors": { "pine": "#1b1f4a", "gilt": "#ffd166", … },  // overrides for tokens.css; omit for the defaults
+  "backdrop": "confetti",   // snow | confetti | leaves | petals | stars | none
+  "scoreRail": "balloons",  // ornaments | balloons
+  "sounds": "pops"          // bells (sleigh bells, chimes) | pops (marimba, shaker)
+},
+"music": [ { "title": "Ode to Joy", "bpm": 132, "notes": "E4:1 E4:1 F4:1 G4:1 … -:2" } ]
+```
+
+- **Colours** are the palette roles in `src/client/src/styles/tokens.css` (`pine`, `pine-deep`, `pine-lit`, `cranberry`, `cranberry-deep`, `gilt`, `gilt-deep`, `frost`, `ice`, `ice-deep`, `kraft`, `kraft-deep`, `ink`, `leaf`, `leaf-deep`). The names are Christmassy but they're just roles: background, accent, highlight. Hex values only.
+- **Music** is a music-box tune per song: each note is a pitch (`C4`, `F#5`) or `-` for a rest, then `:` and its length in beats (0.25–8). 1–12 songs, 40–240 bpm.
+- **Avatars:** at least 10 (one per player). The art for every edition's avatars is sent to every page, so old games in the Hall of Fame keep their faces after the season changes.
+- Everything here becomes CSS or audio in browsers, so the server checks it strictly at startup and in the tests: unknown names, non-hex colours and malformed notes are rejected.
+
+A new backdrop, score rail or sound pack is a code change (`components/Backdrop.tsx`, `styles/editions.css`, `lib/sound.ts`); then any edition can name it.
+
 ## Adding an edition
 
-1. Copy `src/server/NorthPole.Core/Editions/Data/party-night.json` to `<id>.json` and fill it in. It must define **every word and award** Christmas does, at least 10 avatars, missions and 4–10 reactions; startup logs anything missing (and the tests fail).
+Only files, no code changes:
+
+1. Copy `src/server/NorthPole.Core/Editions/Data/party-night.json` to `<id>.json` and fill it in. It must define **every word and award** Christmas does, a name for every game it includes (in `skins`), at least 10 avatars, missions, 4–10 reactions and at least one song; startup logs anything missing (and the tests fail).
 2. Add date rules for `calendar` (`12-25`, `easter-21d`, `nov-thu-4`, `nov-thu-4+1d`, `mon-dow-last`), or `null` for a year-round edition.
-3. Add a starter pack under `Content/Seed/<id>/` and avatar art in `src/client/src/lib/avatars.ts`.
-4. Add theme tokens in `src/client/src/styles/editions.css` (`html[data-edition="<id>"]`) and music in `src/client/src/lib/sound.ts`.
-5. Run the tests: `EditionCatalogTests` checks the file is complete.
+3. Pick its `look` and `music` (above).
+4. Add starter packs as `src/server/NorthPole.Core/Content/Seed/<id>/<game>.json` (picked up automatically).
+5. Run the tests. `EditionDataTests.A_new_edition_needs_only_its_file` shows the pattern for checking a new file with `EditionCatalog.FromJson`.
+
+The Hall of Fame can be filtered by edition (`/hall-of-fame?edition=<id>`); the filter appears once more than one edition has finished parties.
 
 ## Where it lives
 
@@ -47,5 +73,6 @@ Every content item has an `editions` list; empty means every edition. A game dra
 | Model, date rules, resolver | `NorthPole.Core/Editions/` |
 | Room integration (words, lobby switch, catalog) | `NorthPole.Core/Rooms/Room.Editions.cs` |
 | Settings (admin), today's decision | `NorthPole.Api/Persistence/EditionService.cs` |
-| Client store, words hook | `src/client/src/lib/edition.ts` (`useWords()`) |
+| Client store, words hook, applying the look | `src/client/src/lib/edition.ts` (`useWords()`) |
+| Avatar art, backdrops, sound packs | `src/client/src/lib/avatars.ts`, `components/Backdrop.tsx`, `lib/sound.ts` |
 | Admin page | `src/client/src/admin/EditionsAdmin.tsx` |

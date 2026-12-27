@@ -1,33 +1,33 @@
-// Avatar ids come from each edition's "avatars" list (Core/Editions/Data/*.json); this maps them to art + colour.
+// Avatar art (an emoji on a coloured disc) comes from the server: each edition file defines its own
+// avatars (Core/Editions/Data/*.json), and /api/config sends every edition's, so old games in the
+// Hall of Fame keep their faces. Components re-render when art arrives (useAvatar).
+import { useSyncExternalStore } from 'react'
 
-export const AVATARS: Record<string, { emoji: string; label: string; color: string }> = {
-  reindeer: { emoji: '🦌', label: 'Reindeer', color: '#C42B3A' },
-  snowman: { emoji: '⛄', label: 'Snowman', color: '#8FD3F4' },
-  gingerbread: { emoji: '🍪', label: 'Gingerbread', color: '#C98B4B' },
-  penguin: { emoji: '🐧', label: 'Penguin', color: '#3A6EA5' },
-  'polar-bear': { emoji: '🐻‍❄️', label: 'Polar bear', color: '#EAF6FF' },
-  elf: { emoji: '🧝', label: 'Elf', color: '#3FA34D' },
-  santa: { emoji: '🎅', label: 'Santa', color: '#E04A4A' },
-  owl: { emoji: '🦉', label: 'Owl', color: '#9B7653' },
-  fox: { emoji: '🦊', label: 'Fox', color: '#F08A24' },
-  moose: { emoji: '🫎', label: 'Moose', color: '#7A5230' },
-  cookie: { emoji: '🥛', label: 'Milk', color: '#F3E2C3' },
-  star: { emoji: '⭐', label: 'Star', color: '#F2B53A' },
-  tree: { emoji: '🎄', label: 'Tree', color: '#2E8B57' },
-  present: { emoji: '🎁', label: 'Present', color: '#B65FCF' },
-  // Party Night (fox and owl are shared)
-  balloon: { emoji: '🎈', label: 'Balloon', color: '#FF6B6B' },
-  'party-hat': { emoji: '🥳', label: 'Party hat', color: '#FFD166' },
-  cake: { emoji: '🎂', label: 'Cake', color: '#F7A6C1' },
-  pizza: { emoji: '🍕', label: 'Pizza', color: '#F4A259' },
-  controller: { emoji: '🎮', label: 'Game controller', color: '#6C63FF' },
-  dice: { emoji: '🎲', label: 'Dice', color: '#EDEDED' },
-  rocket: { emoji: '🚀', label: 'Rocket', color: '#4CC9F0' },
-  cat: { emoji: '🐱', label: 'Cat', color: '#F6BD60' },
-  dog: { emoji: '🐶', label: 'Dog', color: '#B08968' },
-  sloth: { emoji: '🦥', label: 'Sloth', color: '#A68A64' },
-  dinosaur: { emoji: '🦖', label: 'Dinosaur', color: '#06D6A0' },
-  unicorn: { emoji: '🦄', label: 'Unicorn', color: '#C77DFF' },
+export interface AvatarArt { id: string; emoji: string; label: string; color: string }
+
+const art = new Map<string, AvatarArt>()
+const listeners = new Set<() => void>()
+let version = 0
+
+/** Shown for an id we have no art for (yet): a neutral disc. */
+const UNKNOWN: AvatarArt = { id: '?', emoji: '🙂', label: 'Player', color: '#8a8f98' }
+
+export function registerAvatars(list: readonly AvatarArt[] | undefined | null) {
+  if (!list?.length) return
+  let changed = false
+  for (const a of list) {
+    const old = art.get(a.id)
+    if (!old || old.emoji !== a.emoji || old.color !== a.color || old.label !== a.label) { art.set(a.id, a); changed = true }
+  }
+  if (changed) { version++; listeners.forEach((l) => l()) }
 }
 
-export const avatarOf = (id: string) => AVATARS[id] ?? AVATARS.star
+export const avatarOf = (id: string): AvatarArt => art.get(id) ?? { ...UNKNOWN, id }
+
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
+
+/** An avatar's art, updating when the server's art arrives. */
+export function useAvatar(id: string): AvatarArt {
+  useSyncExternalStore(subscribe, () => version)
+  return avatarOf(id)
+}
