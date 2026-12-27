@@ -1,0 +1,59 @@
+import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
+
+export const TV = { viewport: { width: 1920, height: 1080 } }
+export const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }
+
+/**
+ * Fails the test on any script error or console error, which includes the browser's
+ * Content-Security-Policy violations ("Refused to load…"): the CSP must never block our own app.
+ */
+export function watchErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`) })
+  return errors
+}
+
+export interface Party { tv: Page; code: string; contexts: BrowserContext[]; errors: string[] }
+
+/** The TV starts a party: returns its page and the room code. */
+export async function startParty(browser: Browser): Promise<Party> {
+  const ctx = await browser.newContext(TV)
+  const tv = await ctx.newPage()
+  const errors = watchErrors(tv)
+  await tv.goto('/host')
+  await tv.getByRole('button', { name: 'Start a party' }).click()
+  const codeEl = tv.locator('.lobby__codevalue')
+  await expect(codeEl).toHaveText(/^[A-Z]{4}$/)
+  return { tv, code: (await codeEl.innerText()).trim(), contexts: [ctx], errors }
+}
+
+/** A phone joins the party with this name (and the first free avatar). */
+export async function joinPhone(browser: Browser, party: Party, name: string): Promise<Page> {
+  const ctx = await browser.newContext(PHONE)
+  party.contexts.push(ctx)
+  const phone = await ctx.newPage()
+  party.errors.push(...watchErrors(phone))
+  await phone.goto(`/join/${party.code}`)
+  await phone.locator('#name').fill(name)
+  await expect(phone.locator('.avatar-pick input:not(:disabled)').first()).toBeVisible()
+  await phone.getByRole('button', { name: 'Join the party' }).click()
+  // Joined: the form is gone and the phone's header shows the player (the first one becomes host).
+  await expect(phone.locator('#name')).toHaveCount(0)
+  await expect(phone.getByRole('banner')).toContainText(name)
+  return phone
+}
+
+/** The edition-driven look currently applied to a page. */
+export function lookOf(page: Page) {
+  return page.evaluate(() => {
+    const r = document.documentElement
+    return {
+      edition: r.dataset.edition,
+      backdrop: r.dataset.backdrop,
+      scoreRail: r.dataset.scoreRail,
+      inlinePine: r.style.getPropertyValue('--pine'),
+      pine: getComputedStyle(r).getPropertyValue('--pine').trim(),
+    }
+  })
+}

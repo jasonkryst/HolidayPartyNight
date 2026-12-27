@@ -6,7 +6,7 @@
 #   scripts/local-ci.sh --only semgrep,trivy-fs
 #   scripts/local-ci.sh --skip docker,trivy-image
 #
-# Steps: actionlint gitleaks semgrep trivy-fs server client docker trivy-image
+# Steps: actionlint gitleaks semgrep trivy-fs server client docker e2e trivy-image
 # Image versions come from the local CI kit's kit.env when it's present ($LOCAL_CI_KIT, default
 # ../local-ci-kit), otherwise the defaults below. Trivy reuses the kit's "trivy-cache" volume.
 # A local pass is evidence, not a merge gate: GitHub's required checks still decide.
@@ -53,7 +53,7 @@ s_semgrep()    { docker run --rm -v "$W:/src" -w /src "$SEMGREP_IMAGE" semgrep s
 s_trivy_fs()   {
   docker run --rm -v "$TRIVY_CACHE_VOLUME:/root/.cache/trivy" -v "$W:/src:ro" "$TRIVY_IMAGE" fs \
     --scanners vuln,secret,misconfig --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 \
-    --skip-dirs src/client/node_modules --skip-dirs src/client/dist --quiet /src
+    --skip-dirs src/client/node_modules --skip-dirs src/client/dist --skip-dirs e2e/node_modules --quiet /src
 }
 s_server() {
   (cd "$ROOT" && dotnet restore && dotnet build --no-restore -c Release && dotnet test --no-build -c Release) || return 1
@@ -62,6 +62,8 @@ s_server() {
 }
 s_client() { (cd "$ROOT/src/client" && npm ci --no-fund && npm run lint && npm run build && npm audit --omit=dev --audit-level=high); }
 s_docker() { (cd "$ROOT" && docker build -t christmas2026:localci .); }
+# Browser tests (Playwright) against the image the docker step built.
+s_e2e() { IMAGE=christmas2026:localci "$ROOT/scripts/e2e.sh"; }
 s_trivy_image() {
   docker run --rm -v "$TRIVY_CACHE_VOLUME:/root/.cache/trivy" -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
     --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --quiet christmas2026:localci
@@ -74,6 +76,7 @@ run trivy-fs    s_trivy_fs
 run server      s_server
 run client      s_client
 run docker      s_docker
+run e2e         s_e2e
 run trivy-image s_trivy_image
 
 printf '\n== summary\n'

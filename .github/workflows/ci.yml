@@ -149,6 +149,42 @@ jobs:
       - name: npm audit (production dependencies, high and above)
         run: npm audit --omit=dev --audit-level=high
 
+  e2e:
+    name: E2E (Playwright)
+    # Browser tests against the production image: the real CSP, the served client and Postgres.
+    needs: [server, client]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build image (amd64, shares the image job's cache)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: christmas2026:e2e
+          build-args: APP_VERSION=0.0.0-e2e
+          cache-from: type=gha
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: npm ci
+        working-directory: e2e
+      - name: Playwright (starts the image with a throwaway Postgres; see scripts/e2e.sh)
+        run: scripts/e2e.sh
+      - name: Upload the report and traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7
+
   image:
     name: Docker image
     needs: [server, client]

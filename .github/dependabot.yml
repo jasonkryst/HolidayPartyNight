@@ -28,6 +28,15 @@ updates:
     groups:
       npm-minor:
         update-types: [minor, patch]
+  - package-ecosystem: npm
+    directory: /e2e
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    # Test tooling only: never shipped, so chore (no release).
+    commit-message: { prefix: "chore", include: scope }
+    groups:
+      e2e:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

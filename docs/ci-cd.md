@@ -17,6 +17,7 @@ The repository ruleset (Settings → Rules → Rulesets) applies to the default 
   - `Server (build + tests)`
   - `Client (typecheck + lint + build)`
   - `Docker image`
+  - `E2E (Playwright)` (browser tests against the production image)
   - `Security scan` (Semgrep code scan + Trivy dependencies, secrets and config)
 - **Code scanning gate:** CodeQL and Trivy results in the Security tab must have no errors and no high-or-higher security alerts. (Public repos only; see [Going private](#going-private).)
 - **Copilot code review** on each push to a PR.
@@ -35,6 +36,7 @@ To create it from scratch, use `-X POST repos/jasonkryst/HolidayPartyNight/rules
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` | PRs, pushes to main | Conventional PR title; actionlint; gitleaks (full history); server build, tests and vulnerable-NuGet check; client typecheck, lint, build and `npm audit`; Docker image build → **container smoke test** (starts against Postgres, checks `/api/health` reports the right version and the client is served) → **Trivy gate** (fixable CRITICAL/HIGH fail) → SARIF to the Security tab. On `main`, pushes the multi-arch image as `:main` and `:sha-<commit>`. |
+| `ci.yml` → `E2E (Playwright)` | PRs, pushes to main | Builds the production image (sharing the image job's cache), starts it with a throwaway Postgres and admin, and runs the Playwright suite in `e2e/` with Chromium: security headers and no CSP violations, a TV and three phones joining, a lobby theme switch (Party Night's colours apply and clear again), starting the first game, and Admin → Editions → Preview a date. On failure the HTML report and traces are uploaded as the `playwright-report` artifact (7 days). |
 | `ci.yml` → `Security scan` | PRs, pushes to main | **Semgrep** (`p/default`, `p/csharp`, `p/typescript`, `p/react`; any finding fails) and **Trivy filesystem** (vulnerable dependencies, secrets, Dockerfile misconfiguration; fixable CRITICAL/HIGH fail). Free and identical in a private repo. Paths to skip are in `.semgrepignore`; a reviewed false positive gets a `// nosemgrep: <rule> -- reason` comment. |
 | `codeql.yml` | PRs, main, weekly | CodeQL `security-extended` for C# and TypeScript. **Optional extra while the repo is public**; skips itself in a private repo. |
 | `dependency-review.yml` | PRs | Blocks new dependencies with high-severity advisories. **Public only**, like CodeQL; Trivy is the required dependency gate. |
@@ -44,13 +46,28 @@ Every job runs on every PR, with no path filters, so a required check is never l
 
 ## Running the checks locally
 
-`scripts/local-ci.sh` runs the same gate on your machine with Docker: actionlint, gitleaks (full history), Semgrep, Trivy filesystem, the server build/tests/NuGet audit, the client lint/build/`npm audit`, the Docker build and a Trivy image scan.
+`scripts/local-ci.sh` runs the same gate on your machine with Docker: actionlint, gitleaks (full history), Semgrep, Trivy filesystem, the server build/tests/NuGet audit, the client lint/build/`npm audit`, the Docker build, the Playwright browser tests against that image, and a Trivy image scan.
 
 ```bash
 scripts/local-ci.sh                          # everything
 scripts/local-ci.sh --only semgrep,trivy-fs  # just the security scans
 scripts/local-ci.sh --skip docker,trivy-image
 ```
+
+### Browser tests (Playwright)
+
+The suite lives in `e2e/` (its own `package.json`, so test tooling never reaches the app's dependencies). `scripts/e2e.sh` starts a built image with a throwaway Postgres and random admin credentials on `127.0.0.1:18080`, runs the tests and removes the containers:
+
+```bash
+docker build -t christmas2026:e2e . && scripts/e2e.sh   # same as CI
+scripts/e2e.sh -g party                                   # extra args go to `playwright test`
+E2E_KEEP=1 scripts/e2e.sh                                 # leave the containers running to poke at
+cd e2e && npx playwright show-report                      # after a failure: steps, screenshots, traces
+```
+
+To run against a dev server instead: `cd e2e && BASE_URL=http://localhost:5173 ADMIN_PASSWORD=… npx playwright test`.
+
+The suite runs on one worker with every browser on one IP (like a family on one Wi-Fi), so the app's real rate limits apply: keep it to a few new parties and logins per minute rather than loosening the limits for tests. Tests fail on any console error, which includes CSP violations.
 
 It reads image versions from the local CI kit's `kit.env` when present (`$LOCAL_CI_KIT`, default `../local-ci-kit`) and reuses its `trivy-cache` volume, so refresh the kit's databases monthly (`bin/pull-all.sh`). A local pass is evidence, not a merge gate.
 
