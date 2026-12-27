@@ -12,7 +12,7 @@ export function GameRulesAdmin() {
   return (
     <section className="admin__panel">
       <h1>Game rules</h1>
-      <p className="muted">Change how many rounds each game plays and how long players get. Changes apply from the next game that starts. "Relaxed" pace still adds 50% to timers.</p>
+      <p className="muted">Change how many rounds each game plays, how long players get, and how long its rules stay on the TV before it starts (the host can always skip ahead). Changes apply from the next game that starts. "Relaxed" pace still adds 50% to timers.</p>
       {games?.filter((g) => g.settings.length > 0).map((g) => (
         <GameForm key={g.id} game={g} onSaved={(next) => setGames((all) => all?.map((x) => (x.id === next.id ? next : x)) ?? null)} />
       ))}

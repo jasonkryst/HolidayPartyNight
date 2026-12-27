@@ -162,7 +162,7 @@ function Intro({ view }: { view: HostView }) {
       <ol className="intro__steps">
         {g.howTo.map((s) => <li key={s}>{s}</li>)}
       </ol>
-      <div className="intro__bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (left / 10) * 100)}%` }} /></div>
+      <div className="intro__bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (left / (view.introSeconds || 10)) * 100)}%` }} /></div>
     </section>
   )
 }
