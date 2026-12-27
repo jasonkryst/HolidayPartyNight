@@ -34,6 +34,9 @@ export const CONTENT_FIELDS: Record<string, ContentSpec> = {
     prompt: { label: 'Thing to rate', help: 'Something people have opinions about, e.g. "Pineapple on pizza". Players rate it 😖 to 😍.' },
     note: { label: 'Aside', help: 'Optional, shown on the TV at the reveal.' },
   },
+  'know-the-guest': {
+    prompt: { label: 'Topic about the guest', help: 'Short, and worded so it works for the guest and the guessers, e.g. "Favourite pizza topping". Pick things with a one or two word answer.' },
+  },
   'would-you-rather': {
     prompt: { label: 'First choice', help: 'e.g. "Be able to fly".' },
     answer: { label: 'Second choice', help: 'e.g. "Be invisible". Keep both about the same length.' },

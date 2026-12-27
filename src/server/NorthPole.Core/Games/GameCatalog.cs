@@ -40,6 +40,7 @@ public sealed class GameCatalog
         ["hot-take"] = new("Rate and predict", "🌶️"),
         ["would-you-rather"] = new("Pick a side", "⚖️"),
         ["countdown-freeze"] = new("Count in your head", "⏱️"),
+        ["know-the-guest"] = new("Know the guest", "👑"),
     };
 
     /// <summary>
@@ -113,5 +114,6 @@ public sealed class GameCatalog
         .Register<CookieJar.CookieJarGame>()
         .Register<HotTake.HotTakeGame>()
         .Register<WouldYouRather.WouldYouRatherGame>()
-        .Register<CountdownFreeze.CountdownFreezeGame>();
+        .Register<CountdownFreeze.CountdownFreezeGame>()
+        .Register<KnowTheGuest.KnowTheGuestGame>();
 }

@@ -39,7 +39,7 @@
     { "id": "snow-day", "label": "Snow Day / Kids", "emoji": "❄️", "blurb": "Pictures, easy words and longer timers.", "relaxed": true,
       "games": ["shelf-shuffle", "snowball-showdown", "reindeer-quiz", "sketchy-santa", "chimney-drop", "would-you-rather", "cookie-jar", "naughty-or-nice", "hot-take", "sleigh-sort", "countdown-freeze", "elf-telephone"] }
   ],
-  "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "hot-take", "sketchy-santa", "cocoa-estimates", "chimney-drop", "sleigh-sort", "would-you-rather", "secret-santa", "odd-elf-out", "shelf-shuffle", "gift-auction", "elf-telephone", "cookie-jar", "countdown-freeze"],
+  "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "hot-take", "sketchy-santa", "cocoa-estimates", "chimney-drop", "sleigh-sort", "would-you-rather", "secret-santa", "odd-elf-out", "shelf-shuffle", "gift-auction", "elf-telephone", "cookie-jar", "countdown-freeze", "know-the-guest"],
   "skins": {
     "hot-take": { "name": "Hot Take", "icon": "🌶️", "tagline": "Rate it. Then guess the room.", "howTo": [
       "Rate each thing from 😖 to 😍. There are no wrong opinions!",
@@ -50,6 +50,11 @@
       "Two choices. Pick the one you'd rather.",
       "Then guess which one most people picked.",
       "Called it? Points! Knew you'd be outvoted and still called it? Bonus points!"
+    ] },
+    "know-the-guest": { "name": "Know the Guest", "icon": "👑", "tagline": "How well do you really know them?", "howTo": [
+      "The guest of honor answers quick questions about themselves in secret.",
+      "Everyone else types what they think the guest will say.",
+      "Match for points! The guest scores too, for every friend who gets it right."
     ] },
     "countdown-freeze": { "name": "Countdown Freeze", "icon": "⏱️", "tagline": "Ten seconds. No clock. Good luck.", "howTo": [
       "Tap START, then count ten seconds in your head.",

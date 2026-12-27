@@ -31,8 +31,10 @@ public sealed class RoundContext
         Action markDirty,
         Func<string, int, IReadOnlyList<ContentItem>> drawContent,
         IReadOnlyDictionary<string, int>? settings = null,
-        Func<string, string>? word = null)
+        Func<string, string>? word = null,
+        Player? guest = null)
     {
+        Guest = guest;
         _word = word ?? (k => Editions.EditionCatalog.Shared.Default.Word(k));
         _settings = settings ?? new Dictionary<string, int>();
         Players = players;
@@ -47,6 +49,9 @@ public sealed class RoundContext
 
     /// <summary>Players taking part in this round (late joiners spectate until the next round).</summary>
     public IReadOnlyList<Player> Players { get; }
+
+    /// <summary>The guest of honor when the round started, if there is one. They may not be connected.</summary>
+    public Player? Guest { get; }
 
     public IEnumerable<Player> ConnectedPlayers => Players.Where(p => p.Connected);
 

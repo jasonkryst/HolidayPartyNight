@@ -91,6 +91,14 @@ function round(gameId: string, reveal: boolean, d: PreviewDraft): { phase: strin
         phase: 'guess',
         round: { prompt, promptIndex: 0, promptTotal: 1, written: ids, index: 0, total: 6, text: 'A sample answer someone typed on their phone', guessed: ids.slice(0, 2), guessers: 5, author: null, guesses: null },
       }
+    case 'know-the-guest':
+      return {
+        phase: 'reveal',
+        round: {
+          index: 0, total: 8, prompt, guest: ELVES[0], answered: ids, truth: 'A sample answer',
+          guesses: ELVES.slice(1, 6).map((player, i) => ({ player, text: i < 2 ? 'A sample answer' : 'Something else', right: i < 2 })),
+        },
+      }
     case 'odd-elf-out': {
       const clues = ['jingly', 'sleigh', 'antlers', 'snowy', 'fuzzy', 'north'].map((clue, i) => ({ player: ELVES[i], clue, votes: i === 2 ? 3 : i === 4 ? 1 : 0 }))
       return {

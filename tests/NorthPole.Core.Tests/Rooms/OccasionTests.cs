@@ -12,6 +12,8 @@ namespace NorthPole.Core.Tests.Rooms;
 public class OccasionTests
 {
     private static Edition Party => EditionCatalog.Shared.Get("party-night");
+    /// <summary>What a new party starts with: everything but the game that needs a guest of honor.</summary>
+    private static IEnumerable<string> LineUp => Party.Games.Where(g => g != "know-the-guest");
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     private static Room NewRoom(IContentSource? content = null, string edition = "party-night", IGameSettingsSource? settings = null, FakeClock? clock = null, int players = 3)
@@ -27,6 +29,7 @@ public class OccasionTests
     /// <summary>Plays one game's start and returns the items it drew.</summary>
     private static List<ContentItem> Drawn(Room room, string game)
     {
+        room.SetGuest(Captain(room), Captain(room)); // for the game that needs one
         Assert.Null(room.Configure(Captain(room), [game], null));
         Assert.Null(room.StartGame(Captain(room)));
         Assert.Null(room.Advance(Captain(room)));
@@ -39,7 +42,7 @@ public class OccasionTests
     {
         var room = NewRoom();
         Assert.Equal("game-night", room.Occasion?.Id);
-        Assert.Equal(Party.Games, room.ExportState().Playlist);
+        Assert.Equal(LineUp, room.ExportState().Playlist);
 
         var choice = View(room).GetProperty("occasionChoice");
         Assert.Equal("game-night", choice.GetProperty("current").GetString());
@@ -150,7 +153,7 @@ public class OccasionTests
         var own = Party.Occasions.Single(o => o.Id == "snow-day").Games!;
         Assert.Equal(own, snow.ExportState().Playlist);
         Assert.Null(snow.ChooseOccasion(Captain(snow), "game-night"));
-        Assert.Equal(Party.Games, snow.ExportState().Playlist);
+        Assert.Equal(LineUp, snow.ExportState().Playlist);
     }
 
     [Fact]

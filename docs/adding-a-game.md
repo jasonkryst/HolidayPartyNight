@@ -53,6 +53,9 @@ Rules of thumb:
 - Every phase has a deadline, so a party can never get stuck if someone wanders off.
 - Call `EndPhaseEarly()` once every *connected* player has acted.
 - Award points with `Ctx.Award`. It updates totals, the round tally and the score history.
+- If the game draws content, override `ContentNeeded` to say how much. Occasions use it to check they have enough questions, and a test checks it matches.
+- If timing matters, have the phone send `serverTime()` as `at` and read it with `TapTime(data)`, so slow Wi-Fi is fair and made-up times gain little.
+- A game about the guest of honor sets `NeedsGuest: true`. It's only offered while there is one; use `Ctx.Guest`, and pick a stand-in if they're gone (see Know the Guest).
 
 ## 2. Tests
 

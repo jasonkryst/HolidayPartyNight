@@ -85,7 +85,7 @@ public sealed partial class Room
     {
         var native = DefaultGames(Edition).Concat(Edition.Games).Concat(Edition.Skins.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var defaults = LineUp();
-        return _catalog.All.Select(g =>
+        return _catalog.All.Where(g => Offered(g.Id)).Select(g =>
         {
             var info = Edition.Skin(g);
             var isNative = native.Contains(g.Id);
