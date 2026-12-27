@@ -2,6 +2,18 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.16.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.15.0...v1.16.0) (2026-12-27)
+
+
+### Features
+
+* **party:** crown a guest of honor ([#109](https://github.com/jasonkryst/HolidayPartyNight/issues/109)) ([cca5996](https://github.com/jasonkryst/HolidayPartyNight/commit/cca59969af802c241cb5d2fce7b090e602909d52))
+
+
+### Bug Fixes
+
+* **phone:** a phone whose theme fails to load tries again ([#107](https://github.com/jasonkryst/HolidayPartyNight/issues/107)) ([c32d0c1](https://github.com/jasonkryst/HolidayPartyNight/commit/c32d0c131ba5d815de3e83ffa91426c59ffc0a74))
+
 ## [1.15.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.14.0...v1.15.0) (2026-12-27)
 
 
