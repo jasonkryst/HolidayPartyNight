@@ -39,6 +39,7 @@ public sealed class GameCatalog
         ["snowball-showdown"] = new("Tap race", "👆"),
         ["hot-take"] = new("Rate and predict", "🌶️"),
         ["would-you-rather"] = new("Pick a side", "⚖️"),
+        ["countdown-freeze"] = new("Count in your head", "⏱️"),
     };
 
     /// <summary>
@@ -111,5 +112,6 @@ public sealed class GameCatalog
         .Register<ShelfShuffle.ShelfShuffleGame>()
         .Register<CookieJar.CookieJarGame>()
         .Register<HotTake.HotTakeGame>()
-        .Register<WouldYouRather.WouldYouRatherGame>();
+        .Register<WouldYouRather.WouldYouRatherGame>()
+        .Register<CountdownFreeze.CountdownFreezeGame>();
 }

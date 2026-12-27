@@ -71,6 +71,21 @@ public abstract class GameModule
         OnPhaseTimeout();
     }
 
+    /// <summary>How far back a tap's claimed time may be: enough for slow Wi-Fi, too little to gain much by lying.</summary>
+    public static readonly TimeSpan MaxTapLag = TimeSpan.FromMilliseconds(1500);
+
+    /// <summary>
+    /// When a tap happened: the server-clock time the phone sent as "at" (ms), kept between
+    /// <see cref="MaxTapLag"/> ago and now. No usable time = now.
+    /// </summary>
+    protected DateTimeOffset TapTime(JsonElement data)
+    {
+        var now = Ctx.Now;
+        if (GetDouble(data, "at") is not { } ms || !double.IsFinite(ms)) return now;
+        var (last, first) = (now.ToUnixTimeMilliseconds(), (now - MaxTapLag).ToUnixTimeMilliseconds());
+        return ms >= last ? now : ms <= first ? now - MaxTapLag : DateTimeOffset.FromUnixTimeMilliseconds((long)ms);
+    }
+
     protected virtual void OnTick() { }
 
     /// <summary>The current phase's timer expired (or was skipped). Move on.</summary>

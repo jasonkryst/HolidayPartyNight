@@ -1,6 +1,7 @@
 import { ChimneyDrop } from './ChimneyDrop'
 import { CocoaEstimates } from './CocoaEstimates'
 import { CookieJar } from './CookieJar'
+import { CountdownFreeze } from './CountdownFreeze'
 import { ElfTelephone } from './ElfTelephone'
 import { FibbingElves } from './FibbingElves'
 import { GiftAuction } from './GiftAuction'
@@ -36,4 +37,5 @@ export const GAMES: Record<string, GameUi> = {
   'cookie-jar': CookieJar,
   'hot-take': HotTake,
   'would-you-rather': WouldYouRather,
+  'countdown-freeze': CountdownFreeze,
 }
