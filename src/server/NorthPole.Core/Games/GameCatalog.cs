@@ -10,10 +10,34 @@ public sealed class GameCatalog
     {
         var proto = new T();
         var info = proto.Info;
+        if (Kinds.TryGetValue(info.Id, out var kind)) info = info with { Kind = kind };
         _games[info.Id] = (info, proto.Settings, () => new T());
         _order.Add(info.Id);
         return this;
     }
+
+    /// <summary>
+    /// Edition-neutral names for the built-in games (admin pages that span editions). A game with
+    /// no entry here is called by its own name. Ids stay Christmassy for old saves and links.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, GameKind> Kinds = new Dictionary<string, GameKind>
+    {
+        ["reindeer-quiz"] = new("Trivia quiz", "❓"),
+        ["naughty-or-nice"] = new("Who's most likely", "🙋"),
+        ["fibbing-elves"] = new("Bluffing", "🤥"),
+        ["merry-minds"] = new("Match the crowd", "🧠"),
+        ["sketchy-santa"] = new("Draw and guess", "✏️"),
+        ["cocoa-estimates"] = new("Estimates", "📏"),
+        ["sleigh-sort"] = new("Put in order", "📊"),
+        ["secret-santa"] = new("Who wrote it?", "🤫"),
+        ["odd-elf-out"] = new("Odd one out", "🕵️"),
+        ["gift-auction"] = new("Mystery auction", "📦"),
+        ["elf-telephone"] = new("Drawing telephone", "📞"),
+        ["chimney-drop"] = new("Timing drop", "🎯"),
+        ["cookie-jar"] = new("Push your luck", "🎲"),
+        ["shelf-shuffle"] = new("What's missing?", "🔍"),
+        ["snowball-showdown"] = new("Tap race", "👆"),
+    };
 
     public IReadOnlyList<GameInfo> All => _order.Select(id => _games[id].Info).ToList();
 
@@ -22,12 +46,12 @@ public sealed class GameCatalog
     /// <summary>Extra admin-editable content that isn't a game: facts for the TV's news ticker.</summary>
     public static readonly GameInfo TickerFacts = new(
         "ticker-facts", "TV Ticker Facts", "📰", "Fun facts that scroll along the bottom of the TV between rounds.",
-        ["Shown in the North Pole News ticker on the TV."]);
+        ["Shown in the North Pole News ticker on the TV."]) { Kind = new("TV ticker: facts", "📰") };
 
     /// <summary>"On the scene" interviews for the ticker: Prompt = the quote, Answer = who said it, Note = the film or song.</summary>
     public static readonly GameInfo TickerInterviews = new(
         "ticker-interviews", "TV Ticker Interviews", "🎤", "Christmas film and song characters \"interviewed\" on the North Pole News ticker.",
-        ["Shown in the North Pole News ticker on the TV, with a LIVE tab."]);
+        ["Shown in the North Pole News ticker on the TV, with a LIVE tab."]) { Kind = new("TV ticker: interviews", "🎤") };
 
     /// <summary>Every content type an admin can edit: games that use content, plus the ticker facts and interviews.</summary>
     public IReadOnlyList<GameInfo> ContentTypes => All.Where(g => g.UsesContent).Append(TickerFacts).Append(TickerInterviews).ToList();

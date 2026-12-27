@@ -134,4 +134,20 @@ public class EditionDataTests
         Assert.Equal(avatars, back.ExportState().Players.Select(p => p.Avatar));
         Assert.All(avatars, a => Assert.True(party.IsAvatar(a)));
     }
+
+    [Fact]
+    public void Every_game_has_a_neutral_name_for_admin_pages()
+    {
+        var catalog = GameCatalog.CreateDefault();
+        var christmassy = new[] { "christmas", "santa", "elf", "elves", "reindeer", "sleigh", "snow", "cocoa", "naughty", "merry", "chimney", "cookie", "gift" };
+        foreach (var g in catalog.ContentTypes.Concat(catalog.All).DistinctBy(g => g.Id))
+        {
+            Assert.True(GameCatalog.Kinds.ContainsKey(g.Id) || g.Id.StartsWith("ticker-"), $"{g.Id} has no neutral name in GameCatalog.Kinds");
+            Assert.DoesNotContain(christmassy, w => g.Kind.Name.Contains(w, StringComparison.OrdinalIgnoreCase));
+        }
+        // Editions keep the kind when they rename a game.
+        var quiz = catalog.Info("reindeer-quiz");
+        Assert.Equal("Trivia quiz", EditionCatalog.Shared.Get("party-night").Skin(quiz).Kind.Name);
+        Assert.Equal("Quick Quiz", EditionCatalog.Shared.Get("party-night").Skin(quiz).Name);
+    }
 }

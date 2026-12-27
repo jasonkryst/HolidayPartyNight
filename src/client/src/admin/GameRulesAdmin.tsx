@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { api } from '../lib/api'
 
 interface Setting { key: string; label: string; unit: string; min: number; max: number; default: number; value: number }
-interface GameSettings { id: string; name: string; icon: string; settings: Setting[] }
+/** name/icon are the game's neutral name ("Trivia quiz"); versions are what each edition calls it. */
+interface GameSettings { id: string; name: string; icon: string; versions?: { edition: string; emoji: string; name: string; icon: string }[]; settings: Setting[] }
 
 /** Per-game rounds and timers. The room's Relaxed pace still stretches timers on top of these. */
 export function GameRulesAdmin() {
@@ -46,6 +47,7 @@ function GameForm({ game, onSaved }: { game: GameSettings; onSaved: (g: GameSett
   return (
     <form className="admin__form" onSubmit={(e) => { e.preventDefault(); void save(values) }}>
       <h2>{game.icon} {game.name}</h2>
+      {!!game.versions?.length && <p className="muted small">The same rules for every version: {game.versions.map((v) => `${v.emoji} ${v.name}`).join(' · ')}</p>}
       <div className="rules__grid">
         {game.settings.map((s) => (
           <div className="field" key={s.key}>

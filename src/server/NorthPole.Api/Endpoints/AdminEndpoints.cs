@@ -67,6 +67,10 @@ public static class AdminEndpoints
                 return new
                 {
                     game = info,
+                    kind = info.Kind,
+                    // The game's name and icon in each edition, and whether it's in that edition's line-up.
+                    versions = EditionCatalog.Shared.All.Select(e => new { edition = e.Id, e.Skin(info).Name, e.Skin(info).Icon, inLineup = e.Games.Contains(info.Id) }),
+                    ticker = info.Id is "ticker-facts" or "ticker-interviews",
                     total = mine.Count,
                     enabled = mine.Count(r => r.Enabled),
                     // Enabled items each edition can use (items for every edition count everywhere).
@@ -266,8 +270,10 @@ public static class AdminEndpoints
         return new
         {
             id = info.Id,
-            name = info.Name,
-            icon = info.Icon,
+            name = info.Kind.Name,
+            icon = info.Kind.Icon,
+            // The same rules apply to every edition's version of the game.
+            versions = EditionCatalog.Shared.All.Select(e => new { edition = e.Id, emoji = e.Emoji, e.Skin(info).Name, e.Skin(info).Icon }).DistinctBy(v => v.Name),
             settings = rooms.Catalog.Settings(gameId).Select(s => new
             {
                 key = s.Key, label = s.Label, unit = s.Unit, min = s.Min, max = s.Max,
@@ -333,7 +339,7 @@ public static class AdminEndpoints
             today,
             now = DecisionView(svc.Decide()),
             next = next is { } n ? new { date = n.Date, edition = n.Edition.Id, label = n.Edition.Label, emoji = n.Edition.Emoji } : null,
-            games = rooms.Catalog.All.Select(g => new { g.Id, g.Name, g.Icon }),
+            games = rooms.Catalog.All.Select(g => new { g.Id, g.Kind.Name, g.Kind.Icon }),
             editions = svc.Catalog.All.Select(e =>
             {
                 var cal = r.CalendarOf(s, e);
