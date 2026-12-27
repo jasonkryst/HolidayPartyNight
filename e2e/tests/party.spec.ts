@@ -18,11 +18,15 @@ test('a party: TV, three phones, a theme switch and the first game', async ({ br
     await expect(party.tv.getByText('3 of 10')).toBeVisible()
 
     // The host switches theme; the TV and phones restyle from the edition files.
+    // One phone's request for the new theme fails; it asks again by itself instead of waiting forever.
+    await guest.route('**/api/editions/party-night', (r) => r.fulfill({ contentType: 'application/json', body: 'busy' }), { times: 1 })
     const themes = host.getByRole('radiogroup', { name: 'Theme' })
     await themes.getByRole('radio', { name: /Party Night/ }).click()
     await expect(party.tv.locator('html')).toHaveAttribute('data-edition', 'party-night')
     expect(await lookOf(party.tv)).toMatchObject({ backdrop: 'confetti', scoreRail: 'balloons', inlinePine: PARTY_PINE, pine: PARTY_PINE })
     await expect(party.tv.locator('.ornament__cap').first()).toBeHidden() // balloons, not baubles
+    await expect(guest.locator('html')).toHaveAttribute('data-edition', 'party-night', { timeout: 10_000 })
+    await expect(guest.getByRole('heading', { name: "You're in, Bo!" })).toBeVisible()
 
     // Party Night has occasions: every one ships with enough questions, and only the host picks.
     const occasions = host.getByRole('radiogroup', { name: 'Occasion' })
