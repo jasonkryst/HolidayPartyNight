@@ -32,6 +32,7 @@
           { "context": "Server (build + tests)", "integration_id": 15368 },
           { "context": "Client (typecheck + lint + build)", "integration_id": 15368 },
           { "context": "Docker image", "integration_id": 15368 },
+          { "context": "E2E (Playwright)", "integration_id": 15368 },
           { "context": "Security scan", "integration_id": 15368 }
         ]
       }

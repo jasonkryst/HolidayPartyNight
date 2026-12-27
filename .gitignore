@@ -14,3 +14,6 @@ src/server/NorthPole.Api/wwwroot/
 TestResults/
 .remember/
 .playwright-mcp/
+# Playwright output
+e2e/test-results/
+e2e/playwright-report/
