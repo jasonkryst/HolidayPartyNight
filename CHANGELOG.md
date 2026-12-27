@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.8.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.7.0...v1.8.0) (2026-12-27)
+
+
+### Features
+
+* **editions:** data-driven looks, sounds, music and avatars; Hall of Fame by edition ([#64](https://github.com/jasonkryst/HolidayPartyNight/issues/64)) ([7225dc1](https://github.com/jasonkryst/HolidayPartyNight/commit/7225dc14851cd5c248a33f083dade3ac284acc2e))
+
 ## [1.7.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.6.0...v1.7.0) (2026-12-27)
 
 
