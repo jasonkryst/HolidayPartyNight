@@ -29,8 +29,18 @@
     {"title": "Ode to Joy", "bpm": 132, "notes": "E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 E4:1.5 D4:0.5 D4:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:0.5 C4:2 -:2"},
     {"title": "Twinkle, Twinkle, Little Star", "bpm": 120, "notes": "C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 -:2"}
   ],
-  "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "sketchy-santa", "cocoa-estimates", "chimney-drop", "sleigh-sort", "secret-santa", "odd-elf-out", "shelf-shuffle", "gift-auction", "elf-telephone", "cookie-jar"],
+  "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "hot-take", "sketchy-santa", "cocoa-estimates", "chimney-drop", "sleigh-sort", "would-you-rather", "secret-santa", "odd-elf-out", "shelf-shuffle", "gift-auction", "elf-telephone", "cookie-jar"],
   "skins": {
+    "hot-take": { "name": "Hot Take", "icon": "🌶️", "tagline": "Rate it. Then guess the room.", "howTo": [
+      "Rate each thing from 😖 to 😍. There are no wrong opinions!",
+      "Then guess the room's average rating.",
+      "The closer your guess, the more points."
+    ] },
+    "would-you-rather": { "name": "Would You Rather", "icon": "⚖️", "tagline": "Pick a side. Then call the crowd.", "howTo": [
+      "Two choices. Pick the one you'd rather.",
+      "Then guess which one most people picked.",
+      "Called it? Points! Knew you'd be outvoted and still called it? Bonus points!"
+    ] },
     "snowball-showdown": { "name": "Balloon Blowout", "icon": "🎈", "tagline": "Pump fast. Freeze faster.", "art": "balloon", "howTo": [
       "Tap your phone as fast as you can to pump up a giant balloon.",
       "But when the POP ALARM goes off: hands off! Tapping during the alarm lets your air out.",

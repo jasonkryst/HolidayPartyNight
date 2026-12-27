@@ -29,6 +29,19 @@
     {"title": "We Wish You a Merry Christmas", "bpm": 150, "notes": "D4:1 G4:1 G4:0.5 A4:0.5 G4:0.5 F#4:0.5 E4:1 C4:1 E4:1 A4:1 A4:0.5 B4:0.5 A4:0.5 G4:0.5 F#4:1 D4:1 D4:1 B4:1 B4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:1 E4:1 D4:0.5 D4:0.5 E4:1 A4:1 F#4:1 G4:2 -:2"}
   ],
   "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "sketchy-santa", "cocoa-estimates", "sleigh-sort", "chimney-drop", "secret-santa", "odd-elf-out", "gift-auction", "elf-telephone", "shelf-shuffle", "cookie-jar"],
+  // Christmas versions of the games that came from Party Night (the rest use the game's own name).
+  "skins": {
+    "hot-take": { "name": "Fireside Hot Takes", "icon": "🔥", "tagline": "Rate it. Then guess the room.", "howTo": [
+      "Rate each Christmas thing from 😖 to 😍. There are no wrong opinions!",
+      "Then guess the room's average rating.",
+      "The closer your guess, the more points."
+    ] },
+    "would-you-rather": { "name": "Jingle Dilemmas", "icon": "🔔", "tagline": "Pick a side. Then call the crowd.", "howTo": [
+      "Two Christmas choices. Pick the one you'd rather.",
+      "Then guess which one most people picked.",
+      "Called it? Points! Knew you'd be outvoted and still called it? Bonus points!"
+    ] }
+  },
   "words": {
     "titleTop": "North Pole",
     "titleBottom": "Party Night",
