@@ -51,6 +51,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(x => x.Pace).HasMaxLength(16);
             e.Property(x => x.Edition).HasMaxLength(32);
             e.Property(x => x.Occasion).HasMaxLength(32);
+            e.Property(x => x.ContentIds).HasDefaultValueSql("'{}'::uuid[]"); // parties from before this was recorded
             e.HasIndex(x => x.StartedAt);
             e.HasMany(x => x.Players).WithOne().HasForeignKey(p => p.GameId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.Rounds).WithOne().HasForeignKey(r => r.GameId).OnDelete(DeleteBehavior.Cascade);

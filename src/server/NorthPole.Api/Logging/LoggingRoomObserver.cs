@@ -29,6 +29,8 @@ public sealed class LoggingRoomObserver(IRoomObserver inner, ILoggerFactory logg
         inner.RoundStarted(room, roundIndex, gameId);
     }
 
+    public void ContentDrawn(Room room, IReadOnlyList<Guid> contentIds) => inner.ContentDrawn(room, contentIds);
+
     public void PointsAwarded(Room room, int roundIndex, string gameId, Player player, int points, string reason)
     {
         _log.LogDebug("Room {Room}: {Player} +{Points} ({Reason})", room.Code, player.Name, points, reason);

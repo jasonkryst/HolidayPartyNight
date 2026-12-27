@@ -28,6 +28,8 @@ An edition can **skin** a game (name, icon, tagline, how-to), so "Reindeer Quiz"
 
 Every content item has an `editions` list; empty means every edition. A game draws items for the party's edition first, then the built-in starter items for that edition, then anything (so a Christmas-only game added to a Party Night still works).
 
+**No repeats.** A party never repeats an item until a game runs out of new ones. It also skips anything a player here saw at their **last 3 parties**, in any edition. If there isn't enough new content, the items the fewest players saw come next, so a round is never short. This uses the party history (`games.ContentIds` and the phone's profile id), starting with parties played after this was added.
+
 - Starter content: `src/server/NorthPole.Core/Content/Seed/<game>.json` is the Christmas pack (items default to `["christmas"]`; neutral items say `"editions": []`). `Content/Seed/<edition>/<game>.json` is an edition's own pack.
 - Admin → Questions has an edition filter, and each item has "Which editions use it?".
 

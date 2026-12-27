@@ -627,8 +627,9 @@ public sealed partial class Room
             foreach (var i in pool) _usedContent.Remove(i.Id);
             fresh = pool.ToList();
         }
-        var picked = fresh.OrderByDescending(i => i.IsFor(Occasion)).ThenBy(_ => _random.Next()).Take(count).ToList();
+        var picked = Pick(fresh, count);
         foreach (var i in picked) _usedContent.Add(i.Id);
+        if (picked.Count > 0) _observer.ContentDrawn(this, picked.Select(i => i.Id).ToList());
         return picked;
     }
 

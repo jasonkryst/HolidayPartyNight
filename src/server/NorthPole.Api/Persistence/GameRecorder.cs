@@ -36,9 +36,11 @@ public sealed class GameRecorder(DbWriteQueue queue) : IRoomObserver
 
     public void ProfileLinked(Room room, Player player)
     {
+        var (gameId, playerId, profileId) = (room.GameId, player.Id, player.ProfileId);
+        // Off the game loop, like every other query: until it's done, the room just doesn't know yet.
+        if (profileId is { } id) queue.Enqueue(db => SeenContent.LoadAsync(db, room, playerId, id));
         // The phone sends its profile just after joining; patch the history row if the game already started.
         if (room.Stage == RoomStage.Lobby) return;
-        var (gameId, playerId, profileId) = (room.GameId, player.Id, player.ProfileId);
         queue.Enqueue(db => db.GamePlayers.Where(x => x.GameId == gameId && x.PlayerId == playerId)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.ProfileId, profileId)));
     }
@@ -47,6 +49,17 @@ public sealed class GameRecorder(DbWriteQueue queue) : IRoomObserver
     {
         var rec = new GameRoundRecord { GameId = room.GameId, RoundIndex = roundIndex, GameType = gameId };
         queue.Enqueue(db => { db.GameRounds.Add(rec); return Task.CompletedTask; });
+    }
+
+    public void ContentDrawn(Room room, IReadOnlyList<Guid> contentIds)
+    {
+        var gameId = room.GameId;
+        // Adds to the list, so a restarted round keeps what the players already saw. Read-then-write is
+        // safe because this queue is the only writer.
+        queue.Enqueue(async db =>
+        {
+            if (await db.Games.FirstOrDefaultAsync(g => g.Id == gameId) is { } game) game.ContentIds = [.. game.ContentIds, .. contentIds];
+        });
     }
 
     public void PointsAwarded(Room room, int roundIndex, string gameId, Player player, int points, string reason)
