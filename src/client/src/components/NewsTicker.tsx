@@ -23,11 +23,12 @@ export function NewsTicker({ view, hidden }: { view: HostView; hidden: boolean }
   const seen = useRef(new Set<number>())
   const turn = useRef(0)
   const viewRef = useRef(view)
-  const edition = useEdition()?.id ?? 'christmas'
+  const edition = useEdition()?.id
   const w = useWords()
   useEffect(() => { viewRef.current = view })
 
   useEffect(() => {
+    if (!edition) return
     const load = () => {
       const q = `?edition=${encodeURIComponent(edition)}`
       api<string[]>(`/api/ticker-facts${q}`).then(setFacts).catch(() => {})

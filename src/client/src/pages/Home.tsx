@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Snowfall } from '../components/Snowfall'
+import { Backdrop } from '../components/Backdrop'
 import { useTodayEdition, wordsOf } from '../lib/edition'
 import { SiteFooter } from '../components/SiteFooter'
 
@@ -14,7 +14,7 @@ export function Home() {
   }, [])
   return (
     <div className="home">
-      <Snowfall density={0.6} />
+      <Backdrop density={0.6} />
       <main className="home__main">
         <h1 className="home__title">{w('titleTop')}<br />{w('titleBottom')}</h1>
         <p className="home__lede">{w('lede')}</p>

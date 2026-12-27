@@ -100,31 +100,59 @@ function sleighBells(at: number, shakes = 6, spacing = 0.11) {
   }
 }
 
+/** A marimba: a warm, quickly-damped wooden note (no bell ring). */
+function marimba(f: number, at: number, gain = 0.25, bus?: GainNode | null) {
+  tone(f, at, 0.5, { type: 'sine', gain, bus })
+  tone(f * 4, at, 0.12, { type: 'sine', gain: gain * 0.35, bus })
+  tone(f * 10, at, 0.04, { type: 'sine', gain: gain * 0.1, bus })
+}
+
+/** A shaker: soft rattles of filtered noise (party maracas, no jingle). */
+function shaker(at: number, shakes = 6, spacing = 0.11) {
+  for (let i = 0; i < shakes; i++) {
+    const t = at + i * spacing + Math.random() * 0.02
+    noise(t, 0.07, { freq: 4500 + Math.random() * 1500, q: 1.5, gain: 0.1, type: 'bandpass' })
+  }
+}
+
+/**
+ * A sound pack is the two instruments the cues are written for: a struck note (ding) and a
+ * rhythmic sparkle (shimmer). Each edition picks one by name ("sounds" in its look).
+ */
+interface SoundPack { ding: (f: number, at: number, gain?: number) => void; shimmer: (at: number, shakes?: number, spacing?: number) => void }
+const PACKS: Record<string, SoundPack> = {
+  bells: { ding: bell, shimmer: sleighBells },
+  pops: { ding: marimba, shimmer: shaker },
+}
+let pack: SoundPack = PACKS.bells
+const ding: SoundPack['ding'] = (f, at, gain) => pack.ding(f, at, gain)
+const shimmer: SoundPack['shimmer'] = (at, shakes, spacing) => pack.shimmer(at, shakes, spacing)
+
 // ---------------------------------------------------------------- cues
 
 const cues: Record<string, (t: number) => void> = {
   intro: (t) => {
-    sleighBells(t, 8)
-    ;['C5', 'E5', 'G5', 'C6'].forEach((n, i) => bell(freq(n), t + 0.15 + i * 0.12, 0.18))
+    shimmer(t, 8)
+    ;['C5', 'E5', 'G5', 'C6'].forEach((n, i) => ding(freq(n), t + 0.15 + i * 0.12, 0.18))
   },
-  question: (t) => { bell(freq('G5'), t, 0.22); bell(freq('C6'), t + 0.1, 0.16) },
+  question: (t) => { ding(freq('G5'), t, 0.22); ding(freq('C6'), t + 0.1, 0.16) },
   lock: (t) => tone(880, t, 0.08, { type: 'triangle', gain: 0.15, glideTo: 1320 }),
   whoosh: (t) => noise(t, 0.5, { freq: 400, sweepTo: 4000, q: 2, gain: 0.18 }),
   reveal: (t) => {
     noise(t, 0.35, { freq: 600, sweepTo: 5000, q: 2, gain: 0.12 })
-    ;['E5', 'G5', 'C6'].forEach((n, i) => bell(freq(n), t + 0.25 + i * 0.07, 0.18))
+    ;['E5', 'G5', 'C6'].forEach((n, i) => ding(freq(n), t + 0.25 + i * 0.07, 0.18))
   },
   correct: (t) => { tone(freq('E6'), t, 0.18, { type: 'triangle', gain: 0.2 }); tone(freq('A6'), t + 0.09, 0.3, { type: 'triangle', gain: 0.2 }) },
   wrong: (t) => tone(220, t, 0.35, { type: 'sawtooth', gain: 0.08, glideTo: 150 }),
   drumroll: (t) => {
     for (let i = 0; i < 18; i++) noise(t + i * 0.055, 0.08, { freq: 180, q: 0.8, gain: 0.06 + i * 0.008, type: 'lowpass' })
     noise(t + 1.0, 1.2, { freq: 9000, q: 0.5, gain: 0.16, type: 'highpass' })
-    bell(freq('C6'), t + 1.0, 0.2)
+    ding(freq('C6'), t + 1.0, 0.2)
   },
   results: (t) => {
     ;[['C5', 0], ['E5', 0.12], ['G5', 0.24], ['C6', 0.36], ['G5', 0.6], ['C6', 0.72]].forEach(([n, d]) =>
       tone(freq(n as string), t + (d as number), 0.35, { type: 'square', gain: 0.07 }))
-    sleighBells(t + 0.3, 5)
+    shimmer(t + 0.3, 5)
   },
   fanfare: (t) => {
     ;[['G4', 0], ['C5', 0.15], ['E5', 0.3], ['G5', 0.45]].forEach(([n, d]) =>
@@ -133,8 +161,8 @@ const cues: Record<string, (t: number) => void> = {
   finale: (t) => {
     const chords = [['C5', 'E5', 'G5'], ['F5', 'A5', 'C6'], ['G5', 'B5', 'D6'], ['C5', 'E5', 'G5', 'C6']]
     chords.forEach((c, i) => c.forEach((n) => tone(freq(n), t + i * 0.42, i === 3 ? 1.8 : 0.45, { type: 'sawtooth', gain: 0.045 })))
-    sleighBells(t, 16, 0.12)
-    for (let i = 0; i < 6; i++) bell(freq(['C6', 'E6', 'G6'][i % 3]), t + 1.3 + i * 0.12, 0.12)
+    shimmer(t, 16, 0.12)
+    for (let i = 0; i < 6; i++) ding(freq(['C6', 'E6', 'G6'][i % 3]), t + 1.3 + i * 0.12, 0.12)
   },
   countdown: (t) => [0, 1, 2].forEach((i) => tone(660, t + i * 1, 0.15, { type: 'square', gain: 0.08 })),
   go: (t) => tone(1320, t, 0.4, { type: 'square', gain: 0.1 }),
@@ -146,7 +174,7 @@ const cues: Record<string, (t: number) => void> = {
   unsun: (t) => tone(freq('C6'), t, 0.2, { type: 'triangle', gain: 0.08, glideTo: freq('C5') }),
   melt: (t) => noise(t, 0.18, { freq: 3000, sweepTo: 800, q: 4, gain: 0.05 }),
   pop: (t) => tone(500, t, 0.06, { gain: 0.15, glideTo: 900 }),
-  join: (t) => { bell(freq('E6'), t, 0.14); sleighBells(t, 3) },
+  join: (t) => { ding(freq('E6'), t, 0.14); shimmer(t, 3) },
 }
 
 let lastPlayed: Record<string, number> = {}
@@ -165,71 +193,28 @@ export const sfxEnabled = () => prefs.sfx
 
 // ---------------------------------------------------------------- music box
 
-// Public-domain carols, as [note, beats]. "-" is a rest.
+// Tunes come from the edition file ("music"): notes as "E4:1 G4:0.5 -:2" ("-" is a rest).
 type Score = { bpm: number; notes: [string, number][] }
-const CHRISTMAS_SONGS: Score[] = [
-  { // Jingle Bells (chorus)
-    bpm: 150,
-    notes: [
-      ['E4', 1], ['E4', 1], ['E4', 2], ['E4', 1], ['E4', 1], ['E4', 2], ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5], ['E4', 4],
-      ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', 0.5], ['F4', 1], ['E4', 1], ['E4', 1], ['E4', 0.5], ['E4', 0.5],
-      ['E4', 1], ['D4', 1], ['D4', 1], ['E4', 1], ['D4', 2], ['G4', 2],
-      ['E4', 1], ['E4', 1], ['E4', 2], ['E4', 1], ['E4', 1], ['E4', 2], ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5], ['E4', 4],
-      ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', 0.5], ['F4', 1], ['E4', 1], ['E4', 1], ['E4', 0.5], ['E4', 0.5],
-      ['G4', 1], ['G4', 1], ['F4', 1], ['D4', 1], ['C4', 4], ['-', 2],
-    ],
-  },
-  { // Deck the Halls
-    bpm: 132,
-    notes: [
-      ['G4', 1.5], ['F4', 0.5], ['E4', 1], ['D4', 1], ['C4', 1], ['D4', 1], ['E4', 1], ['C4', 1],
-      ['D4', 0.5], ['E4', 0.5], ['F4', 0.5], ['D4', 0.5], ['E4', 1.5], ['D4', 0.5], ['C4', 1], ['B3', 1], ['C4', 2],
-      ['G4', 1.5], ['F4', 0.5], ['E4', 1], ['D4', 1], ['C4', 1], ['D4', 1], ['E4', 1], ['C4', 1],
-      ['D4', 0.5], ['E4', 0.5], ['F4', 0.5], ['D4', 0.5], ['E4', 1.5], ['D4', 0.5], ['C4', 1], ['B3', 1], ['C4', 2], ['-', 2],
-    ],
-  },
-  { // We Wish You a Merry Christmas
-    bpm: 150,
-    notes: [
-      ['D4', 1], ['G4', 1], ['G4', 0.5], ['A4', 0.5], ['G4', 0.5], ['F#4', 0.5], ['E4', 1], ['C4', 1], ['E4', 1],
-      ['A4', 1], ['A4', 0.5], ['B4', 0.5], ['A4', 0.5], ['G4', 0.5], ['F#4', 1], ['D4', 1], ['D4', 1],
-      ['B4', 1], ['B4', 0.5], ['C5', 0.5], ['B4', 0.5], ['A4', 0.5], ['G4', 1], ['E4', 1], ['D4', 0.5], ['D4', 0.5],
-      ['E4', 1], ['A4', 1], ['F#4', 1], ['G4', 2], ['-', 2],
-    ],
-  },
-]
+export interface Song { title: string; bpm: number; notes: string }
 
-/** Year-round tunes (public domain) for editions without their own. */
-const PARTY_SONGS: Score[] = [
-  { // Ode to Joy
-    bpm: 132,
-    notes: [
-      ['E4', 1], ['E4', 1], ['F4', 1], ['G4', 1], ['G4', 1], ['F4', 1], ['E4', 1], ['D4', 1],
-      ['C4', 1], ['C4', 1], ['D4', 1], ['E4', 1], ['E4', 1.5], ['D4', 0.5], ['D4', 2],
-      ['E4', 1], ['E4', 1], ['F4', 1], ['G4', 1], ['G4', 1], ['F4', 1], ['E4', 1], ['D4', 1],
-      ['C4', 1], ['C4', 1], ['D4', 1], ['E4', 1], ['D4', 1.5], ['C4', 0.5], ['C4', 2], ['-', 2],
-    ],
-  },
-  { // Twinkle, Twinkle, Little Star
-    bpm: 120,
-    notes: [
-      ['C4', 1], ['C4', 1], ['G4', 1], ['G4', 1], ['A4', 1], ['A4', 1], ['G4', 2],
-      ['F4', 1], ['F4', 1], ['E4', 1], ['E4', 1], ['D4', 1], ['D4', 1], ['C4', 2],
-      ['G4', 1], ['G4', 1], ['F4', 1], ['F4', 1], ['E4', 1], ['E4', 1], ['D4', 2],
-      ['G4', 1], ['G4', 1], ['F4', 1], ['F4', 1], ['E4', 1], ['E4', 1], ['D4', 2],
-      ['C4', 1], ['C4', 1], ['G4', 1], ['G4', 1], ['A4', 1], ['A4', 1], ['G4', 2],
-      ['F4', 1], ['F4', 1], ['E4', 1], ['E4', 1], ['D4', 1], ['D4', 1], ['C4', 2], ['-', 2],
-    ],
-  },
-]
+const parse = (song: Song): Score => ({
+  bpm: song.bpm,
+  notes: song.notes.split(/\s+/).filter(Boolean).map((n) => {
+    const [note, beats] = n.split(':')
+    return [note, Number(beats) || 1] as [string, number]
+  }),
+})
 
-let SONGS: Score[] = CHRISTMAS_SONGS
+let SONGS: Score[] = []
+let songsKey = ''
 
-/** Picks the music-box tunes for the party's edition (takes effect at the next song). */
-export function setMusicEdition(id: string) {
-  const next = id === 'christmas' ? CHRISTMAS_SONGS : PARTY_SONGS
-  if (next === SONGS) return
-  SONGS = next
+/** Sets the party's sound pack and music-box tunes (the music takes effect at the next song). */
+export function setEditionSound(sounds: string, songs: readonly Song[]) {
+  pack = PACKS[sounds] ?? PACKS.bells
+  const key = JSON.stringify(songs)
+  if (key === songsKey) return
+  songsKey = key
+  SONGS = songs.map(parse).filter((s) => s.notes.length > 0)
   songIndex = 0
   noteIndex = 0
 }
@@ -240,8 +225,9 @@ let noteIndex = 0
 let nextNoteAt = 0
 
 function scheduleMusic() {
-  if (!ctx) return
-  const song = SONGS[songIndex]
+  if (!ctx || !SONGS.length) return
+  const song = SONGS[songIndex % SONGS.length]
+  if (nextNoteAt < ctx.currentTime) nextNoteAt = ctx.currentTime + 0.1 // never cram missed notes in at once
   const beat = 60 / song.bpm
   while (nextNoteAt < ctx.currentTime + 0.3) {
     const [n, beats] = song.notes[noteIndex]

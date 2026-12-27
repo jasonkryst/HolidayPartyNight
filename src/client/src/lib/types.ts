@@ -116,6 +116,7 @@ export interface AppConfig {
   maxPlayers: number
   maxNameLength: number
   avatars: string[]
+  avatarArt?: import('./avatars').AvatarArt[]
   games: GameInfo[]
   edition: import('./edition').Edition
 }

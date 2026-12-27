@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
-import { Snowfall } from '../components/Snowfall'
+import { Backdrop } from '../components/Backdrop'
 import { SiteFooter } from '../components/SiteFooter'
 import { api } from '../lib/api'
 import { useTodayEdition, wordsOf } from '../lib/edition'
@@ -11,19 +11,40 @@ interface Hof {
   best: { name: string; avatar: string; score: number; endedAt: string }[]
   champions: { name: string; wins: number }[]
   legends?: { name: string; avatar: string; parties: number; wins: number; points: number }[]
+  /** Editions that have finished parties, for the filter. */
+  editions?: { id: string; name: string; emoji: string; parties: number }[]
 }
 
 export function HallOfFame() {
   const [data, setData] = useState<Hof | null>(null)
   const [error, setError] = useState<string | null>(null)
   const w = wordsOf(useTodayEdition())
-  useEffect(() => { api<Hof>('/api/hall-of-fame').then(setData).catch((e) => setError(e.message)) }, [])
+  const [params, setParams] = useSearchParams()
+  const edition = params.get('edition') ?? ''
+  useEffect(() => {
+    let live = true
+    const q = edition ? `?edition=${encodeURIComponent(edition)}` : ''
+    api<Hof>(`/api/hall-of-fame${q}`).then((d) => { if (live) setData(d) }).catch((e) => { if (live) setError(e.message) })
+    return () => { live = false }
+  }, [edition])
+  const editions = data?.editions ?? []
+  const pick = (id: string) => setParams(id ? { edition: id } : {}, { replace: true })
   return (
     <div className="hof">
-      <Snowfall density={0.4} />
+      <Backdrop density={0.4} />
       <main className="hof__main">
         <Link to="/">Back to the party</Link>
         <h1>Hall of Fame</h1>
+        {editions.length > 1 && (
+          <div className="hof__filter" role="group" aria-label="Show parties from">
+            <button type="button" className="chip" aria-pressed={!edition} onClick={() => pick('')}>All</button>
+            {editions.map((e) => (
+              <button key={e.id} type="button" className="chip" aria-pressed={edition === e.id} onClick={() => pick(e.id)}>
+                {e.emoji} {e.name} <small className="muted">{e.parties}</small>
+              </button>
+            ))}
+          </div>
+        )}
         {error && <p className="error">{error}</p>}
         {data && data.recent.length === 0 && <p className="muted">No finished parties yet. Go make some memories!</p>}
         {data && data.recent.length > 0 && (

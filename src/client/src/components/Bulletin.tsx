@@ -28,9 +28,9 @@ function loadItems(edition: string): Promise<Item[]> {
 export function Bulletin({ every = 9000 }: { every?: number }) {
   const [items, setItems] = useState<Item[]>([])
   const [i, setI] = useState(() => Math.floor(Math.random() * 1000))
-  const edition = useEdition()?.id ?? 'christmas'
+  const edition = useEdition()?.id
   const w = useWords()
-  useEffect(() => { let live = true; void loadItems(edition).then((x) => { if (live) setItems(x) }); return () => { live = false } }, [edition])
+  useEffect(() => { if (!edition) return; let live = true; void loadItems(edition).then((x) => { if (live) setItems(x) }); return () => { live = false } }, [edition])
   useEffect(() => {
     const id = setInterval(() => setI((n) => n + 1), every)
     return () => clearInterval(id)

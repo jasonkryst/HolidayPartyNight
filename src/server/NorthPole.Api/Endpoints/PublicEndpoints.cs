@@ -63,6 +63,8 @@ public static class PublicEndpoints
                 maxPlayers = Room.MaxPlayers,
                 maxNameLength = Room.MaxNameLength,
                 avatars = edition.Avatars,
+                // Art for every edition's avatars: old games (Hall of Fame, stats) keep theirs.
+                avatarArt = editions.Catalog.AllAvatarArt.Values,
                 games = rooms.Catalog.All.Select(edition.Skin),
                 edition = edition.ClientView(),
             });
@@ -132,10 +134,12 @@ public static class PublicEndpoints
         }).RequireRateLimiting("lookup");
 
         // Public "Hall of Fame": recent finished games and best single-game scores. Names only.
-        api.MapGet("/hall-of-fame", async (AppDbContext db, CancellationToken ct) =>
+        api.MapGet("/hall-of-fame", async (string? edition, AppDbContext db, CancellationToken ct) =>
         {
-            var recent = await db.Games.AsNoTracking()
-                .Where(g => g.Status == "finished")
+            // ?edition=<id> narrows every list to that edition's parties; only known edition ids filter.
+            var only = NorthPole.Core.Editions.EditionCatalog.Shared.Find(edition)?.Id;
+            var finished = db.Games.AsNoTracking().Where(g => g.Status == "finished" && (only == null || g.Edition == only));
+            var recent = await finished
                 .OrderByDescending(g => g.EndedAt)
                 .Take(12)
                 .Select(g => new
@@ -148,12 +152,12 @@ public static class PublicEndpoints
                 })
                 .ToListAsync(ct);
             var best = await db.GamePlayers.AsNoTracking()
-                .Join(db.Games.Where(g => g.Status == "finished"), p => p.GameId, g => g.Id, (p, g) => new { p.Name, p.Avatar, p.Score, g.EndedAt })
+                .Join(finished, p => p.GameId, g => g.Id, (p, g) => new { p.Name, p.Avatar, p.Score, g.EndedAt })
                 .OrderByDescending(x => x.Score)
                 .Take(10)
                 .ToListAsync(ct);
             var champions = await db.GamePlayers.AsNoTracking()
-                .Where(p => p.Rank == 1)
+                .Where(p => p.Rank == 1 && (only == null || finished.Any(g => g.Id == p.GameId)))
                 .GroupBy(p => p.Name)
                 .Select(g => new { name = g.Key, wins = g.Count() })
                 .OrderByDescending(x => x.wins)
@@ -162,7 +166,7 @@ public static class PublicEndpoints
             // Legends: the same phone across parties (players who opted into a device profile).
             var profiled = await db.GamePlayers.AsNoTracking()
                 .Where(p => p.ProfileId != null)
-                .Join(db.Games.Where(g => g.Status == "finished"), p => p.GameId, g => g.Id, (p, g) => new { p.ProfileId, p.Name, p.Avatar, p.Score, p.Rank, g.EndedAt })
+                .Join(finished, p => p.GameId, g => g.Id, (p, g) => new { p.ProfileId, p.Name, p.Avatar, p.Score, p.Rank, g.EndedAt })
                 .ToListAsync(ct);
             var legends = profiled
                 .GroupBy(x => x.ProfileId)
@@ -175,7 +179,19 @@ public static class PublicEndpoints
                 .OrderByDescending(x => x.wins).ThenByDescending(x => x.points)
                 .Take(10)
                 .ToList();
-            return Results.Ok(new { recent, best, champions, legends });
+            // Which editions have parties (for the filter chips), whatever the filter.
+            var counts = await db.Games.AsNoTracking()
+                .Where(g => g.Status == "finished")
+                .GroupBy(g => g.Edition)
+                .Select(g => new { id = g.Key, parties = g.Count() })
+                .ToListAsync(ct);
+            var editions = counts
+                .Select(c => (c, e: NorthPole.Core.Editions.EditionCatalog.Shared.Find(c.id)))
+                .Where(x => x.e is not null)
+                .Select(x => new { id = x.e!.Id, name = x.e.Name, emoji = x.e.Emoji, x.c.parties })
+                .OrderByDescending(x => x.parties)
+                .ToList();
+            return Results.Ok(new { recent, best, champions, legends, editions, edition = only });
         });
 
         // One phone's record across every finished party. The id is a random value only that phone knows.

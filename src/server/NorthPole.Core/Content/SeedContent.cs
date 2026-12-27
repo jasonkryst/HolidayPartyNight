@@ -40,8 +40,10 @@ public static class SeedContent
             if (name.StartsWith("seed.", StringComparison.Ordinal)) { pack = EditionCatalog.Christmas; gameType = name["seed.".Length..^".json".Length]; }
             else if (name.StartsWith("seedpack.", StringComparison.Ordinal))
             {
+                // seedpack.<edition>\<game>.json, from Content/Seed/<edition>/<game>.json (any edition folder).
                 var rest = name["seedpack.".Length..^".json".Length];
-                var dot = rest.IndexOf('.');
+                var dot = rest.IndexOfAny(['\\', '/', '.']);
+                if (dot <= 0) continue;
                 pack = rest[..dot];
                 gameType = rest[(dot + 1)..];
             }
