@@ -29,8 +29,28 @@
     {"title": "Ode to Joy", "bpm": 132, "notes": "E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 E4:1.5 D4:0.5 D4:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:0.5 C4:2 -:2"},
     {"title": "Twinkle, Twinkle, Little Star", "bpm": 120, "notes": "C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 -:2"}
   ],
-  "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "merry-minds", "sketchy-santa", "cocoa-estimates", "sleigh-sort", "secret-santa", "odd-elf-out", "gift-auction", "elf-telephone"],
+  "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "sketchy-santa", "cocoa-estimates", "chimney-drop", "sleigh-sort", "secret-santa", "odd-elf-out", "shelf-shuffle", "gift-auction", "elf-telephone", "cookie-jar"],
   "skins": {
+    "snowball-showdown": { "name": "Balloon Blowout", "icon": "🎈", "tagline": "Pump fast. Freeze faster.", "art": "balloon", "howTo": [
+      "Tap your phone as fast as you can to pump up a giant balloon.",
+      "But when the POP ALARM goes off: hands off! Tapping during the alarm lets your air out.",
+      "Biggest balloon each heat wins."
+    ] },
+    "chimney-drop": { "name": "Hoop Shot", "icon": "🏀", "tagline": "Timing is everything.", "art": "hoop", "howTo": [
+      "A ball slides back and forth over the court.",
+      "Tap SHOOT when it's right over the hoop. One shot per round!",
+      "The closer you are, the more points. Dead centre is a bullseye."
+    ] },
+    "shelf-shuffle": { "name": "What's Missing?", "icon": "🔍", "tagline": "Something vanished from the shelf. What's gone?", "howTo": [
+      "Study the shelf of party things on the TV.",
+      "The lights go out… and something disappears!",
+      "Pick what's missing on your phone. Faster answers score more. Later shelves get rearranged too!"
+    ] },
+    "cookie-jar": { "name": "Piggy Bank Dare", "icon": "🐷", "tagline": "Bank your coins… before the cat knocks it over!", "art": "piggy", "howTo": [
+      "Coins pile into the piggy bank faster and faster.",
+      "Tap BANK IT to keep what's there. Everyone still waiting can win more.",
+      "Wait too long and the cat knocks it over: zero coins! Listen for paw steps… or are they fake?"
+    ] },
     "reindeer-quiz": { "name": "Quick Quiz", "icon": "⚡", "tagline": "Fast fingers, fun facts." },
     "naughty-or-nice": { "name": "Most Likely To…", "icon": "🙋", "tagline": "Who in this room…?", "howTo": [
       "A \"most likely to…\" pops up on the TV.",
@@ -117,6 +137,35 @@
     "lonely": "Lone wolf",
     "oddOne": "odd one",
     "shelfNight": "Lights out… something's moving!",
+    "blowHeat1": "no alarm this time, just pump!",
+    "blowHeatN": "watch out for the pop alarm!",
+    "blowHazardIcon": "🚨",
+    "blowHazard": "HANDS OFF!",
+    "blowHowTo": "Tap the big button as fast as you can to pump up your balloon. Stop when the pop alarm goes off!",
+    "blowSize": "Balloon size",
+    "blowMelted": "The alarm let {n} of your air out!",
+    "blowStop": "🚨 STOP! 🚨",
+    "blowMelting": "Deflating…",
+    "dropRound": "Shot",
+    "dropItem": "🏀",
+    "dropGo": "Shoot when it's over the hoop!",
+    "dropDone": "Swish!",
+    "dropButton": "SHOOT! 🏀",
+    "dropMiss": "Air ball!",
+    "dareRound": "Bank",
+    "dareJar": "🐷",
+    "dareUnit": "🪙",
+    "dareOpens": "Hands off… the piggy bank opens in",
+    "dareGrab": "Coins are piling up… bank them on your phone!",
+    "dareWarning": "🐾 Paw steps…!",
+    "dareCatcher": "🐈",
+    "dareCaught": "The cat knocked it over at",
+    "dareWouldHave": "The cat would have pounced at",
+    "dareBusted": "Still shaking the piggy bank!",
+    "dareButton": "🪙 BANK IT!",
+    "dareStashed": "Banked {n}!",
+    "dareCaughtMe": "Knocked over! 🐈",
+    "shelfItems": "🎂 🎈 🎉 🎁 🍕 🍔 🌭 🍿 🥤 🧁 🍩 🍪 🎲 🎮 🃏 🎯 🪀 🪁 🎸 🎤 🎧 📸 🕶️ 👑 🍦 🍭 🍬 🥨 🍉 🍓 🧃 🏀 ⚽ 🎳 🧩 🪅 🎊 🍫 🥞 🌮",
     "fibDupe": "Someone already wrote that one. Get creative!",
     "someone": "Someone"
   },

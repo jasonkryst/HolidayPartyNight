@@ -6,7 +6,7 @@ namespace NorthPole.Core.Editions;
 public sealed record EditionCalendar(string Anchor, string Start, string End);
 
 /// <summary>An edition's own name, icon and how-to for a game it re-skins (any field left null keeps the game's own).</summary>
-public sealed record GameSkin(string? Name, string? Icon, string? Tagline, IReadOnlyList<string>? HowTo);
+public sealed record GameSkin(string? Name, string? Icon, string? Tagline, IReadOnlyList<string>? HowTo, string? Art = null);
 
 public sealed record AwardText(string Icon, string Title, string Why);
 
@@ -85,7 +85,7 @@ public sealed class Edition
     public GameInfo Skin(GameInfo info)
     {
         if (!Skins.TryGetValue(info.Id, out var s)) return info;
-        return info with { Name = s.Name ?? info.Name, Icon = s.Icon ?? info.Icon, Tagline = s.Tagline ?? info.Tagline, HowTo = s.HowTo ?? info.HowTo };
+        return info with { Name = s.Name ?? info.Name, Icon = s.Icon ?? info.Icon, Tagline = s.Tagline ?? info.Tagline, HowTo = s.HowTo ?? info.HowTo, Art = s.Art ?? info.Art };
     }
 
     /// <summary>What phones and the TV need: theme id, words and avatars (no calendar or game logic).</summary>

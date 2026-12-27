@@ -97,6 +97,8 @@
 .lane .avatar { --size: 2.2em !important; }
 .snowman { width: 100%; height: 18em; transition: transform 0.15s; }
 .snowman circle { transition: r 0.12s ease-out, cy 0.12s ease-out; }
+.snowfield--balloon.snowfield--sun { background: radial-gradient(circle at 80% 10%, rgb(255 90 90 / 0.5), rgb(255 60 60 / 0.12) 60%, transparent); }
+.balloon-art ellipse, .balloon-art path { transition: rx 0.12s ease-out, ry 0.12s ease-out, cy 0.12s ease-out; }
 .snowman--melt { animation: wobble 0.4s ease-in-out infinite alternate; }
 @keyframes wobble { to { transform: scaleY(0.96) scaleX(1.03); } }
 .lane__name { font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -118,6 +120,7 @@
 .tappad:active { transform: translateY(6px) scale(0.99); box-shadow: 0 6px 0 #7fb0cf, 0 10px 20px rgb(0 0 0 / 0.4); }
 .tappad__label { font-family: var(--font-display); font-weight: 800; font-size: var(--step-3); }
 .tappad__size { font-family: var(--font-display); font-weight: 800; font-size: var(--step-6); line-height: 1; }
+.tappad--balloon { background: radial-gradient(circle at 35% 30%, #fff 0, color-mix(in srgb, var(--balloon) 55%, #fff) 18%, var(--balloon) 60%, color-mix(in srgb, var(--balloon) 70%, #000)); box-shadow: 0 12px 0 color-mix(in srgb, var(--balloon) 55%, #000), 0 20px 40px rgb(0 0 0 / 0.4); }
 .tappad--sun { background: radial-gradient(circle at 35% 30%, #fff3c4, #ffb347 55%, #e8742a); box-shadow: 0 12px 0 #b4561c, 0 20px 40px rgb(0 0 0 / 0.4); animation: pulse 0.35s ease-in-out infinite alternate; }
 
 /* ---------------------------------------------------------------- sketchy santa */
@@ -212,6 +215,19 @@
 }
 .roof__smoke { position: absolute; top: -1.6em; left: 50%; font-size: 1.2em; opacity: 0.7; animation: smoke 2.4s ease-in-out infinite; }
 @keyframes smoke { 0% { transform: translate(-50%, 0); opacity: 0; } 40% { opacity: 0.7; } 100% { transform: translate(-20%, -1.6em); opacity: 0; } }
+.roof--hoop .roof__top {
+  background: repeating-linear-gradient(90deg, #c8843f 0 2.6em, #b87636 2.6em 2.7em), #c8843f;
+  border-top: 0.4em solid var(--frost); box-shadow: inset 0 -0.6em 0 rgb(0 0 0 / 0.18);
+}
+/* The hoop: a backboard with an orange rim and a net, standing on the court. */
+.roof--hoop .roof__chimney {
+  width: 4.4em; height: 3.4em; border: 0; border-radius: 0; box-shadow: none;
+  background:
+    linear-gradient(#e8542a, #e8542a) 50% 1.6em / 3.4em 0.35em no-repeat,
+    repeating-linear-gradient(60deg, rgb(255 255 255 / 0.85) 0 0.12em, transparent 0.12em 0.5em) 50% 1.95em / 2.8em 1.1em no-repeat,
+    linear-gradient(#fdfdfd, #e6e6e6) 50% 0 / 4.4em 1.6em no-repeat;
+  filter: drop-shadow(0 0 0.25em rgb(255 209 102 / 0.7));
+}
 .roof__landed { position: absolute; top: 0.5em; transform: translateX(-50%); animation: rise 0.4s backwards; }
 .roof__landed--bull .avatar { box-shadow: 0 0 0 0.18em var(--gilt); }
 .chimney__ready { font-size: 1.6em; margin: 0.2em 0; }

@@ -5,6 +5,7 @@ import { buzz, playCue } from '../lib/sound'
 import type { Who } from '../lib/types'
 import { Counter, Verdict, pts } from './shared'
 import type { GameUi, HostGameProps, PlayerGameProps } from './types'
+import { useWords } from '../lib/edition'
 
 interface DropRes { player: Who; pos: number; distance: number; points: number; bullseye: boolean }
 
@@ -14,8 +15,12 @@ function positionAt(seconds: number, period: number) {
   return (t < 0.5 ? t * 2 : 2 - t * 2) * 1000
 }
 
-/** The rooftop with its chimney and the sliding present, animated outside React for smoothness. */
-function Roof({ target, period, dropStart, frozenAt, landed }: { target: number; period: number; dropStart: number; frozenAt?: number | null; landed?: DropRes[] }) {
+/**
+ * The rooftop with its chimney and the sliding present (or, for "hoop" art, the court with its hoop
+ * and the ball), animated outside React for smoothness.
+ */
+function Roof({ target, period, dropStart, frozenAt, landed, hoop }: { target: number; period: number; dropStart: number; frozenAt?: number | null; landed?: DropRes[]; hoop?: boolean }) {
+  const w = useWords()
   const gift = useRef<HTMLDivElement>(null)
   useEffect(() => {
     let raf = 0
@@ -31,12 +36,12 @@ function Roof({ target, period, dropStart, frozenAt, landed }: { target: number;
     return () => cancelAnimationFrame(raf)
   }, [period, dropStart, frozenAt])
   return (
-    <div className="roof">
+    <div className={`roof${hoop ? ' roof--hoop' : ''}`}>
       <div className="roof__sky">
-        <div ref={gift} className={`roof__gift${frozenAt != null ? ' roof__gift--drop' : ''}`} aria-hidden="true">🎁</div>
+        <div ref={gift} className={`roof__gift${frozenAt != null ? ' roof__gift--drop' : ''}`} aria-hidden="true">{w('dropItem')}</div>
       </div>
       <div className="roof__top">
-        <div className="roof__chimney" style={{ left: `${target / 10}%` }}><span className="roof__smoke" aria-hidden="true">💨</span></div>
+        <div className="roof__chimney" style={{ left: `${target / 10}%` }}>{!hoop && <span className="roof__smoke" aria-hidden="true">💨</span>}</div>
         {landed?.map((d) => (
           <div key={d.player.id} className={`roof__landed${d.bullseye ? ' roof__landed--bull' : ''}`} style={{ left: `${d.pos / 10}%` }}>
             <Avatar id={d.player.avatar} size={30} />
@@ -48,16 +53,18 @@ function Roof({ target, period, dropStart, frozenAt, landed }: { target: number;
 }
 
 function Host({ view, round }: HostGameProps) {
+  const w = useWords()
+  const hoop = view.game?.art === 'hoop'
   const left = useCountdown(view.phase === 'ready' ? view.phaseEndsAt : null)
   if (round?.target == null) return null
   const drops: DropRes[] = round.drops ?? []
   return (
     <div className="stagecol chimney">
-      <Counter index={round.index} total={round.total} label="House" />
+      <Counter index={round.index} total={round.total} label={w('dropRound')} />
       {view.phase === 'ready' && <p className="chimney__ready">Get ready… <strong>{Math.ceil(left)}</strong></p>}
-      {view.phase === 'drop' && <p className="chimney__ready">Drop it down the chimney! <strong>{drops.length}</strong> of {view.players.filter((p) => p.connected).length} dropped</p>}
-      {view.phase === 'result' && <p className="chimney__ready">Special delivery!</p>}
-      <Roof target={round.target} period={round.period} dropStart={round.dropStart} landed={drops} frozenAt={view.phase === 'result' ? round.target : null} />
+      {view.phase === 'drop' && <p className="chimney__ready">{w('dropGo')} <strong>{drops.length}</strong> of {view.players.filter((p) => p.connected).length} {hoop ? 'shot' : 'dropped'}</p>}
+      {view.phase === 'result' && <p className="chimney__ready">{w('dropDone')}</p>}
+      <Roof target={round.target} period={round.period} dropStart={round.dropStart} landed={drops} frozenAt={view.phase === 'result' ? round.target : null} hoop={hoop} />
       {view.phase === 'result' && (
         <ol className="estimates">
           {drops.map((d, i) => (
@@ -80,6 +87,8 @@ function Player({ view, round, act }: PlayerGameProps) {
 }
 
 function Dropper({ view, round, act }: PlayerGameProps) {
+  const w = useWords()
+  const hoop = view.game?.art === 'hoop'
   const left = useCountdown(view.phase === 'ready' ? view.phaseEndsAt : null)
   const [tappedAt, setTappedAt] = useState<number | null>(null)
   if (round?.target == null) return null
@@ -97,15 +106,15 @@ function Dropper({ view, round, act }: PlayerGameProps) {
 
   return (
     <div className="stack center">
-      <Counter index={round.index} total={round.total} label="House" />
-      <Roof target={round.target} period={round.period} dropStart={round.dropStart} frozenAt={frozen} />
+      <Counter index={round.index} total={round.total} label={w('dropRound')} />
+      <Roof target={round.target} period={round.period} dropStart={round.dropStart} frozenAt={frozen} hoop={hoop} />
       {view.phase === 'ready' && <p className="chimney__count">{Math.max(1, Math.ceil(left))}</p>}
       {view.phase === 'drop' && !mine && tappedAt == null && (
-        <button className="key key--gilt chimney__btn" onPointerDown={(e) => { e.preventDefault(); drop() }}>DROP! 🎁</button>
+        <button className="key key--gilt chimney__btn" onPointerDown={(e) => { e.preventDefault(); drop() }}>{w('dropButton')}</button>
       )}
       {mine && (
         <>
-          <Verdict good={mine.points > 0}>{mine.bullseye ? 'Bullseye! 🎯' : mine.points >= 300 ? 'Nice drop!' : mine.points >= 120 ? 'Close enough!' : mine.points > 0 ? 'Just grazed it!' : 'Missed the chimney!'}</Verdict>
+          <Verdict good={mine.points > 0}>{mine.bullseye ? 'Bullseye! 🎯' : mine.points >= 300 ? 'Nice drop!' : mine.points >= 120 ? 'Close enough!' : mine.points > 0 ? 'Just grazed it!' : w('dropMiss')}</Verdict>
           {mine.points > 0 && <p className="phone__score">{pts(mine.points)}</p>}
         </>
       )}

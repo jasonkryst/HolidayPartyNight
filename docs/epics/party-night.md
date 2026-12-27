@@ -3,6 +3,8 @@
 **Depends on:** [Epic 0: Seasons foundation](00-seasons-foundation.md), where it's story 1c: the **fallback edition** used on any date outside a holiday window.
 **Target:** ships *with* Epic 0 (January–February 2027), because the resolver needs a fallback from day one. It's the first non-Christmas edition, so it also proves the seasons foundation works, before Easter.
 
+**Status (December 2026):** stories 1–3 shipped with Epic 0. All 15 games now have Party Night versions: the four action games draw their own scenes (balloons, a hoop, a piggy bank, a shelf of party things) using the skin's `art` and the edition's words ([editions.md](../editions.md#game-art)). Next: Hot Take and Would You Rather (7, 8), the content top-up (9), then guest of honor and Know the Guest (5, 6).
+
 **Goal:** a theme-neutral edition that makes Holiday Party Night worth opening on *any* night: birthdays, game nights, family reunions, a friend's visit, a snow day. It should feel festive without being about any holiday, and work for every age.
 
 **Design principle:** cheap to build, broad to use. Almost every game is a re-skin of an existing one with neutral content. The new engineering is small and reusable: **occasions** and a **guest of honor**.

@@ -16,6 +16,12 @@ public sealed record GameInfo(
     /// editions. Each edition dresses it up with its own name (Reindeer Quiz, Quick Quiz…).
     /// </summary>
     public GameKind Kind { get; init; } = new(Name, Icon);
+
+    /// <summary>
+    /// Which of the game's built-in art styles the TV and phones draw (see <see cref="GameCatalog.ArtStyles"/>);
+    /// null = the game's first (Christmas) style. Editions pick one in their skin.
+    /// </summary>
+    public string? Art { get; init; }
 }
 
 /// <summary>A game's edition-neutral name and icon.</summary>

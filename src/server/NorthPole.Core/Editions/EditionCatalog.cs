@@ -87,6 +87,11 @@ public sealed partial class EditionCatalog
             if (e.Missions.Count == 0) problems.Add($"{e.Id}: no missions");
             if (e.Reactions.Count is < 4 or > 10 || e.Reactions.Distinct().Count() != e.Reactions.Count) problems.Add($"{e.Id}: needs 4–10 distinct reactions");
             ValidateLook(e, problems);
+            foreach (var (gameId, skin) in e.Skins.Where(s => s.Value.Art is not null))
+                if (!GameCatalog.ArtStyles.TryGetValue(gameId, out var styles) || !styles.Contains(skin.Art))
+                    problems.Add($"{e.Id}: game '{gameId}' has no art style '{skin.Art}'" + (styles is null ? "" : $" (use {string.Join(", ", styles)})"));
+            if (e.Words.TryGetValue("shelfItems", out var shelf) && NorthPole.Core.Games.ShelfShuffle.ShelfShuffleGame.ItemsFrom(shelf).Length < NorthPole.Core.Games.ShelfShuffle.ShelfShuffleGame.MinItems)
+                problems.Add($"{e.Id}: \"shelfItems\" needs at least {NorthPole.Core.Games.ShelfShuffle.ShelfShuffleGame.MinItems} different emoji, separated by spaces");
             if (e.Id != Christmas)
                 foreach (var g in e.Games.Where(g => !e.Skins.TryGetValue(g, out var s) || s.Name is null))
                     problems.Add($"{e.Id}: game '{g}' needs a name in \"skins\" (its built-in name is Christmas-themed)");
