@@ -57,6 +57,8 @@ public sealed class FibbingElvesGame : GameModule
         ],
         MinPlayers: 2, ApproxMinutes: 5);
 
+    public override ContentNeed? ContentNeeded(int players, Func<string, int> setting) => new(GameId, setting("facts"));
+
     public override void Start()
     {
         _facts = Ctx.DrawContent(GameId, Setting("facts")).Where(f => f.Answer is not null).ToList();

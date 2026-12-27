@@ -11,7 +11,7 @@ Each holiday gets its own **edition**, with its own look, sounds, words, avatars
 | 🎃 Halloween: Monster Mash Night | Planned for Halloween 2027 ([epic](docs/epics/halloween.md)) |
 | 🦃 Thanksgiving: Harvest Table | Planned for Thanksgiving 2027 ([epic](docs/epics/thanksgiving.md)) |
 | 🎆 New Year's Eve: Midnight Countdown | Planned for New Year's Eve 2027 ([epic](docs/epics/new-years-eve.md)) |
-| 🎉 Party Night (any time) | **Live (starter).** Year-round edition for birthdays, game nights and reunions: neutral words, avatars, game names and a starter question pack ([epic](docs/epics/party-night.md)) |
+| 🎉 Party Night (any time) | **Live (starter).** Year-round edition for birthdays, game nights and reunions: neutral words, avatars, game names and question packs, with an **occasion** picker (Game Night, Birthday, Reunion, Watch Party, Snow Day / Kids) ([epic](docs/epics/party-night.md)) |
 
 The [seasons foundation](docs/epics/00-seasons-foundation.md) made the engine holiday-neutral: a new edition is just files (its words, avatars, colours, backdrop, sound pack, music, calendar and starter content), with no code changes. The app picks the edition **automatically from the calendar** (Christmas from Thanksgiving to Twelfth Night, Party Night the rest of the year), admins can configure, force and preview editions on an Editions page, and hosts can switch theme in the lobby. See [docs/editions.md](docs/editions.md). Code and game ids still say "North Pole" and "elf" because Christmas came first.
 

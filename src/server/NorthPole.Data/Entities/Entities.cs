@@ -49,6 +49,8 @@ public sealed class GameRecord
     public string Pace { get; set; } = "normal";
     /// <summary>The party's edition (theme), e.g. "christmas".</summary>
     public string Edition { get; set; } = "christmas";
+    /// <summary>What the party was for, e.g. "birthday". Null for editions without occasions and older parties.</summary>
+    public string? Occasion { get; set; }
     public DateTimeOffset StartedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? EndedAt { get; set; }
     public List<GamePlayerRecord> Players { get; set; } = [];

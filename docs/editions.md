@@ -31,6 +31,24 @@ Every content item has an `editions` list; empty means every edition. A game dra
 - Starter content: `src/server/NorthPole.Core/Content/Seed/<game>.json` is the Christmas pack (items default to `["christmas"]`; neutral items say `"editions": []`). `Content/Seed/<edition>/<game>.json` is an edition's own pack.
 - Admin → Questions has an edition filter, and each item has "Which editions use it?".
 
+## Occasions
+
+An edition can list **occasions**: what the party is for. Party Night has Game Night (the default), Birthday, Reunion, Watch Party and Snow Day / Kids. The host picks one in the lobby, and it shows on the TV. It's saved with the room and with the finished party (Hall of Fame).
+
+```jsonc
+"occasions": [
+  { "id": "game-night", "label": "Game Night", "emoji": "🎲", "blurb": "A bit of everything." },  // first = the default; changes nothing
+  { "id": "birthday", "label": "Birthday", "emoji": "🎂", "blurb": "…", "finaleSong": { "title": "…", "bpm": 112, "notes": "…" } },
+  { "id": "snow-day", "label": "Snow Day / Kids", "emoji": "❄️", "blurb": "…", "relaxed": true, "games": ["shelf-shuffle", …] }
+]
+```
+
+- **Content:** an item tagged `occasion:birthday` is used first at a Birthday party and never at any other. Items without an occasion tag fill the rest. An item can have several occasion tags.
+- **Optional extras:** `games` (its own line-up, from the edition's games), `relaxed` (longer timers) and `finaleSong` (played once at the podium).
+- **Enough content:** an occasion can be picked only if it has questions of its own and could fill 10 different games for a full room without repeating. Otherwise the button is off and says so. Turning items off in the admin counts.
+
+To add an occasion, add it to the edition's file and tag some items at the **end** of its packs in `Content/Seed/<edition>/`.
+
 ## Look and sound
 
 An edition's file picks its presentation from a small built-in library, so a new edition needs no client code:
@@ -89,6 +107,7 @@ The Hall of Fame can be filtered by edition (`/hall-of-fame?edition=<id>`); the 
 | Definitions | `NorthPole.Core/Editions/Data/*.json` |
 | Model, date rules, resolver | `NorthPole.Core/Editions/` |
 | Room integration (words, lobby switch, catalog) | `NorthPole.Core/Rooms/Room.Editions.cs` |
+| Occasions (picker, content, checks) | `NorthPole.Core/Editions/Occasion.cs`, `NorthPole.Core/Rooms/Room.Occasions.cs` |
 | Settings (admin), today's decision | `NorthPole.Api/Persistence/EditionService.cs` |
 | Client store, words hook, applying the look | `src/client/src/lib/edition.ts` (`useWords()`) |
 | Avatar art, backdrops, sound packs | `src/client/src/lib/avatars.ts`, `components/Backdrop.tsx`, `lib/sound.ts` |

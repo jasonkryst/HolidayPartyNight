@@ -43,7 +43,7 @@ public sealed partial class Room
             _suggestedEdition = suggested;
             _editionReason = reason;
             _gamesFor = gamesFor;
-            if (resetPlaylist && Stage == RoomStage.Lobby && !EditionLocked) _playlist = DefaultGames(Edition);
+            if (resetPlaylist && Stage == RoomStage.Lobby && !EditionLocked) _playlist = LineUp();
             MarkDirty();
         }
     }
@@ -60,7 +60,8 @@ public sealed partial class Room
             if (next is null) return "That theme isn't available right now.";
             if (next.Id == Edition.Id) return null;
             Edition = next;
-            _playlist = DefaultGames(next);
+            Occasion = next.Occasions.FirstOrDefault();
+            _playlist = LineUp();
             // Keep avatars that exist in the new edition; give everyone else a free one, in join order.
             foreach (var p in _players.OrderBy(p => p.JoinOrder))
             {
@@ -83,7 +84,7 @@ public sealed partial class Room
     private object LobbyCatalog()
     {
         var native = DefaultGames(Edition).Concat(Edition.Games).Concat(Edition.Skins.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var defaults = DefaultGames(Edition);
+        var defaults = LineUp();
         return _catalog.All.Select(g =>
         {
             var info = Edition.Skin(g);

@@ -70,6 +70,8 @@ public sealed class ElfTelephoneGame : GameModule
         ],
         MinPlayers: 3, ApproxMinutes: 7, UsesContent: false);
 
+    public override ContentNeed? ContentNeeded(int players, Func<string, int> setting) => new(WordSource, players);
+
     public override void Start()
     {
         _order = Ctx.ConnectedPlayers.OrderBy(p => p.JoinOrder).ToList();

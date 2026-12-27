@@ -24,6 +24,12 @@ public abstract class GameModule
         return Ctx.SettingOverride(key) is { } v ? Math.Clamp(v, s.Min, s.Max) : s.Default;
     }
 
+    /// <summary>
+    /// The content one play draws: its type and how many items, for this many players. Null = none.
+    /// Must match what Start() asks DrawContent for (a test checks every game).
+    /// </summary>
+    public virtual ContentNeed? ContentNeeded(int players, Func<string, int> setting) => null;
+
     protected RoundContext Ctx { get; private set; } = null!;
 
     /// <summary>Current phase name; the client switches UI on it.</summary>

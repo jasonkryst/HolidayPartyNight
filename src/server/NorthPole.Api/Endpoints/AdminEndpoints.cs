@@ -356,6 +356,8 @@ public static class AdminEndpoints
                     nextYear = Dates(cal, today.Year + 1),
                     games = r.GamesOf(s, e),
                     defaultGames = e.Games,
+                    // Occasions items can be written for (the default one uses untagged items).
+                    occasions = e.Occasions.Skip(1).Select(o => new { tag = o.Tag, label = o.Label, emoji = o.Emoji }),
                     gameNames = rooms.Catalog.All.ToDictionary(g => g.Id, g => e.Skin(g).Name),
                 };
             }),
@@ -383,6 +385,7 @@ public static class AdminEndpoints
             Enabled = req.Enabled ?? true,
             Source = "admin",
         };
+        if (EditionCatalog.Shared.UnknownOccasionTag(entry.Tags) is { } badTag) { error = $"Unknown occasion '{badTag}'."; return null; }
         // Per-game rules (keep in sync with each game's class docs).
         switch (entry.GameType)
         {

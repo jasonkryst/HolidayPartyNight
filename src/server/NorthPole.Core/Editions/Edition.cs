@@ -69,6 +69,9 @@ public sealed class Edition
     /// <summary>Emoji players can float up the TV.</summary>
     public required IReadOnlyList<string> Reactions { get; init; }
 
+    /// <summary>What a party can be for (Game Night, Birthday…). The first is the default. Empty = no picker.</summary>
+    public IReadOnlyList<Occasion> Occasions { get; init; } = [];
+
     public string Word(string key) => Words.TryGetValue(key, out var w) ? w : key;
 
     /// <summary>A phrase with {placeholders} filled in, e.g. Say("news.join", ("name", "Bo")).</summary>
@@ -102,5 +105,7 @@ public sealed class Edition
         words = Words,
         quickNotes = QuickNotes,
         reactions = Reactions,
+        // Only what the TV needs: a room's own view says which occasion it is.
+        finaleSongs = Occasions.Where(o => o.FinaleSong is not null).ToDictionary(o => o.Id, o => o.FinaleSong),
     };
 }

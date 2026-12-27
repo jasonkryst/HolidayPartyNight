@@ -49,6 +49,8 @@ public sealed class GiftAuctionGame : GameModule
         ],
         MinPlayers: 2, ApproxMinutes: 4);
 
+    public override ContentNeed? ContentNeeded(int players, Func<string, int> setting) => new(GameId, setting("lots"));
+
     public override void Start()
     {
         foreach (var p in Ctx.Players) { _bucks[p.Id] = StartingBucks; _won[p.Id] = []; }

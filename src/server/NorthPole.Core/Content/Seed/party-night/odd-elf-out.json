@@ -28,5 +28,17 @@
   {"prompt": "Wizard", "answer": "Witch"},
   {"prompt": "Rabbit", "answer": "Hamster"},
   {"prompt": "Ketchup", "answer": "Mustard"},
-  {"prompt": "Camping", "answer": "Picnic"}
+  {"prompt": "Camping", "answer": "Picnic"},
+  {"prompt": "Birthday card", "answer": "Postcard", "tags": ["occasion:birthday"]},
+  {"prompt": "Balloon", "answer": "Bubble", "tags": ["occasion:birthday"]},
+  {"prompt": "Candle", "answer": "Match", "tags": ["occasion:birthday"]},
+  {"prompt": "Uncle", "answer": "Cousin", "tags": ["occasion:reunion"]},
+  {"prompt": "Picnic", "answer": "Barbecue", "tags": ["occasion:reunion"]},
+  {"prompt": "Photo", "answer": "Painting", "tags": ["occasion:reunion"]},
+  {"prompt": "Trophy", "answer": "Medal", "tags": ["occasion:watch-party"]},
+  {"prompt": "Coach", "answer": "Referee", "tags": ["occasion:watch-party"]},
+  {"prompt": "Popcorn", "answer": "Nachos", "tags": ["occasion:watch-party"]},
+  {"prompt": "Mittens", "answer": "Socks", "tags": ["occasion:snow-day"]},
+  {"prompt": "Igloo", "answer": "Tent", "tags": ["occasion:snow-day"]},
+  {"prompt": "Penguin", "answer": "Duck", "tags": ["occasion:snow-day"]}
 ]

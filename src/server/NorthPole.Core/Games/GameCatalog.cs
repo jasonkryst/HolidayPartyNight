@@ -3,7 +3,7 @@ namespace NorthPole.Core.Games;
 /// <summary>Registry of available mini-games. Add a game by adding a factory here (see docs/adding-a-game.md).</summary>
 public sealed class GameCatalog
 {
-    private readonly Dictionary<string, (GameInfo Info, IReadOnlyList<GameSetting> Settings, Func<GameModule> Create)> _games = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (GameInfo Info, IReadOnlyList<GameSetting> Settings, Func<GameModule> Create, GameModule Proto)> _games = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<string> _order = [];
 
     public GameCatalog Register<T>() where T : GameModule, new()
@@ -11,7 +11,7 @@ public sealed class GameCatalog
         var proto = new T();
         var info = proto.Info;
         if (Kinds.TryGetValue(info.Id, out var kind)) info = info with { Kind = kind };
-        _games[info.Id] = (info, proto.Settings, () => new T());
+        _games[info.Id] = (info, proto.Settings, () => new T(), proto);
         _order.Add(info.Id);
         return this;
     }
@@ -79,6 +79,17 @@ public sealed class GameCatalog
 
     /// <summary>The admin-tunable settings a game declares.</summary>
     public IReadOnlyList<GameSetting> Settings(string id) => [.. _games[id].Settings, IntroSetting];
+
+    /// <summary>What one play of a game draws, with the admin's settings (see <see cref="GameModule.ContentNeeded"/>).</summary>
+    public ContentNeed? ContentNeeded(string id, int players, IReadOnlyDictionary<string, int> overrides)
+    {
+        var (_, settings, _, proto) = _games[id];
+        return proto.ContentNeeded(players, key =>
+        {
+            var s = settings.First(x => x.Key == key);
+            return overrides.TryGetValue(key, out var v) ? Math.Clamp(v, s.Min, s.Max) : s.Default;
+        });
+    }
 
     public GameModule Create(string id) => _games[id].Create();
 

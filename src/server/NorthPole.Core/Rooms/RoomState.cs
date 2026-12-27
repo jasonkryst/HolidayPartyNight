@@ -18,6 +18,8 @@ public sealed record RoomState
     public bool Surprises { get; init; } = true;
     /// <summary>The party's edition. Saves from before editions existed are Christmas.</summary>
     public string Edition { get; init; } = Editions.EditionCatalog.Christmas;
+    /// <summary>The party's occasion. Null for editions without them and older saves (which get the default).</summary>
+    public string? Occasion { get; init; }
     /// <summary>Whether the edition is fixed (the first game has started).</summary>
     public bool EditionLocked { get; init; }
     public required List<string> Playlist { get; init; }

@@ -45,6 +45,8 @@ public sealed class CocoaEstimatesGame : GameModule
         ],
         MinPlayers: 1, ApproxMinutes: 3);
 
+    public override ContentNeed? ContentNeeded(int players, Func<string, int> setting) => new(GameId, setting("questions"));
+
     public override void Start()
     {
         _questions = Ctx.DrawContent(GameId, Setting("questions"))

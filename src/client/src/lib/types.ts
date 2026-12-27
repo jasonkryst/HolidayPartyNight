@@ -31,6 +31,8 @@ interface CommonView {
   roomCode: string
   /** The party's edition id (see lib/edition.ts). */
   edition: string
+  /** What the party is for (Birthday, Snow Day…); null when the edition has no occasions. */
+  occasion: { id: string; label: string; emoji: string; relaxed: boolean } | null
   stage: Stage
   version: number
   serverNow: number
@@ -88,6 +90,8 @@ export interface PlayerView extends CommonView {
   catalog: LobbyGame[] | null
   /** Host only, in the lobby: which editions they may switch to. */
   editionChoice: EditionChoice | null
+  /** Host only, in the lobby: what the party can be for. */
+  occasionChoice: OccasionChoice | null
   roundCount: number
   spectating: boolean
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -107,6 +111,12 @@ export interface EditionChoice {
   suggested: string | null
   locked: boolean
   options: { id: string; label: string; emoji: string }[]
+}
+
+export interface OccasionChoice {
+  current: string | null
+  /** `problem` says why an occasion can't be picked (too few questions); null = it can. */
+  options: { id: string; label: string; emoji: string; blurb: string; problem: string | null }[]
 }
 
 export interface RoomEvent {
