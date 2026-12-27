@@ -41,6 +41,8 @@ interface CommonView {
   doubleFinale: boolean
   /** Superlatives, only once the party is finished. */
   awards: PartyAward[] | null
+  /** The guest of honor's player id, if the host crowned someone. */
+  guestId: string | null
   /** This is the last game and it scores double. */
   finale: boolean
   roundIndex: number
@@ -50,6 +52,8 @@ interface CommonView {
 }
 
 export interface PartyAward { icon: string; title: string; why: string; player: Who }
+/** `from` is null when it was sent anonymously. */
+export interface Shoutout { id: number; from: string | null; avatar: string | null; text: string }
 export interface NewsItem { id: number; kind: string; text: string; avatar: string | null }
 export interface InboxNote { id: number; from: Who | null; text: string; toAll: boolean }
 
@@ -59,6 +63,8 @@ export interface HostView extends CommonView {
   gameId: string
   surprises?: { on: boolean; betsOpen: boolean; betCount: number }
   news: NewsItem[]
+  /** Shout-outs to the guest of honor; only on the scores screen, and only if there are any. */
+  spotlight: Shoutout[] | null
   maxPlayers: number
   players: HostPlayer[]
   ranking: string[]

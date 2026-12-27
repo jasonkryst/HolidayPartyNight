@@ -79,6 +79,14 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
         return me.Room.SendNote(me.PlayerId, to, text, anonymous);
     }
 
+    /// <summary>A shout-out for the guest of honor's Spotlight wall on the TV. Returns an error or null.</summary>
+    public string? SendSpotlight(string? text, bool anonymous)
+    {
+        if (Me() is not { } me) return "You're not in a party.";
+        if (!guard.MessageAllowed(Context.ConnectionId)) return "Slow down, elf!";
+        return me.Room.SendSpotlight(me.PlayerId, text, anonymous);
+    }
+
     /// <summary>Lobby/flow commands. Returns an error message, or null on success.</summary>
     public string? Command(string command, JsonElement data)
     {
@@ -110,6 +118,12 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
             case "kick":
                 var target = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("playerId", out var t) && Guid.TryParse(t.GetString(), out var g) ? g : Guid.Empty;
                 return room.Kick(id, target) ? null : "Can't remove that player right now.";
+            case "guest":
+                // No id (or null) takes the crown away; anything that isn't a player's id is refused.
+                Guid? crowned = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("playerId", out var gp) && gp.ValueKind != JsonValueKind.Null
+                    ? gp.ValueKind == JsonValueKind.String && Guid.TryParse(gp.GetString(), out var gg) ? gg : Guid.Empty
+                    : null;
+                return room.SetGuest(id, crowned);
             case "bet":
                 var pick = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("playerId", out var bp) && Guid.TryParse(bp.GetString(), out var bg) ? bg : Guid.Empty;
                 return room.PlaceBet(id, pick);

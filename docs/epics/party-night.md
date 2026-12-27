@@ -28,7 +28,7 @@ The same layout, fonts and accessibility rules as every edition. Only the season
 
 ## Occasions: one edition, tuned to the night (M)
 
-**Status: shipped** (picker, tagged questions, "enough content" check, Snow Day's line-up and longer timers, the birthday song). Still to come: the guest of honor and the Reunion and Watch Party extras. How it works: [editions.md](../editions.md#occasions).
+**Status: shipped** (picker, tagged questions, "enough content" check, Snow Day's line-up and longer timers, the birthday song). Still to come: the Reunion and Watch Party extras. How it works: [editions.md](../editions.md#occasions).
 
 When Party Night is the active edition, the Party Captain's lobby shows an **Occasion** picker. It sets the content mix, the wording and a few extras. There's no new theme per occasion: it's a content filter plus small extras.
 
@@ -99,7 +99,7 @@ None. Every Christmas game has a neutral version above. Holiday-specific variant
 2. Balloon backdrop and balloon score rail (M)
 3. Party cue pack (marimba, claps, party horn, balloon pop) (M)
 4. **Occasions:** lobby picker, content tags, feature flags, an "enough content" guard (M)
-5. **Guest of honor:** crown badge, Spotlight shout-out wall, podium award (S)
+5. **Guest of honor:** crown badge, Spotlight shout-out wall, podium award (S). **Shipped.**
 6. Know the Guest game (S–M)
 7. Hot Take game, with a slider control on the phone that works at 320 px (S)
 8. Would You Rather game (S)

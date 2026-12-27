@@ -114,6 +114,10 @@
 }
 /* Glyph sized from the same --size as the circle (em here resolves against the circle's font). */
 .avatar__glyph { font-size: calc(var(--size) * 0.58); line-height: 1; }
+/* The guest of honor's crown, tilted on the avatar's top edge. */
+.crowned { position: relative; display: inline-grid; }
+.crowned__crown { position: absolute; left: 50%; top: 0; font-size: 1.5em; line-height: 1; transform: translate(-50%, -62%) rotate(-8deg); z-index: 2; pointer-events: none; }
+.phone__top .crowned__crown { font-size: 1.1rem; transform: translate(-50%, -45%) rotate(-8deg); }
 .avatar--off { filter: grayscale(1) opacity(0.45); }
 
 /* ------------------------------------------------------------ timer ring */

@@ -6,6 +6,7 @@ import { Avatar } from '../components/Avatar'
 import { avatarOf } from '../lib/avatars'
 import { ConnectionPill } from '../components/ConnectionPill'
 import { Backdrop } from '../components/Backdrop'
+import { SPOTLIGHT } from '../components/HolidayNotes'
 import { PlayerController } from '../player/PlayerController'
 import { api } from '../lib/api'
 import { useRoomHub, type JoinReply } from '../lib/hub'
@@ -155,7 +156,7 @@ function Playing({ code, profile, onKicked, onLeave, onFailed }: {
   const act = useCallback((action: string, data?: unknown) => send('Act', action, data ?? {}), [send])
   const command = useCallback((cmd: string, data?: unknown) => invoke<string | null>('Command', cmd, data ?? {}), [invoke])
   const react = useCallback((emoji: string) => send('React', emoji), [send])
-  const sendNote = useCallback((to: string | null, text: string, anonymous: boolean) => invoke<string | null>('SendNote', to, text, anonymous), [invoke])
+  const sendNote = useCallback((to: string | null, text: string, anonymous: boolean) => to === SPOTLIGHT ? invoke<string | null>('SendSpotlight', text, anonymous) : invoke<string | null>('SendNote', to, text, anonymous), [invoke])
 
   if (fatal) {
     return (
