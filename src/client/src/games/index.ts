@@ -4,6 +4,7 @@ import { CookieJar } from './CookieJar'
 import { ElfTelephone } from './ElfTelephone'
 import { FibbingElves } from './FibbingElves'
 import { GiftAuction } from './GiftAuction'
+import { HotTake } from './HotTake'
 import { MerryMinds } from './MerryMinds'
 import { NaughtyOrNice } from './NaughtyOrNice'
 import { OddElfOut } from './OddElfOut'
@@ -14,6 +15,7 @@ import { SketchySanta } from './SketchySanta'
 import { SleighSort } from './SleighSort'
 import { SnowballShowdown } from './SnowballShowdown'
 import type { GameUi } from './types'
+import { WouldYouRather } from './WouldYouRather'
 
 /** Game id (server GameInfo.Id) → its TV and phone views. Add new games here. */
 export const GAMES: Record<string, GameUi> = {
@@ -32,4 +34,6 @@ export const GAMES: Record<string, GameUi> = {
   'elf-telephone': ElfTelephone,
   'shelf-shuffle': ShelfShuffle,
   'cookie-jar': CookieJar,
+  'hot-take': HotTake,
+  'would-you-rather': WouldYouRather,
 }

@@ -37,6 +37,8 @@ public sealed class GameCatalog
         ["cookie-jar"] = new("Push your luck", "🎲"),
         ["shelf-shuffle"] = new("What's missing?", "🔍"),
         ["snowball-showdown"] = new("Tap race", "👆"),
+        ["hot-take"] = new("Rate and predict", "🌶️"),
+        ["would-you-rather"] = new("Pick a side", "⚖️"),
     };
 
     /// <summary>
@@ -96,5 +98,7 @@ public sealed class GameCatalog
         .Register<GiftAuction.GiftAuctionGame>()
         .Register<ElfTelephone.ElfTelephoneGame>()
         .Register<ShelfShuffle.ShelfShuffleGame>()
-        .Register<CookieJar.CookieJarGame>();
+        .Register<CookieJar.CookieJarGame>()
+        .Register<HotTake.HotTakeGame>()
+        .Register<WouldYouRather.WouldYouRatherGame>();
 }

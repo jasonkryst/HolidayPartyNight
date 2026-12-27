@@ -407,6 +407,10 @@ public static class AdminEndpoints
                 else if (!int.TryParse(entry.Note, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var v) || v is < -1000 or > 2000)
                     error = "The points value must be a whole number from -1000 to 2000.";
                 break;
+            case "would-you-rather":
+                if (entry.Answer is null) error = "Would You Rather needs a second choice.";
+                else if (string.Equals(entry.Answer, entry.Prompt, StringComparison.OrdinalIgnoreCase)) error = "The two choices must be different.";
+                break;
             case "ticker-interviews":
                 if (entry.Answer is null) error = "Say who is being interviewed.";
                 break;
