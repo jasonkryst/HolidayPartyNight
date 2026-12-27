@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Avatar } from '../components/Avatar'
+import { Crowned } from '../components/Crowned'
 import { GAMES } from '../games'
 import { buzz } from '../lib/sound'
 import type { GameInfo, PlayerView } from '../lib/types'
 import { useWords } from '../lib/edition'
+import { GuestPicker } from './GuestPicker'
 import { HeadElfLobby } from './HeadElfLobby'
 import { ReactionStrip } from '../components/Reactions'
 import { HolidayNotes } from '../components/HolidayNotes'
@@ -41,7 +43,7 @@ export function PlayerController({ view, act, command, onLeave, react, sendNote 
     <div className={`phone phone--${view.stage}${view.you.isHeadElf && view.stage !== 'lobby' ? ' phone--elf' : ''}`}>
       <RotateHint want={view.stage === 'playing' ? ui?.orientation ?? 'portrait' : 'portrait'} id={view.game?.id ?? view.stage} />
       <header className="phone__top">
-        <Avatar id={view.you.avatar} size={40} />
+        <Crowned on={view.you.id === view.guestId}><Avatar id={view.you.avatar} size={40} /></Crowned>
         <span className="phone__me">
           <strong>{view.you.name}</strong>
           <span>{view.you.score.toLocaleString()} pts{view.stage !== 'lobby' && view.you.rank ? ` · #${view.you.rank}` : ''}</span>
@@ -134,6 +136,7 @@ function RoundDone({ view, run }: { view: PlayerView; run: (cmd: string, data?: 
       <div className={`bignum${view.surprises?.bet ? ' bignum--small' : ''}`}>#{view.you.rank}</div>
       <p className="phone__score">{view.you.score.toLocaleString()} points{view.you.roundPoints > 0 ? ` (+${view.you.roundPoints.toLocaleString()} this game)` : ''}</p>
       {view.surprises?.bet ? <BetPicker view={view} run={run} /> : <><p className="muted">Check the TV for the scoreboard!</p><Bulletin /></>}
+      {view.you.isHeadElf && <GuestPicker view={view} run={run} />}
     </section>
   )
 }

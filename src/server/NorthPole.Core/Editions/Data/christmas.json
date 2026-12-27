@@ -125,6 +125,7 @@
     "someone": "An elf"
   },
   "awards": {
+    "guest": { "icon": "👑", "title": "Guest of Honor", "why": "The brightest star on the tree tonight." },
     "disguise": { "icon": "🎭", "title": "Master of Disguise", "why": "Fooled the most elves." },
     "sleuth": { "icon": "🔎", "title": "Super Sleuth", "why": "Sniffed out the truth again and again." },
     "encyclopedia": { "icon": "🧠", "title": "Walking Encyclopedia", "why": "Most quiz answers right." },

@@ -195,6 +195,7 @@
     "someone": "Someone"
   },
   "awards": {
+    "guest": { "icon": "👑", "title": "Guest of Honor", "why": "Tonight was all about them." },
     "disguise": { "icon": "🎭", "title": "Master of Disguise", "why": "Fooled the most players." },
     "sleuth": { "icon": "🔎", "title": "Super Sleuth", "why": "Sniffed out the truth again and again." },
     "encyclopedia": { "icon": "🧠", "title": "Walking Encyclopedia", "why": "Most quiz answers right." },

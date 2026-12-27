@@ -7,6 +7,8 @@ import type { InboxNote, PlayerView } from '../lib/types'
 import { useEdition, useWords } from '../lib/edition'
 
 const MAX = 80
+/** The "to" value for the guest of honor's Spotlight wall (player ids are GUIDs). */
+export const SPOTLIGHT = 'spotlight'
 
 /** Phone: compose a note to one person or everyone (optionally anonymous), and see what you've received. */
 export function HolidayNotes({ view, send }: { view: PlayerView; send: (to: string | null, text: string, anonymous: boolean) => Promise<string | null | undefined> }) {
@@ -21,6 +23,8 @@ export function HolidayNotes({ view, send }: { view: PlayerView; send: (to: stri
   const [toast, setToast] = useState<InboxNote | null>(null)
   const others = view.players.filter((p) => p.id !== view.you.id)
   const inbox = view.inbox ?? []
+  const guest = others.find((p) => p.id === view.guestId)
+  const dest = to === SPOTLIGHT && !guest ? '' : to // the crown moved on while this was open
 
   // Pop a toast for notes that arrive after this phone loaded.
   const lastSeen = useRef<number | null>(null)
@@ -40,11 +44,11 @@ export function HolidayNotes({ view, send }: { view: PlayerView; send: (to: stri
     const wait = Math.ceil((view.noteCooldownUntil - serverTime()) / 1000)
     if (wait > 0) { setMsg({ ok: false, text: `Wait ${wait}s before the next note.` }); return }
     setBusy(true)
-    const err = await send(to || null, body.trim(), anon)
+    const err = await send(dest || null, body.trim(), anon)
     setBusy(false)
     if (err) setMsg({ ok: false, text: err })
     else {
-      setMsg({ ok: true, text: to ? `Sent to ${others.find((p) => p.id === to)?.name ?? 'them'}! 💌` : 'Sent to the TV! 📺' })
+      setMsg({ ok: true, text: dest === SPOTLIGHT ? `On ${guest?.name}'s Spotlight! 👑 Watch the TV between games.` : dest ? `Sent to ${others.find((p) => p.id === dest)?.name ?? 'them'}! 💌` : 'Sent to the TV! 📺' })
       setText('')
     }
   }
@@ -71,8 +75,9 @@ export function HolidayNotes({ view, send }: { view: PlayerView; send: (to: stri
             </header>
             <label className="field">
               <span>To</span>
-              <select className="input notes__to" value={to} onChange={(e) => setTo(e.target.value)}>
+              <select className="input notes__to" value={dest} onChange={(e) => setTo(e.target.value)}>
                 <option value="">📺 Everyone (on the TV)</option>
+                {guest && <option value={SPOTLIGHT}>👑 {guest.name}'s Spotlight (on the TV)</option>}
                 {others.map((p) => <option key={p.id} value={p.id}>{p.name} (private)</option>)}
               </select>
             </label>

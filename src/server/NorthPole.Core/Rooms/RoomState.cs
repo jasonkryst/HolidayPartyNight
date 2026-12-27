@@ -30,10 +30,15 @@ public sealed record RoomState
     public long NewsSeq { get; init; }
     public List<TallyState> Tally { get; init; } = [];
     public List<Guid> UsedContent { get; init; } = [];
+    /// <summary>The guest of honor's player id, if there is one.</summary>
+    public Guid? Guest { get; init; }
+    public List<ShoutoutState> Spotlight { get; init; } = [];
 }
 
 public sealed record PlayerState(Guid Id, string Token, string Name, string Avatar, int JoinOrder, int Score, DateTimeOffset JoinedAt, Guid? ProfileId = null);
 
 public sealed record NewsState(long Id, string Kind, string Text, string? Avatar);
+
+public sealed record ShoutoutState(long Id, string? From, string? Avatar, string Text);
 
 public sealed record TallyState(Guid PlayerId, string Reason, int Count, int Points);

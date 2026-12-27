@@ -2,6 +2,7 @@ import { NewsTicker, tickerVisible } from '../components/NewsTicker'
 import { track } from '../lib/analytics'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Avatar } from '../components/Avatar'
+import { Crowned } from '../components/Crowned'
 import { Confetti } from '../components/Confetti'
 import { FitBox } from '../components/FitBox'
 import { Garland } from '../components/Garland'
@@ -10,7 +11,7 @@ import { Timer } from '../components/Timer'
 import { GAMES } from '../games'
 import { useCountdown } from '../lib/clock'
 import { musicEnabled, playCue, playSong, setMusicLevel, startMusic, stopMusic } from '../lib/sound'
-import type { HostPlayer, HostView } from '../lib/types'
+import type { HostPlayer, HostView, Shoutout } from '../lib/types'
 import { useEdition, useWords } from '../lib/edition'
 
 interface Props {
@@ -42,6 +43,10 @@ function useTvScale() {
   }, [])
   return ref
 }
+
+/** The scores stay up for 16 seconds: about four shout-outs. */
+const SPOTLIGHT_MS = 4000
+const SPOTLIGHT_PER_BREAK = 4
 
 /** Everything the TV shows. A pure function of the latest host snapshot. */
 export function HostStage({ view, query, onNext, onLeave }: Props) {
@@ -81,7 +86,7 @@ export function HostStage({ view, query, onNext, onLeave }: Props) {
 
   return (
     <div ref={root} className={`tv tv--${view.stage}`}>
-      <Garland players={view.players} active={answered} showScores={view.stage !== 'lobby'} />
+      <Garland players={view.players} active={answered} showScores={view.stage !== 'lobby'} guestId={view.guestId} />
       <main className="tv__main">
         {/* Every screen shrinks to fit: a browser window with toolbars, or 10 players, never slides under the ticker. */}
         {view.stage === 'lobby' && <FitBox min={0.5}><Lobby view={view} /></FitBox>}
@@ -181,16 +186,40 @@ function Results({ view }: { view: HostView }) {
   return (
     <section className="results">
       <h1 className="results__title">After {view.game?.name}</h1>
-      <Scoreboard players={ranked} />
-      <p className="results__next">{next ? <>Up next: <strong>{next.icon} {next.name}</strong></> : 'Next: crowning the champion! 👑'}</p>
-      {view.surprises?.betsOpen && (
-        <p className="results__bets">🎯 Side bets are open on your phones: who wins {next?.name}? <strong>{view.surprises.betCount}</strong> {view.surprises.betCount === 1 ? 'bet' : 'bets'} in</p>
-      )}
+      <Scoreboard players={ranked} guestId={view.guestId} />
+      {view.spotlight && <Spotlight view={view} wall={view.spotlight} />}
+      <div className="results__foot">
+        <p className="results__next">{next ? <>Up next: <strong>{next.icon} {next.name}</strong></> : 'Next: crowning the champion! 👑'}</p>
+        {view.surprises?.betsOpen && (
+          <p className="results__bets">🎯 Side bets are open on your phones: who wins {next?.name}? <strong>{view.surprises.betCount}</strong> {view.surprises.betCount === 1 ? 'bet' : 'bets'} in</p>
+        )}
+      </div>
     </section>
   )
 }
 
-export function Scoreboard({ players }: { players: HostPlayer[] }) {
+/** Between games: shout-outs to the guest of honor, a few at a time, picking up where the last break stopped. */
+function Spotlight({ view, wall }: { view: HostView; wall: Shoutout[] }) {
+  const w = useWords()
+  const guest = view.players.find((p) => p.id === view.guestId)
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setStep((s) => s + 1), SPOTLIGHT_MS)
+    return () => clearInterval(id)
+  }, [])
+  if (!guest) return null
+  const s = wall[(view.roundIndex * SPOTLIGHT_PER_BREAK + step) % wall.length]
+  return (
+    <div className="spotlight">
+      <p className="spotlight__to"><span aria-hidden="true">👑</span> To {guest.name}</p>
+      <p key={`${s.id}-${step}`} className="spotlight__msg">
+        “{s.text}” <span className="spotlight__from">{s.avatar && <Avatar id={s.avatar} size={34} />} {s.from ?? w('anonName')}</span>
+      </p>
+    </div>
+  )
+}
+
+export function Scoreboard({ players, guestId }: { players: HostPlayer[]; guestId?: string | null }) {
   const max = Math.max(1, ...players.map((p) => p.score))
   return (
     // More than 6 players: two columns (1–5 left, 6–10 right) so everyone fits on the TV.
@@ -198,7 +227,7 @@ export function Scoreboard({ players }: { players: HostPlayer[] }) {
       {players.map((p, i) => (
         <li key={p.id} className="board__row" style={{ animationDelay: `${i * 70}ms` }}>
           <span className="board__place">{i + 1}</span>
-          <Avatar id={p.avatar} size={56} off={!p.connected} />
+          <Crowned on={p.id === guestId}><Avatar id={p.avatar} size={56} off={!p.connected} /></Crowned>
           <span className="board__name">{p.name}</span>
           <span className="board__bar"><span style={{ width: `${(p.score / max) * 100}%` }} /></span>
           {p.roundPoints > 0 && <span className="board__delta">+{p.roundPoints.toLocaleString()}</span>}
@@ -252,7 +281,7 @@ function PodiumSteps({ view }: { view: HostView }) {
       <div className="podium__steps">
         {[b, a, c].map((p, i) => p && (
           <div key={p.id} className={`podium__step podium__step--${['second', 'first', 'third'][i]}`}>
-            <Avatar id={p.avatar} size={i === 1 ? 150 : 110} />
+            <Crowned on={p.id === view.guestId}><Avatar id={p.avatar} size={i === 1 ? 150 : 110} /></Crowned>
             <span className="podium__name">{p.name}</span>
             <span className="podium__score">{p.score.toLocaleString()}</span>
             <span className="podium__block">{['2', '1', '3'][i]}</span>

@@ -37,6 +37,7 @@ The [seasons foundation](docs/epics/00-seasons-foundation.md) made the engine ho
 
 **Between and around the games:**
 - **😀 Reactions:** tap an emoji on your phone and it floats up the TV with your ornament.
+- **👑 Guest of honor:** the host can crown one player (it's their birthday!). They wear a crown on the TV, friends' shout-outs to them fill a Spotlight wall between games, and they get an award at the podium whoever wins.
 - **💌 Holiday Notes:** send a note to one person (it pops up on their phone) or to everyone (it runs on the TV ticker), with your name or anonymously as a Secret Santa.
 - **🏅 Awards night:** the podium alternates with superlatives such as Master of Disguise, Super Sleuth and Coal Collector, based on how each person actually scored. Each phone shows its owner's award.
 - **🔥 Double-points finale:** the last game scores double (the Head Elf can turn this off).

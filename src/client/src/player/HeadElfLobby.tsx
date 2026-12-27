@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Avatar } from '../components/Avatar'
 import { api } from '../lib/api'
 import { useWords } from '../lib/edition'
+import { GuestPicker } from './GuestPicker'
 import type { LobbyGame, PlayerView } from '../lib/types'
 
 type Run = (cmd: string, data?: unknown) => Promise<void>
@@ -118,6 +119,8 @@ export function HeadElfLobby({ view, run }: { view: PlayerView; run: Run }) {
           <p className="muted small theme-pick__why" role="status">{occasions.options.find((o) => o.id === occasions.current)?.blurb}</p>
         </fieldset>
       )}
+
+      <GuestPicker view={view} run={run} />
 
       <fieldset className="picker">
         <legend>Games, in order ({selected.length} · about {minutes} min)</legend>

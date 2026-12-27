@@ -11,7 +11,7 @@ test('a party: TV, three phones, a theme switch and the first game', async ({ br
   try {
     const host = await joinPhone(browser, party, 'Hal')
     const guest = await joinPhone(browser, party, 'Bo')
-    await joinPhone(browser, party, 'Cy')
+    const cy = await joinPhone(browser, party, 'Cy')
 
     // Everyone hangs on the TV's score rail.
     await expect(party.tv.locator('.ornament')).toHaveCount(3)
@@ -65,6 +65,18 @@ test('a party: TV, three phones, a theme switch and the first game', async ({ br
     expect(await lookOf(party.tv)).toMatchObject({ backdrop: 'snow', scoreRail: 'ornaments', inlinePine: '', pine: CHRISTMAS_PINE })
     await expect(party.tv.locator('.ornament__cap').first()).toBeVisible()
     await expect(party.tv.getByRole('heading', { name: /North Pole/ })).toBeVisible()
+
+    // The guest of honor: a crown on the TV and on their own phone, and a wall to write on.
+    await host.getByLabel(/Guest of honor/).selectOption({ label: 'Bo' })
+    await expect(party.tv.locator('.ornament', { hasText: 'Bo' }).getByRole('img', { name: 'Guest of honor' })).toBeVisible()
+    await expect(guest.getByRole('banner').getByRole('img', { name: 'Guest of honor' })).toBeVisible()
+    await expect(guest.getByLabel(/Guest of honor/)).toHaveCount(1) // the crown only: just the host gets the picker
+    await cy.getByRole('button', { name: /Holiday Notes/ }).click()
+    await cy.getByRole('combobox', { name: 'To' }).selectOption({ label: "👑 Bo's Spotlight (on the TV)" })
+    await cy.getByPlaceholder(/write your own/).fill('Best host ever')
+    await cy.getByRole('button', { name: 'Send note' }).click()
+    await expect(cy.getByText(/On Bo's Spotlight/)).toBeVisible()
+    await cy.getByRole('button', { name: 'Close' }).click()
 
     // Start: the TV leaves the lobby for the first game's introduction.
     await host.getByRole('button', { name: /Start the party \(3 players\)/ }).click()

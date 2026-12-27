@@ -300,6 +300,7 @@ public sealed partial class Room
         foreach (var p in _players) p.Score = 0;
         _tally.Clear();
         ResetSurprises();
+        _spotlight.Clear();
         _awards = [];
         MarkDirty();
         Changed();
@@ -348,6 +349,8 @@ public sealed partial class Room
     {
         var given = new List<PartyAward>();
         var taken = new HashSet<Guid>();
+        // The guest's award is on top of any they earn, so it never costs them one.
+        if (Guest is { } guest) given.Add(Superlative("guest", guest));
         foreach (var rule in AwardRules)
         {
             if (given.Count >= MaxAwards) break;
@@ -358,11 +361,16 @@ public sealed partial class Room
                 .OrderByDescending(x => Math.Abs(x.score)).ThenBy(x => x.p.JoinOrder)
                 .FirstOrDefault();
             if (best.p is null) continue;
-            var text = Edition.Awards.TryGetValue(rule.Id, out var t) ? t : EditionCatalog.Shared.Default.Awards[rule.Id];
-            given.Add(new PartyAward(text.Icon, text.Title, text.Why, best.p));
+            given.Add(Superlative(rule.Id, best.p));
             taken.Add(best.p.Id);
         }
         return given;
+    }
+
+    private PartyAward Superlative(string id, Player player)
+    {
+        var text = Edition.Awards.TryGetValue(id, out var t) ? t : EditionCatalog.Shared.Default.Awards[id];
+        return new PartyAward(text.Icon, text.Title, text.Why, player);
     }
 
     private object? AwardsView() => Stage == RoomStage.Finished
@@ -432,32 +440,39 @@ public sealed partial class Room
         lock (_sync)
         {
             Touch();
-            var from = _players.FirstOrDefault(p => p.Id == fromId);
-            if (from is null) return "You're not in this party.";
-            text = (text ?? "").Trim();
-            if (text.Length == 0) return "Write something first!";
-            if (text.Length > MaxNoteLength) text = text[..MaxNoteLength];
-            var now = _clock.Now;
-            if (_lastNote.TryGetValue(fromId, out var last) && now - last < NoteCooldown) return Edition.Word("noteSlow");
-            object? sender = anonymous ? null : new { id = from.Id, name = from.Name, avatar = from.Avatar };
+            if (CheckNote(fromId, ref text, out var from) is { } error) return error;
+            var sender = Sender(from!, anonymous);
 
             if (toId is null)
             {
-                AddNews(anonymous ? "anon" : "note", anonymous ? Edition.Say("news.anon", ("text", text)) : $"{Edition.Word("notesIcon")} {from.Name}: {text}", anonymous ? null : from.Avatar);
+                AddNews(anonymous ? "anon" : "note", anonymous ? Edition.Say("news.anon", ("text", text)) : $"{Edition.Word("notesIcon")} {from!.Name}: {text}", anonymous ? null : from!.Avatar);
                 _pendingHostEvents.Add(new RoomEvent("cue", "pop"));
-                foreach (var p in _players.Where(p => p.Id != fromId)) Deliver(p.Id, new Note(_newsSeq, sender, text, true));
+                foreach (var p in _players.Where(p => p.Id != fromId)) Deliver(p.Id, new Note(_newsSeq, sender, text!, true));
             }
             else
             {
                 var to = _players.FirstOrDefault(p => p.Id == toId);
                 if (to is null || to.Id == fromId) return "Pick someone else to send it to.";
-                Deliver(to.Id, new Note(++_newsSeq, sender, text, false));
+                Deliver(to.Id, new Note(++_newsSeq, sender, text!, false));
             }
-            _lastNote[fromId] = now;
+            _lastNote[fromId] = _clock.Now;
             MarkDirty();
             return null;
         }
     }
+
+    /// <summary>The rules every note follows: from a player, not empty, cut to length, and not too soon after their last.</summary>
+    private string? CheckNote(Guid fromId, ref string? text, out Player? from)
+    {
+        from = _players.FirstOrDefault(p => p.Id == fromId);
+        if (from is null) return "You're not in this party.";
+        text = (text ?? "").Trim();
+        if (text.Length == 0) return "Write something first!";
+        if (text.Length > MaxNoteLength) text = text[..MaxNoteLength];
+        return _lastNote.TryGetValue(fromId, out var last) && _clock.Now - last < NoteCooldown ? Edition.Word("noteSlow") : null;
+    }
+
+    private static object? Sender(Player from, bool anonymous) => anonymous ? null : new { id = from.Id, name = from.Name, avatar = from.Avatar };
 
     private void Deliver(Guid to, Note note)
     {
@@ -708,6 +723,8 @@ public sealed partial class Room
             round = Stage == RoomStage.Playing ? _module?.HostView() : null,
             news = _news.Select(n => new { id = n.Id, kind = n.Kind, text = n.Text, avatar = n.Avatar }),
             awards = AwardsView(),
+            guestId = Guest?.Id,
+            spotlight = SpotlightView(),
             surprises = SurprisesHostView(),
         };
     }
@@ -747,6 +764,7 @@ public sealed partial class Room
             round = Stage == RoomStage.Playing && participant ? _module?.PlayerView(p) : null,
             inbox = _inbox.TryGetValue(p.Id, out var inbox) ? inbox.Select(n => new { id = n.Id, from = n.From, text = n.Text, toAll = n.ToAll }) : null,
             awards = AwardsView(),
+            guestId = Guest?.Id,
             noteCooldownUntil = _lastNote.TryGetValue(p.Id, out var ln) ? (ln + NoteCooldown).ToUnixTimeMilliseconds() : 0,
             surprises = SurprisesPlayerView(p, isHeadElf),
         };
@@ -786,6 +804,8 @@ public sealed partial class Room
                 NewsSeq = _newsSeq,
                 Tally = tally.SelectMany(kv => kv.Value.Select(r => new TallyState(kv.Key, r.Key, r.Value.Count, r.Value.Points))).ToList(),
                 UsedContent = _usedContent.ToList(),
+                Guest = Guest?.Id,
+                Spotlight = _spotlight.Select(s => new ShoutoutState(s.Id, s.From, s.Avatar, s.Text)).ToList(),
             };
         }
     }
@@ -814,6 +834,8 @@ public sealed partial class Room
                     Id = p.Id, Token = p.Token, Name = p.Name, Avatar = p.Avatar, JoinOrder = p.JoinOrder,
                     Score = p.Score, JoinedAt = p.JoinedAt, ProfileId = p.ProfileId, Connected = false,
                 });
+            room._guestId = state.Guest;
+            foreach (var s in state.Spotlight) room._spotlight.Add(new Shoutout(s.Id, s.From, s.Avatar, s.Text));
             foreach (var n in state.News) room._news.Add(new NewsItem(n.Id, n.Kind, n.Text, n.Avatar));
             room._newsSeq = state.NewsSeq;
             foreach (var t in state.Tally)

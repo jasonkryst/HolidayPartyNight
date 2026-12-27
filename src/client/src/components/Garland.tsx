@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { HostPlayer } from '../lib/types'
 import { Avatar } from './Avatar'
+import { Crowned } from './Crowned'
 import { useWords } from '../lib/edition'
 
 /**
  * The TV's signature element: every player hangs as an ornament on a garland.
  * Pass `active` ids (e.g. who has answered) and those ornaments swing and glow.
  */
-export function Garland({ players, active = [], showScores = false }: { players: HostPlayer[]; active?: string[]; showScores?: boolean }) {
+export function Garland({ players, active = [], showScores = false, guestId }: { players: HostPlayer[]; active?: string[]; showScores?: boolean; guestId?: string | null }) {
   const activeSet = new Set(active)
   const n = Math.max(players.length, 1)
   return (
@@ -18,7 +19,7 @@ export function Garland({ players, active = [], showScores = false }: { players:
       </svg>
       <ol className="garland__list">
         {players.map((p, i) => (
-          <Ornament key={p.id} p={p} active={activeSet.has(p.id)} drop={dropFor(i, n)} showScore={showScores} />
+          <Ornament key={p.id} p={p} active={activeSet.has(p.id)} drop={dropFor(i, n)} showScore={showScores} guest={p.id === guestId} />
         ))}
       </ol>
     </div>
@@ -32,7 +33,7 @@ function dropFor(i: number, n: number) {
   return Math.max(4, y)
 }
 
-function Ornament({ p, active, drop, showScore }: { p: HostPlayer; active: boolean; drop: number; showScore: boolean }) {
+function Ornament({ p, active, drop, showScore, guest }: { p: HostPlayer; active: boolean; drop: number; showScore: boolean; guest: boolean }) {
   const [swing, setSwing] = useState(false)
   const was = useRef(active)
   const w = useWords()
@@ -44,7 +45,7 @@ function Ornament({ p, active, drop, showScore }: { p: HostPlayer; active: boole
     <li className={`ornament${active ? ' ornament--lit' : ''}${swing ? ' ornament--swing' : ''}${p.connected ? '' : ' ornament--away'}`} style={{ marginTop: drop }}>
       <span className="ornament__string" />
       <span className="ornament__cap" />
-      <Avatar id={p.avatar} size={84} off={!p.connected} />
+      <Crowned on={guest}><Avatar id={p.avatar} size={84} off={!p.connected} /></Crowned>
       <span className="ornament__name">{p.name}{p.isHeadElf ? ` ${w('hostEmoji')}` : ''}</span>
       {showScore && <span className="ornament__score">{p.score.toLocaleString()}</span>}
     </li>
