@@ -6,9 +6,10 @@ using NorthPole.Data.Entities;
 namespace NorthPole.Data.Services;
 
 /// <summary>
-/// Copies built-in starter content into the database the first time each pack is seen.
-/// A "seeded:&lt;game&gt;" setting (or "seeded:&lt;edition&gt;:&lt;game&gt;" for edition packs) records that,
-/// so admins deleting content never get it back unasked.
+/// Copies built-in starter content into the database, each item once. A "seeded:&lt;game&gt;" setting (or
+/// "seeded:&lt;edition&gt;:&lt;game&gt;" for edition packs) marks the pack, and "seeded-items:…" lists the
+/// item ids offered, so items added in later versions arrive while content an admin deleted never
+/// comes back unasked (see <see cref="SeedOffer"/>).
 /// </summary>
 public static class DatabaseSeeder
 {
@@ -16,6 +17,8 @@ public static class DatabaseSeeder
 
     private static string SeededKey(SeedContent.SeedPack p) =>
         p.Pack == EditionCatalog.Christmas ? $"seeded:{p.GameType}" : $"seeded:{p.Pack}:{p.GameType}";
+
+    private static string ItemsKey(SeedContent.SeedPack p) => "seeded-items:" + SeededKey(p)["seeded:".Length..];
 
     private static ContentEntry Entry(ContentItem i) => new()
     {
@@ -37,14 +40,22 @@ public static class DatabaseSeeder
         foreach (var pack in SeedContent.Packs)
         {
             var key = SeededKey(pack);
-            if (await db.Settings.AnyAsync(s => s.Key == key, ct)) continue;
-            var existing = await db.Content.Where(c => c.GameType == pack.GameType).Select(c => c.Id).ToListAsync(ct);
-            foreach (var i in pack.Items.Where(i => !existing.Contains(i.Id)))
+            var itemsKey = ItemsKey(pack);
+            var packSeeded = await db.Settings.AnyAsync(s => s.Key == key, ct);
+            var itemsRow = await db.Settings.FirstOrDefaultAsync(s => s.Key == itemsKey, ct);
+            var offered = itemsRow is null ? null : ParseIds(itemsRow.Value);
+            var ids = pack.Items.Select(i => i.Id).ToList();
+            var existing = await db.Content.Where(c => ids.Contains(c.Id)).Select(c => c.Id).ToListAsync(ct);
+            foreach (var i in SeedOffer.ToAdd(pack, offered, packSeeded, existing))
             {
                 db.Content.Add(Entry(i));
                 added++;
             }
-            db.Settings.Add(new AppSetting { Key = key, Value = DateTimeOffset.UtcNow.ToString("O") });
+            var all = (offered ?? []).Union(ids).Order().ToList();
+            var value = System.Text.Json.JsonSerializer.Serialize(all);
+            if (itemsRow is null) db.Settings.Add(new AppSetting { Key = itemsKey, Value = value });
+            else if (itemsRow.Value != value) { itemsRow.Value = value; itemsRow.UpdatedAt = DateTimeOffset.UtcNow; }
+            if (!packSeeded) db.Settings.Add(new AppSetting { Key = key, Value = DateTimeOffset.UtcNow.ToString("O") });
         }
         await db.SaveChangesAsync(ct);
         return added;
@@ -70,6 +81,13 @@ public static class DatabaseSeeder
         }
         db.Settings.Add(new AppSetting { Key = EditionsUpgradeKey, Value = DateTimeOffset.UtcNow.ToString("O") });
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>The recorded ids, or null if the record can't be read (then the cautious legacy rule applies).</summary>
+    private static List<Guid>? ParseIds(string json)
+    {
+        try { return System.Text.Json.JsonSerializer.Deserialize<List<Guid>>(json); }
+        catch (System.Text.Json.JsonException) { return null; }
     }
 
     /// <summary>Re-adds any missing built-in items for a game, from every pack (admin "restore starter content").</summary>
