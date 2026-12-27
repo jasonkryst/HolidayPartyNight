@@ -1,0 +1,66 @@
+/* Short phones (a 320×568 screen, or a taller one with the browser's toolbars showing).
+   The controls a player needs must be on screen without scrolling, above the dock. Everything here
+   only tightens space: tap targets stay at least 44px. Checked by e2e/tests/phone-fit.spec.ts. */
+@media (max-height: 700px) {
+  .phone__top { padding-block: 0.3rem; }
+  .phone__main { padding-block: 0.7rem 0.9rem; gap: 0.6rem; }
+  .phone__main .stack { gap: 0.55rem; }
+  .phone__main h1 { font-size: var(--step-2); }
+  .phone__bigicon { font-size: 3rem; }
+  .phone-prompt { font-size: 1.15rem; line-height: 1.3; }
+  .phone__main .input { min-height: 48px; }
+  .phone__main .input--code { font-size: var(--step-2); }
+
+  /* The host's buttons join the reactions on one row. Their labels stay for screen readers. */
+  .phone--elf .phone__dock { display: flex; align-items: center; }
+  .phone--elf .phone__dockrow { flex: 1; min-width: 0; padding-right: 0.2rem; }
+  .phone--elf .phone__elf { order: 1; gap: 0.35rem; padding: 0.35rem 0.5rem 0.35rem 0.15rem; border: 0; }
+  .phone--elf .phone__elf .key { padding-inline: 0.6em; font-size: 0.875rem; white-space: nowrap; --key-depth: 3px; }
+  .phone--elf .notes__toggle { padding-inline: 0.6rem; }
+  .phone--elf :is(.phone__elfbadge, .notes__label) {
+    position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  /* "Locked in" cards with the controls still below them: one slim row, no news bulletin. */
+  .waiting-card { padding-block: 0.6rem; }
+  .waiting-card:not(:last-child) { grid-template-columns: auto minmax(0, 1fr); justify-items: start; gap: 0 0.7rem; padding-block: 0; text-align: left; }
+  .waiting-card:not(:last-child) .big { grid-row: span 2; align-self: center; font-size: 1.9rem; }
+  .waiting-card:not(:last-child) h2 { font-size: 1.1rem; overflow-wrap: anywhere; }
+  .waiting-card:not(:last-child) .muted { font-size: 0.85rem; line-height: 1.3; }
+  .waiting-card:not(:last-child) .bulletin { display: none; }
+
+  /* The rules before each game: all of them, without the bulletin. */
+  .phone--roundintro .steps { font-size: var(--step-0); gap: 0.3rem; line-height: 1.35; }
+  .phone--roundintro .bulletin { display: none; }
+
+  /* Scores between games */
+  .phone--roundresults .bignum { font-size: 2.4rem; }
+  .phone--roundresults .phone__score { font-size: var(--step-0); }
+  .phone--roundresults .missioncard { padding: 0.5rem 0.7rem; font-size: 0.9rem; line-height: 1.3; }
+  .phone--roundresults .missioncard__icon { font-size: 1.5rem; }
+  .betcard { padding: 0.5rem; gap: 0.3rem; }
+  .betcard h2 { font-size: var(--step-0); }
+
+  /* Long lists of names or answers go two across. */
+  .list-buttons:has(> :nth-child(5)) { grid-template-columns: 1fr 1fr; }
+  .list-buttons:has(> :nth-child(5)) .key { min-height: 48px; padding: 0.35em 0.6em; font-size: var(--step-0); overflow-wrap: anywhere; }
+
+  /* Put in order: empty slots aren't buttons, so they can be slim; the cards sit two across. */
+  .sort-slots { gap: 0.3rem; }
+  .sort-slots li { min-height: 0; }
+  .sort-slots__n { width: 1.8rem; height: 1.8rem; }
+  .sort-slots__card { min-height: 44px; padding-block: 0.3rem; }
+  .sort-slots__empty { min-height: 1.8rem; }
+  .sort-choices { grid-template-columns: 1fr 1fr; }
+  .sort-choices .key { min-height: 46px; padding: 0.3em 0.5em; font-size: var(--step-0); overflow-wrap: anywhere; }
+
+  /* Drawing */
+  .phone .tele-word { font-size: 1.4rem; line-height: 1.1; }
+  .pad-tools { flex-wrap: nowrap; }
+  .pad-tools .key--small { padding-inline: 0.55em; }
+  .phone .easel--pad { width: min(100%, max(11rem, 100dvh - 22rem)); }
+
+  /* Auction */
+  .auction__amount { font-size: 1.8rem; line-height: 1.1; }
+  .auction__slider { height: 2rem; }
+}

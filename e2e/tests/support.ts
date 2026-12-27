@@ -2,13 +2,14 @@ import { expect, type Browser, type BrowserContext, type Page } from '@playwrigh
 
 export const TV = { viewport: { width: 1920, height: 1080 } }
 export const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }
+/** The smallest phone we support. */
+export const SMALL_PHONE = { ...PHONE, viewport: { width: 320, height: 568 } }
 
 /**
  * Fails the test on any script error or console error, which includes the browser's
  * Content-Security-Policy violations ("Refused to load…"): the CSP must never block our own app.
  */
-export function watchErrors(page: Page): string[] {
-  const errors: string[] = []
+export function watchErrors(page: Page, errors: string[] = []): string[] {
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`) })
   return errors
@@ -29,11 +30,11 @@ export async function startParty(browser: Browser): Promise<Party> {
 }
 
 /** A phone joins the party with this name (and the first free avatar). */
-export async function joinPhone(browser: Browser, party: Party, name: string): Promise<Page> {
-  const ctx = await browser.newContext(PHONE)
+export async function joinPhone(browser: Browser, party: Party, name: string, device = PHONE): Promise<Page> {
+  const ctx = await browser.newContext(device)
   party.contexts.push(ctx)
   const phone = await ctx.newPage()
-  party.errors.push(...watchErrors(phone))
+  watchErrors(phone, party.errors)
   await phone.goto(`/join/${party.code}`)
   await phone.locator('#name').fill(name)
   await expect(phone.locator('.avatar-pick input:not(:disabled)').first()).toBeVisible()

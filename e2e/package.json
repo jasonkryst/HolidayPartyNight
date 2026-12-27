@@ -1,7 +1,7 @@
 {
   "name": "holiday-party-night-e2e",
   "private": true,
-  "description": "Browser tests: the real app (Docker image or a dev server) driven by Playwright. See docs/testing.md.",
+  "description": "Browser tests: the real app (Docker image or a dev server) driven by Playwright. See docs/ci-cd.md.",
   "type": "module",
   "scripts": {
     "test": "playwright test",
