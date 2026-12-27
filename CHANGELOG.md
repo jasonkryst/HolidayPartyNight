@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.11.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.10.0...v1.11.0) (2026-12-27)
+
+
+### Features
+
+* **games:** Hot Take and Would You Rather ([#75](https://github.com/jasonkryst/HolidayPartyNight/issues/75)) ([2205708](https://github.com/jasonkryst/HolidayPartyNight/commit/2205708c4df27b2e7e213bdc8a24114de6ea8634))
+
 ## [1.10.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.9.0...v1.10.0) (2026-12-27)
 
 
