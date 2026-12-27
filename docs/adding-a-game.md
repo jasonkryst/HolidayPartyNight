@@ -83,3 +83,5 @@ export const IcicleRace: GameUi = { Host, Player, music: 0.5 }
 and add it to `GAMES` in `src/client/src/games/index.ts` under the same id. `view.phase` and `view.phaseEndsAt` come from the module, and the TV header (game name and timer ring) is drawn for you.
 
 Shared helpers live in `games/shared.tsx` (`Counter`, `Faces`, `Waiting`, `Verdict`, `Blanked`) and the stylesheet blocks in `styles/games.css`.
+
+Check the phone view at 320×568 as the host and as a regular player, before and after answering: every control must be on screen without scrolling. `styles/short-phone.css` tightens screens up to 700px tall, and a `Waiting` card with controls below it shrinks to one row there. If your game has a tall screen, add it to `e2e/tests/phone-fit.spec.ts`.
