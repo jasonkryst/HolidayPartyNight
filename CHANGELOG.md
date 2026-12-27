@@ -2,6 +2,14 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.15.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.14.0...v1.15.0) (2026-12-27)
+
+
+### Features
+
+* **content:** no repeats across a player's last 3 parties ([#104](https://github.com/jasonkryst/HolidayPartyNight/issues/104)) ([1340b5c](https://github.com/jasonkryst/HolidayPartyNight/commit/1340b5c1d923d12e2a6ef5e8e2abe352a7326489))
+* **games:** Countdown Freeze, count to ten in your head ([#106](https://github.com/jasonkryst/HolidayPartyNight/issues/106)) ([9cda077](https://github.com/jasonkryst/HolidayPartyNight/commit/9cda0779413106b111c4832857e40b54e0c22600))
+
 ## [1.14.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.13.1...v1.14.0) (2026-12-27)
 
 
