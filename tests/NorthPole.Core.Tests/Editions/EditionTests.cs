@@ -290,6 +290,10 @@ public class RoomEditionTests
         Assert.Equal(2, room.Players.Select(p => p.Avatar).Distinct().Count());
         var choice = View(room.PlayerView(host.Id)).GetProperty("editionChoice");
         Assert.Equal("party-night", choice.GetProperty("current").GetString());
+        // The ticker's "just joined" headlines are said again in the new theme, with the new avatars.
+        var news = View(room.HostView()).GetProperty("news").EnumerateArray().Where(n => n.GetProperty("kind").GetString() == "join").ToList();
+        Assert.Equal([Party.Say("news.join", ("name", "Host")), Party.Say("news.join", ("name", "Guest"))], news.Select(n => n.GetProperty("text").GetString()));
+        Assert.Equal(room.Players.Select(p => p.Avatar), news.Select(n => n.GetProperty("avatar").GetString()));
 
         Assert.Null(room.StartGame(host.Id));
         Assert.NotNull(room.ChooseEdition(host.Id, "christmas"));
@@ -299,7 +303,13 @@ public class RoomEditionTests
     [Fact]
     public void Games_from_another_edition_can_be_added_and_are_labelled()
     {
-        var room = NewRoom(Party);
+        // Party Night without its Balloon Blowout version, so Snowball Showdown is a Christmas-only game.
+        using var stream = typeof(EditionCatalog).Assembly.GetManifestResourceStream("edition.party-night.json")!;
+        var json = new StreamReader(stream).ReadToEnd().Replace("\"snowball-showdown\", \"merry-minds\"", "\"merry-minds\"");
+        json = System.Text.RegularExpressions.Regex.Replace(json, "\"snowball-showdown\": \\{.*?\\] \\},\\s*", "", System.Text.RegularExpressions.RegexOptions.Singleline);
+        var partyWithout = EditionCatalog.FromJson(json).Get("party-night");
+        Assert.DoesNotContain("snowball-showdown", partyWithout.Games);
+        var room = NewRoom(partyWithout);
         var host = room.Join("Host", null).Player!;
         Assert.Null(room.Configure(host.Id, ["snowball-showdown", "reindeer-quiz"], null));
         Assert.Equal(["snowball-showdown", "reindeer-quiz"], room.Playlist);
@@ -310,6 +320,22 @@ public class RoomEditionTests
         var quiz = catalog.Single(g => g.GetProperty("id").GetString() == "reindeer-quiz");
         Assert.Equal(JsonValueKind.Null, quiz.GetProperty("themedFor").ValueKind);
         Assert.True(quiz.GetProperty("recommended").GetBoolean());
+    }
+
+    [Fact]
+    public void Party_night_plays_all_fifteen_games_in_its_own_versions()
+    {
+        Assert.Equal(GameCatalog.CreateDefault().All.Select(g => g.Id).Order(), Party.Games.Order());
+        var catalog = GameCatalog.CreateDefault();
+        Assert.Equal(("Balloon Blowout", "balloon"), (Party.Skin(catalog.Info("snowball-showdown")).Name, Party.Skin(catalog.Info("snowball-showdown")).Art));
+        Assert.Equal("hoop", Party.Skin(catalog.Info("chimney-drop")).Art);
+        Assert.Equal("piggy", Party.Skin(catalog.Info("cookie-jar")).Art);
+        Assert.Null(EditionCatalog.Shared.Get("christmas").Skin(catalog.Info("cookie-jar")).Art); // Christmas draws the default
+        // Party things on the shelf, never Christmas ones.
+        var shelf = NorthPole.Core.Games.ShelfShuffle.ShelfShuffleGame.ItemsFrom(Party.Word("shelfItems"));
+        Assert.True(shelf.Length >= NorthPole.Core.Games.ShelfShuffle.ShelfShuffleGame.MinItems);
+        Assert.DoesNotContain(shelf, e => e is "🎄" or "🎅" or "🦌" or "⛄" or "🧝" or "🤶" or "🛷" or "❄️");
+        Assert.Equal(NorthPole.Core.Games.ShelfShuffle.ShelfShuffleGame.Pool, NorthPole.Core.Games.ShelfShuffle.ShelfShuffleGame.ItemsFrom(EditionCatalog.Shared.Get("christmas").Word("shelfItems")));
     }
 
     [Fact]

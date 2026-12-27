@@ -5,6 +5,7 @@ import { buzz } from '../lib/sound'
 import type { Who } from '../lib/types'
 import { Counter, Faces, Verdict, Waiting, pts } from './shared'
 import type { GameUi, HostGameProps, PlayerGameProps } from './types'
+import { useWords } from '../lib/edition'
 
 /** Same formula as the server's CookieJarGame.Pot. */
 const pot = (t: number) => { t = Math.max(0, t); return Math.floor((40 * t + 5 * t * t) / 10) * 10 }
@@ -25,6 +26,7 @@ function useLivePot(startedAt: number, running: boolean) {
 interface Status { player: Who; stash: number | null; points: number; brave: boolean }
 
 function Host({ view, round }: HostGameProps) {
+  const w = useWords()
   const left = useCountdown(view.phase === 'ready' ? view.phaseEndsAt : 0)
   const live = useLivePot(round?.grabStartedAt ?? 0, view.phase === 'grab')
   if (round?.total == null) return null
@@ -36,9 +38,9 @@ function Host({ view, round }: HostGameProps) {
   if (phase === 'ready') {
     return (
       <div className="stagecol cookiejar">
-        <Counter index={round.index} total={round.total} label="Jar" />
-        <div className="cookiejar__jar cookiejar__jar--closed" aria-hidden="true">🫙</div>
-        <p className="cookiejar__lead">Hands off… the jar opens in <strong>{Math.ceil(left)}</strong></p>
+        <Counter index={round.index} total={round.total} label={w('dareRound')} />
+        <div className="cookiejar__jar cookiejar__jar--closed" aria-hidden="true">{w('dareJar')}</div>
+        <p className="cookiejar__lead">{w('dareOpens')} <strong>{Math.ceil(left)}</strong></p>
       </div>
     )
   }
@@ -46,31 +48,31 @@ function Host({ view, round }: HostGameProps) {
   const caughtWho = phase === 'result' && round.caught ? grabbing : []
   return (
     <div className={`stagecol cookiejar${round.footsteps ? ' cookiejar--footsteps' : ''}`}>
-      <Counter index={round.index} total={round.total} label="Jar" />
+      <Counter index={round.index} total={round.total} label={w('dareRound')} />
       {phase === 'grab' && (
         <>
-          <p className="cookiejar__lead">{round.footsteps ? '👣 Footsteps…!' : 'Grab cookies… stash them on your phone!'}</p>
+          <p className="cookiejar__lead">{round.footsteps ? w('dareWarning') : w('dareGrab')}</p>
           <div className="cookiejar__pot" aria-live="off">
-            <span className="cookiejar__jar" aria-hidden="true">🫙</span>
+            <span className="cookiejar__jar" aria-hidden="true">{w('dareJar')}</span>
             <span className="cookiejar__count">{live.toLocaleString()}</span>
-            <span className="cookiejar__unit">🍪</span>
+            <span className="cookiejar__unit">{w('dareUnit')}</span>
           </div>
         </>
       )}
       {phase === 'result' && (
         round.caught ? (
           <div className="cookiejar__caught">
-            <span className="cookiejar__mrs" aria-hidden="true">👵</span>
-            <p className="cookiejar__lead">Mrs. Claus walked in at <strong>{round.finalPot?.toLocaleString()}</strong>!</p>
+            <span className="cookiejar__mrs" aria-hidden="true">{w('dareCatcher')}</span>
+            <p className="cookiejar__lead">{w('dareCaught')} <strong>{round.finalPot?.toLocaleString()}</strong>!</p>
             {caughtWho.length > 0
-              ? <div className="cookiejar__busted"><Faces people={caughtWho.map((p) => p.player)} size={52} /><span>Caught with their hands in the jar!</span></div>
+              ? <div className="cookiejar__busted"><Faces people={caughtWho.map((p) => p.player)} size={52} /><span>{w('dareBusted')}</span></div>
               : <p className="muted">…but everyone had already got away. 😇</p>}
           </div>
         ) : (
           <div className="cookiejar__caught">
             <span className="cookiejar__mrs" aria-hidden="true">🏃</span>
             <p className="cookiejar__lead">Everyone got away!</p>
-            <p className="muted">Mrs. Claus would have walked in at <strong>{round.finalPot?.toLocaleString()}</strong>.</p>
+            <p className="muted">{w('dareWouldHave')} <strong>{round.finalPot?.toLocaleString()}</strong>.</p>
           </div>
         )
       )}
@@ -99,28 +101,29 @@ function Host({ view, round }: HostGameProps) {
 }
 
 function Player({ view, round, act }: PlayerGameProps) {
+  const w = useWords()
   const live = useLivePot(round?.grabStartedAt ?? 0, view.phase === 'grab' && round?.myStash == null)
   const footsteps = !!round?.footsteps && view.phase === 'grab'
   useEffect(() => { if (footsteps) buzz([80, 60, 80]) }, [footsteps])
   if (round?.total == null) return null
   const phase = view.phase
 
-  if (phase === 'ready') return <Waiting icon="🫙" title="Get ready…" bulletin={false}><p className="muted">Jar {round.index + 1} of {round.total}. Hands off until it opens!</p></Waiting>
+  if (phase === 'ready') return <Waiting icon={w('dareJar')} title="Get ready…" bulletin={false}><p className="muted">{w('dareRound')} {round.index + 1} of {round.total}. Hands off until it opens!</p></Waiting>
 
   if (phase === 'grab') {
     if (round.myStash != null) {
       return (
-        <Waiting icon="🍪" title={`Stashed ${round.myStash.toLocaleString()}!`} bulletin={false}>
+        <Waiting icon={w('dareUnit')} title={w('dareStashed', { n: round.myStash.toLocaleString() })} bulletin={false}>
           <p className="muted">Safe! Now watch who gets greedy on the TV.</p>
         </Waiting>
       )
     }
     return (
       <div className={`stack center cookiejar-phone${footsteps ? ' cookiejar-phone--footsteps' : ''}`}>
-        <p className="cookiejar-phone__warn" aria-live="assertive">{footsteps ? '👣 Footsteps…!' : 'Wait for more… or stash now?'}</p>
+        <p className="cookiejar-phone__warn" aria-live="assertive">{footsteps ? w('dareWarning') : 'Wait for more… or stash now?'}</p>
         <button className="cookiejar-phone__btn" onClick={() => act('stash')}>
           <span className="cookiejar-phone__count">{live.toLocaleString()}</span>
-          <span className="cookiejar-phone__label">🍪 STASH!</span>
+          <span className="cookiejar-phone__label">{w('dareButton')}</span>
         </button>
         <p className="muted small">{round.stashedCount > 0 ? `${round.stashedCount} already stashed` : 'Nobody has stashed yet'}</p>
       </div>
@@ -131,9 +134,9 @@ function Player({ view, round, act }: PlayerGameProps) {
   const caughtMe = round.caught && round.myStash == null
   return (
     <div className="stack center">
-      <Verdict good={!caughtMe}>{caughtMe ? 'Caught! 👵' : round.myStash == null ? 'Missed it' : 'Got away!'}</Verdict>
+      <Verdict good={!caughtMe}>{caughtMe ? w('dareCaughtMe') : round.myStash == null ? 'Missed it' : 'Got away!'}</Verdict>
       {round.points > 0 && <p className="phone__score">{pts(round.points)}{round.brave ? ' (bravest! ⭐)' : ''}</p>}
-      <p className="muted">Mrs. Claus {round.caught ? 'walked in' : 'would have walked in'} at {round.finalPot?.toLocaleString()}.</p>
+      <p className="muted">{round.caught ? w('dareCaught') : w('dareWouldHave')} {round.finalPot?.toLocaleString()}.</p>
     </div>
   )
 }

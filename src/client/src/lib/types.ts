@@ -10,6 +10,8 @@ export interface GameInfo {
   howTo: string[]
   minPlayers: number
   approxMinutes: number
+  /** Which of the game's art styles the edition uses (e.g. "balloon"); absent = the default. */
+  art?: string | null
 }
 
 export interface Who {

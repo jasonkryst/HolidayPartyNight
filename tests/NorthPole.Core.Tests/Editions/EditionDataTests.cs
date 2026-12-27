@@ -79,6 +79,8 @@ public class EditionDataTests
     [InlineData("\"bpm\": 132", "\"bpm\": 9000", "bpm must be")]
     [InlineData("\"color\": \"#FF6B6B\"", "\"color\": \"url(javascript:x)\"", "colour must be a hex colour")]
     [InlineData("{\"id\": \"balloon\"", "{\"id\": \"Bad Id!\"", "avatar id")]
+    [InlineData("\"art\": \"hoop\"", "\"art\": \"lava\"", "no art style 'lava'")]
+    [InlineData("\"shelfItems\": \"🎂 🎈", "\"shelfItems\": \"🎂 🎂 🎂\", \"x\": \"🎈", "shelfItems")]
     public void Bad_looks_are_rejected(string find, string replace, string expected)
     {
         var json = Spring(j => j.Replace(find, replace));

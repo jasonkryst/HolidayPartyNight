@@ -51,6 +51,23 @@ An edition's file picks its presentation from a small built-in library, so a new
 - **Avatars:** at least 10 (one per player). The art for every edition's avatars is sent to every page, so old games in the Hall of Fame keep their faces after the season changes.
 - Everything here becomes CSS or audio in browsers, so the server checks it strictly at startup and in the tests: unknown names, non-hex colours and malformed notes are rejected.
 
+### Game art
+
+Most games are words and emoji, so a skin (`name`, `icon`, `tagline`, `howTo`) and the edition's words re-theme them. Four action games also draw a scene; the skin picks one of the drawings with `"art"`:
+
+| Game | `art` values (first is the default) | Words it uses |
+|---|---|---|
+| `snowball-showdown` | `snowman`, `balloon` (grows in each player's colour) | `blow*` |
+| `chimney-drop` | `chimney`, `hoop` | `drop*` |
+| `cookie-jar` | `jar`, `piggy` | `dare*` (jar and coin emoji, the catcher, the warning) |
+| `shelf-shuffle` | n/a: what's on the shelf is the `shelfItems` word, at least 19 different emoji separated by spaces | `shelfNight` |
+
+```jsonc
+"skins": { "chimney-drop": { "name": "Hoop Shot", "icon": "🏀", "art": "hoop", "howTo": [ … ] } }
+```
+
+An unknown `art` name, or too few `shelfItems`, fails validation. A new drawing is a code change (the game's component in `src/client/src/games/` and `GameCatalog.ArtStyles`).
+
 A new backdrop, score rail or sound pack is a code change (`components/Backdrop.tsx`, `styles/editions.css`, `lib/sound.ts`); then any edition can name it.
 
 ## Adding an edition

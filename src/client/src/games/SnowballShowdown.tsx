@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Avatar } from '../components/Avatar'
+import { avatarOf } from '../lib/avatars'
+import { useWords } from '../lib/edition'
 import { useCountdown } from '../lib/clock'
 import { buzz } from '../lib/sound'
 import type { Who } from '../lib/types'
@@ -41,22 +43,42 @@ function Snowman({ size, melting }: { size: number; melting?: boolean }) {
   )
 }
 
+/** A party balloon that inflates with each tap, in the player's colour (Balloon Blowout). */
+function Balloon({ size, color, wobbling }: { size: number; color: string; wobbling?: boolean }) {
+  const s = Math.max(0, Math.min(1.15, size / 160))
+  const rx = 8 + 34 * s
+  const ry = rx * 1.18
+  const knot = 142
+  const cy = knot - ry
+  return (
+    <svg viewBox="0 0 100 200" className={`snowman balloon-art${wobbling ? ' snowman--melt' : ''}`} aria-hidden="true">
+      <ellipse cx="50" cy="197" rx={rx * 0.7} ry="3" fill="rgb(0 0 0 / 0.25)" />
+      <path d={`M50 ${knot + 4} q -6 14 0 26 t 0 24`} fill="none" stroke="rgb(255 255 255 / 0.7)" strokeWidth="1.2" />
+      <ellipse cx="50" cy={cy} rx={rx} ry={ry} fill={color} stroke="rgb(0 0 0 / 0.18)" strokeWidth="1.5" />
+      <ellipse cx={50 - rx * 0.38} cy={cy - ry * 0.4} rx={rx * 0.16} ry={ry * 0.24} fill="rgb(255 255 255 / 0.45)" transform={`rotate(-20 ${50 - rx * 0.38} ${cy - ry * 0.4})`} />
+      <path d={`M46 ${knot + 5} L50 ${knot - 1} L54 ${knot + 5} z`} fill={color} stroke="rgb(0 0 0 / 0.18)" strokeWidth="1" />
+    </svg>
+  )
+}
+
 function Host({ view, round }: HostGameProps) {
+  const w = useWords()
+  const balloon = view.game?.art === 'balloon'
   const left = useCountdown(view.phase === 'countdown' ? view.phaseEndsAt : 0)
   if (!round?.lanes) return null
   const lanes: { player: Who; size: number; melted: number }[] = round.lanes
   const results: { playerId: string; size: number; points: number }[] = round.results ?? []
   return (
-    <div className={`snowfield${round.sunOut ? ' snowfield--sun' : ''}`}>
-      <p className="counter">Heat <strong>{round.heat}</strong> of {round.heats}{round.heat === 1 ? ' — no sun this time, just roll!' : ' — watch out for the sun!'}</p>
-      {round.sunOut && <div className="sun" role="alert"><span aria-hidden="true">☀️</span> HANDS OFF!</div>}
+    <div className={`snowfield${round.sunOut ? ' snowfield--sun' : ''}${balloon ? ' snowfield--balloon' : ''}`}>
+      <p className="counter">Heat <strong>{round.heat}</strong> of {round.heats} — {round.heat === 1 ? w('blowHeat1') : w('blowHeatN')}</p>
+      {round.sunOut && <div className="sun" role="alert"><span aria-hidden="true">{w('blowHazardIcon')}</span> {w('blowHazard')}</div>}
       {view.phase === 'countdown' && <div className="bigcount" aria-live="assertive">{Math.max(1, Math.ceil(left - 0.5))}</div>}
       <ol className="lanes">
         {lanes.map((l) => {
           const r = results.find((x) => x.playerId === l.player.id)
           return (
             <li key={l.player.id} className="lane">
-              <Snowman size={l.size} melting={round.sunOut} />
+              {balloon ? <Balloon size={l.size} color={avatarOf(l.player.avatar).color} wobbling={round.sunOut} /> : <Snowman size={l.size} melting={round.sunOut} />}
               <Avatar id={l.player.avatar} size={44} />
               <span className="lane__name">{l.player.name}</span>
               <span className="lane__size">{l.size}</span>
@@ -70,6 +92,8 @@ function Host({ view, round }: HostGameProps) {
 }
 
 function Player({ view, round, act }: PlayerGameProps) {
+  const w = useWords()
+  const balloon = view.game?.art === 'balloon'
   const pending = useRef(0)
   const [local, setLocal] = useState(0)
   const rolling = view.phase === 'roll'
@@ -86,23 +110,24 @@ function Player({ view, round, act }: PlayerGameProps) {
   useEffect(() => { if (round?.sunOut) buzz([200, 80, 200]) }, [round?.sunOut])
 
   if (!round) return null
-  if (view.phase === 'countdown') return <Waiting icon="⛄" title={`Heat ${round.heat}: get ready…`}><p className="muted">Tap the big button as fast as you can. Stop when the sun comes out!</p></Waiting>
+  if (view.phase === 'countdown') return <Waiting icon={view.game?.icon ?? '⛄'} title={`Heat ${round.heat}: get ready…`}><p className="muted">{w('blowHowTo')}</p></Waiting>
   if (view.phase === 'heat-results') return (
     <div className="stack center">
       <p className="verdict verdict--yes">#{round.rank}</p>
-      <p className="phone__score">Snowball size {round.size}{round.points > 0 && ` · ${pts(round.points)}`}</p>
-      {round.melted > 0 && <p className="muted">The sun melted {round.melted} of your snow!</p>}
+      <p className="phone__score">{w('blowSize')} {round.size}{round.points > 0 && ` · ${pts(round.points)}`}</p>
+      {round.melted > 0 && <p className="muted">{w('blowMelted', { n: round.melted })}</p>}
     </div>
   )
 
   return (
     <button
-      className={`tappad${round.sunOut ? ' tappad--sun' : ''}`}
+      className={`tappad${round.sunOut ? ' tappad--sun' : ''}${balloon ? ' tappad--balloon' : ''}`}
+      style={balloon ? { ['--balloon' as string]: avatarOf(view.you.avatar).color } : undefined}
       onPointerDown={(e) => { e.preventDefault(); pending.current++; setLocal((n) => n + 1) }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <span className="tappad__label">{round.sunOut ? '☀️ STOP! ☀️' : 'TAP TAP TAP!'}</span>
-      <span className="tappad__size">{round.sunOut ? 'Melting…' : round.size + local}</span>
+      <span className="tappad__label">{round.sunOut ? w('blowStop') : 'TAP TAP TAP!'}</span>
+      <span className="tappad__size">{round.sunOut ? w('blowMelting') : round.size + local}</span>
     </button>
   )
 }

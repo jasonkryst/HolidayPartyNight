@@ -68,6 +68,11 @@ public sealed partial class Room
                 var taken = _players.Where(x => x != p).Select(x => x.Avatar).ToHashSet();
                 p.Avatar = next.Avatars.FirstOrDefault(a => !taken.Contains(a)) ?? next.Avatars[0];
             }
+            // "Bo just hung their ornament on the tree!" was written in the old theme: say it again in this one.
+            _news.RemoveAll(n => n.Kind == "join");
+            foreach (var p in _players.OrderBy(p => p.JoinOrder))
+                _news.Add(new NewsItem(++_newsSeq, "join", next.Say("news.join", ("name", p.Name)), p.Avatar));
+            while (_news.Count > NewsKept) _news.RemoveAt(0);
             MarkDirty();
             Changed();
             return null;

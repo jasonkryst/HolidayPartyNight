@@ -20,7 +20,11 @@ public sealed class ShelfShuffleGame : GameModule
     /// <summary>Round number (0-based) from which the remaining items are rearranged too.</summary>
     public const int ShuffleFrom = 3;
 
-    /// <summary>Distinct, single-codepoint-ish emoji that render on Windows, Android and iOS.</summary>
+    /// <summary>
+    /// The things on the shelf come from the edition's "shelfItems" word (emoji separated by spaces).
+    /// This is Christmas's set, and the fallback. Distinct, single-codepoint-ish emoji that render on
+    /// Windows, Android and iOS.
+    /// </summary>
     public static readonly string[] Pool =
     [
         "🎁", "🕯️", "🦌", "⛄", "🎄", "🔔", "⭐", "🧦", "🍪", "🥛", "🎅", "🤶", "🧝", "🛷", "❄️",
@@ -30,6 +34,13 @@ public sealed class ShelfShuffleGame : GameModule
 
     /// <summary>Shelf size per round; rounds past the end keep the last size.</summary>
     public static readonly int[] Sizes = [6, 8, 10, 12, 14, 16];
+
+    /// <summary>The biggest shelf plus three decoys that were never on it.</summary>
+    public static int MinItems => Sizes[^1] + 3;
+
+    /// <summary>An edition's item list: emoji separated by spaces, duplicates dropped, order kept.</summary>
+    public static string[] ItemsFrom(string? words) =>
+        (words ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToArray();
 
     public static readonly GameSetting[] Tunables =
     [
@@ -67,7 +78,9 @@ public sealed class ShelfShuffleGame : GameModule
     private Shelf BuildShelf(int round)
     {
         var size = Sizes[Math.Min(round, Sizes.Length - 1)];
-        var shuffledPool = Pool.OrderBy(_ => Ctx.Random.Next()).ToArray();
+        var items = ItemsFrom(Ctx.Word("shelfItems"));
+        if (items.Length < MinItems) items = Pool;
+        var shuffledPool = items.OrderBy(_ => Ctx.Random.Next()).ToArray();
         var before = shuffledPool.Take(size).ToArray();
         var slot = Ctx.Random.Next(size);
         var missing = before[slot];

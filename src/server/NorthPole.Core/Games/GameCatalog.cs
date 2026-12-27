@@ -39,6 +39,17 @@ public sealed class GameCatalog
         ["snowball-showdown"] = new("Tap race", "👆"),
     };
 
+    /// <summary>
+    /// The art styles a game can be drawn in (client: games/*.tsx). The first is the default.
+    /// An edition's skin picks one with "art"; games not listed have a single look.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string[]> ArtStyles = new Dictionary<string, string[]>
+    {
+        ["snowball-showdown"] = ["snowman", "balloon"],
+        ["chimney-drop"] = ["chimney", "hoop"],
+        ["cookie-jar"] = ["jar", "piggy"],
+    };
+
     public IReadOnlyList<GameInfo> All => _order.Select(id => _games[id].Info).ToList();
 
     public bool Contains(string id) => _games.ContainsKey(id);
