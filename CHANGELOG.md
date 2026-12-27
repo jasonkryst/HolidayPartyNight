@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.13.1](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.13.0...v1.13.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **phone:** keep every control above the bottom bar on short phones ([#90](https://github.com/jasonkryst/HolidayPartyNight/issues/90)) ([fe53988](https://github.com/jasonkryst/HolidayPartyNight/commit/fe5398879c5ab23429ded7e1c66d17922de02ab4))
+
 ## [1.13.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.12.0...v1.13.0) (2026-12-27)
 
 
