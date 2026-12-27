@@ -264,6 +264,32 @@ export function stopMusic() {
 
 export const musicEnabled = () => prefs.music
 
+/**
+ * Plays a tune once, as part of the show (so it follows the sound switch, not the music one).
+ * Returns a function that stops it. Silent if the browser hasn't allowed sound yet.
+ */
+export function playSong(song: Song, delay = 0): () => void {
+  if (!ctx || !master || !prefs.sfx || ctx.state !== 'running') return () => {}
+  const bus = ctx.createGain()
+  bus.gain.value = 0.7
+  bus.connect(master)
+  const { bpm, notes } = parse(song)
+  let at = ctx.currentTime + delay
+  for (const [n, beats] of notes) {
+    const dur = (beats * 60) / bpm
+    if (n !== '-') {
+      tone(freq(n), at, Math.max(0.3, dur * 1.3), { type: 'triangle', gain: 0.28, bus })
+      tone(freq(n) * 2, at, Math.max(0.2, dur), { type: 'sine', gain: 0.1, bus })
+    }
+    at += dur
+  }
+  return () => {
+    if (!ctx) return
+    bus.gain.setTargetAtTime(0, ctx.currentTime, 0.1)
+    setTimeout(() => bus.disconnect(), 800)
+  }
+}
+
 /** Duck the music under game moments that need focus (drawing, quiz). */
 export function setMusicLevel(level: number) {
   if (!ctx || !musicBus) return

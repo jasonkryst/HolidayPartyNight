@@ -1,0 +1,21 @@
+namespace NorthPole.Core.Editions;
+
+/// <summary>
+/// What the party is for (Birthday, Snow Day…), within one edition: a content tilt plus small extras.
+/// An edition's first occasion is its default and changes nothing. The others prefer content tagged
+/// <c>occasion:&lt;id&gt;</c>, then use untagged content; content tagged only for other occasions never shows up.
+/// </summary>
+/// <param name="Games">The line-up to start with, in order; null = the edition's own.</param>
+/// <param name="Relaxed">Timers always run at the Relaxed pace (Snow Day: young players).</param>
+/// <param name="FinaleSong">A tune the TV plays at the podium.</param>
+public sealed record Occasion(
+    string Id, string Label, string Emoji, string Blurb,
+    IReadOnlyList<string>? Games = null, bool Relaxed = false, Song? FinaleSong = null)
+{
+    public const string TagPrefix = "occasion:";
+
+    /// <summary>The content tag that marks an item as written for this occasion.</summary>
+    public string Tag => TagPrefix + Id;
+
+    public static bool IsTag(string tag) => tag.StartsWith(TagPrefix, StringComparison.OrdinalIgnoreCase);
+}

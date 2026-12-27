@@ -39,6 +39,8 @@ public sealed class NaughtyOrNiceGame : GameModule
         ],
         MinPlayers: 3, ApproxMinutes: 3);
 
+    public override ContentNeed? ContentNeeded(int players, Func<string, int> setting) => new(GameId, setting("prompts"));
+
     public override void Start()
     {
         _prompts = Ctx.DrawContent(GameId, Setting("prompts")).ToList();

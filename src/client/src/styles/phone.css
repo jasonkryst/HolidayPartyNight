@@ -176,6 +176,7 @@
 .theme-pick__opt small { font-weight: 400; font-size: 0.75rem; color: var(--gilt); }
 .theme-pick__opt.is-suggested { border-style: dashed; border-color: rgb(242 181 58 / 0.6); }
 .theme-pick__opt.is-on { border-style: solid; border-color: var(--gilt); background: rgb(242 181 58 / 0.14); }
+.theme-pick__opt:disabled { opacity: 0.55; cursor: not-allowed; }
 .theme-pick__why { margin: 0; }
 .picker__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .picker__toolslabel { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: rgb(234 246 255 / 0.6); min-width: 5.2rem; }

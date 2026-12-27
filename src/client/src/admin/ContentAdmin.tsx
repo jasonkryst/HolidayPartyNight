@@ -47,20 +47,24 @@ function groups(summary: Summary[], edition: string): { label: string; items: Su
     : [{ label: 'Games', items: games }]
   return [...out, { label: 'TV ticker', items: ticker }].filter((g) => g.items.length > 0)
 }
-interface EditionRef { id: string; label: string; emoji: string }
+interface OccasionRef { tag: string; label: string; emoji: string }
+interface EditionRef { id: string; label: string; emoji: string; occasions?: OccasionRef[] }
 
-const empty = (gameType: string, editions: string[] = []) => ({ gameType, prompt: '', answer: '', alternates: '', note: '', tags: '', editions, enabled: true })
+/** Occasion tags ("occasion:birthday") have their own checkboxes, apart from the free-text tags. */
+const isOccasion = (tag: string) => tag.startsWith('occasion:')
+
+const empty = (gameType: string, editions: string[] = []) => ({ gameType, prompt: '', answer: '', alternates: '', note: '', tags: '', occasions: [] as string[], editions, enabled: true })
 type Draft = ReturnType<typeof empty> & { id?: string }
 
 const toDraft = (e: Entry): Draft => ({
   id: e.id, gameType: e.gameType, prompt: e.prompt, answer: e.answer ?? '',
-  alternates: e.alternates.join('\n'), note: e.note ?? '', tags: e.tags.join(', '), editions: e.editions ?? [], enabled: e.enabled,
+  alternates: e.alternates.join('\n'), note: e.note ?? '', tags: e.tags.filter((t) => !isOccasion(t)).join(', '), occasions: e.tags.filter(isOccasion), editions: e.editions ?? [], enabled: e.enabled,
 })
 const fromDraft = (d: Draft) => ({
   gameType: d.gameType, prompt: d.prompt, answer: d.answer || null,
   alternates: d.alternates.split('\n').map((s) => s.trim()).filter(Boolean),
   note: d.note || null,
-  tags: d.tags.split(',').map((s) => s.trim()).filter(Boolean),
+  tags: [...d.tags.split(',').map((s) => s.trim()).filter(Boolean), ...d.occasions],
   editions: d.editions,
   enabled: d.enabled,
 })
@@ -100,6 +104,9 @@ export function ContentAdmin() {
 
   const spec = CONTENT_FIELDS[game] ?? CONTENT_FIELDS['merry-minds']
   const info = useMemo(() => summary.find((s) => s.game.id === game), [summary, game])
+  /** The occasions of the editions this draft is for (an item for every edition can use any of them). */
+  const occasionsFor = (d: Draft) => (info?.ticker ? [] : editions.filter((e) => d.editions.length === 0 || d.editions.includes(e.id)).flatMap((e) => e.occasions ?? []))
+  const occasionName = (tag: string) => { const o = editions.flatMap((e) => e.occasions ?? []).find((x) => x.tag === tag); return o ? `${o.emoji} ${o.label}` : tag }
   const shown = info ? nameIn(info, edition) : null
   const picker = useMemo(() => groups(summary, edition), [summary, edition])
   const countOf = (s: Summary) => (edition ? s.byEdition?.[edition] ?? 0 : `${s.enabled}/${s.total}`)
@@ -246,6 +253,20 @@ export function ContentAdmin() {
                 <small className="muted">Keep holiday-specific items to their edition; neutral ones can go everywhere.</small>
               </fieldset>
             )}
+            {occasionsFor(draft).length > 0 && (
+              <fieldset className="admin__editions">
+                <legend>Only for an occasion?</legend>
+                {occasionsFor(draft).map((o) => (
+                  <label key={o.tag}>
+                    <input
+                      type="checkbox" checked={draft.occasions.includes(o.tag)}
+                      onChange={(e) => setDraft({ ...draft, occasions: e.target.checked ? [...draft.occasions, o.tag] : draft.occasions.filter((x) => x !== o.tag) })}
+                    /> {o.emoji} {o.label}
+                  </label>
+                ))}
+                <small className="muted">None ticked: any party can use it. Ticked: only those occasions do, and they use it first.</small>
+              </fieldset>
+            )}
             {info && <TvPreviewFrame game={info.game} draft={draft} />}
             <label className="row"><input type="checkbox" checked={draft.enabled} onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })} /> Use this in games</label>
             <div className="row">
@@ -280,7 +301,7 @@ export function ContentAdmin() {
                   <tr key={e.id} className={e.enabled ? '' : 'is-off'}>
                     <td className="admin__prompt" onClick={() => openDraft(toDraft(e))}>
                       {e.prompt}
-                      {e.tags.length > 0 && <small className="admin__tags">{e.tags.join(', ')}</small>}
+                      {e.tags.length > 0 && <small className="admin__tags">{e.tags.map((t) => (isOccasion(t) ? occasionName(t) : t)).join(', ')}</small>}
                       {editions.length > 1 && <small className="admin__edtags">{(e.editions ?? []).length === 0 ? 'Every edition' : e.editions.map(editionName).join(' · ')}</small>}
                     </td>
                     {spec.answer && <td className="admin__answer">{e.answer}</td>}

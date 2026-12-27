@@ -9,9 +9,9 @@ import { QrCode } from '../components/QrCode'
 import { Timer } from '../components/Timer'
 import { GAMES } from '../games'
 import { useCountdown } from '../lib/clock'
-import { musicEnabled, playCue, setMusicLevel, startMusic, stopMusic } from '../lib/sound'
+import { musicEnabled, playCue, playSong, setMusicLevel, startMusic, stopMusic } from '../lib/sound'
 import type { HostPlayer, HostView } from '../lib/types'
-import { useWords } from '../lib/edition'
+import { useEdition, useWords } from '../lib/edition'
 
 interface Props {
   view: HostView
@@ -47,9 +47,16 @@ function useTvScale() {
 export function HostStage({ view, query, onNext, onLeave }: Props) {
   const ui = view.game ? GAMES[view.game.id] : undefined
 
+  const finaleSong = useEdition()?.finaleSongs?.[view.occasion?.id ?? '']
+
   useEffect(() => {
-    setMusicLevel(view.stage === 'playing' ? ui?.music ?? 0.5 : 1)
-  }, [view.stage, ui])
+    setMusicLevel(view.stage === 'playing' ? ui?.music ?? 0.5 : view.stage === 'finished' && finaleSong ? 0 : 1)
+  }, [view.stage, ui, finaleSong])
+
+  // The occasion's song at the podium (Birthday), after the finale fanfare.
+  useEffect(() => {
+    if (view.stage === 'finished' && finaleSong) return playSong(finaleSong, 3)
+  }, [view.stage, finaleSong])
 
   // Analytics (only the TV reports, so each event counts once per party). No names or codes.
   const players = view.players.length
@@ -121,6 +128,7 @@ function Lobby({ view }: { view: HostView }) {
     <section className="lobby">
       <div className="lobby__join">
         <h1 className="lobby__title">{w('titleTop')}<br />{w('titleBottom')}</h1>
+        {view.occasion && <p className="lobby__occasion"><span aria-hidden="true">{view.occasion.emoji}</span> {view.occasion.label}</p>}
         <p className="lobby__how">Grab your phone and scan, or visit <strong>{window.location.host}</strong></p>
         <div className="lobby__codewrap">
           <QrCode text={url} size={240} />
@@ -143,7 +151,7 @@ function Lobby({ view }: { view: HostView }) {
             <li key={`${g.id}-${i}`}><span aria-hidden="true">{g.icon}</span> {g.name}</li>
           ))}
         </ol>
-        {view.pace === 'relaxed' && <p className="muted">Relaxed pace: extra time on every timer.</p>}
+        {(view.pace === 'relaxed' || view.occasion?.relaxed) && <p className="muted">Relaxed pace: extra time on every timer.</p>}
       </div>
     </section>
   )

@@ -62,7 +62,8 @@ public sealed partial class Room
         CreatedAt = LastActivity = clock.Now;
         GameId = Guid.NewGuid();
         Edition = edition ?? EditionCatalog.Shared.Default;
-        _playlist = DefaultGames(Edition);
+        Occasion = Edition.Occasions.FirstOrDefault();
+        _playlist = LineUp();
     }
 
     public string Code { get; }
@@ -542,7 +543,7 @@ public sealed partial class Room
             participants,
             _clock,
             _random,
-            Pace == Pace.Relaxed ? 1.5 : 1.0,
+            Pace == Pace.Relaxed || Occasion is { Relaxed: true } ? 1.5 : 1.0,
             award: (p, pts, reason) => Award(p, pts, reason),
             hostEvent: (name, payload) => _pendingHostEvents.Add(new RoomEvent(name, payload)),
             markDirty: MarkDirty,
@@ -618,11 +619,7 @@ public sealed partial class Room
     private IReadOnlyList<ContentItem> DrawContent(string gameType, int count)
     {
         // This edition's content first; a game added from another edition falls back to its own content.
-        var edition = Edition.Id;
-        IReadOnlyList<ContentItem> pool = _content.GetItems(gameType).Where(i => i.In(edition)).ToList();
-        if (pool.Count == 0) pool = SeedContent.For(gameType).Where(i => i.In(edition)).ToList();
-        if (pool.Count == 0) pool = _content.GetItems(gameType);
-        if (pool.Count == 0) pool = SeedContent.For(gameType);
+        var pool = ContentPool(gameType, Occasion);
         var fresh = pool.Where(i => !_usedContent.Contains(i.Id)).ToList();
         if (fresh.Count < count)
         {
@@ -630,7 +627,7 @@ public sealed partial class Room
             foreach (var i in pool) _usedContent.Remove(i.Id);
             fresh = pool.ToList();
         }
-        var picked = fresh.OrderBy(_ => _random.Next()).Take(count).ToList();
+        var picked = fresh.OrderByDescending(i => i.IsFor(Occasion)).ThenBy(_ => _random.Next()).Take(count).ToList();
         foreach (var i in picked) _usedContent.Add(i.Id);
         return picked;
     }
@@ -702,6 +699,7 @@ public sealed partial class Room
             ranking = Ranking().Select(p => p.Id),
             playlist = _playlist.Select(Info),
             edition = Edition.Id,
+            occasion = OccasionView(),
             roundIndex = _roundIndex,
             game = CurrentGameInfo(),
             phase = _module?.Phase,
@@ -737,6 +735,8 @@ public sealed partial class Room
             catalog = isHeadElf && Stage == RoomStage.Lobby ? LobbyCatalog() : null,
             edition = Edition.Id,
             editionChoice = isHeadElf && Stage == RoomStage.Lobby ? EditionChoiceView() : null,
+            occasion = OccasionView(),
+            occasionChoice = isHeadElf && Stage == RoomStage.Lobby ? OccasionChoiceView() : null,
             roundIndex = _roundIndex,
             roundCount = _playlist.Count,
             game = CurrentGameInfo(),
@@ -774,6 +774,7 @@ public sealed partial class Room
                 DoubleFinale = DoubleFinale,
                 Surprises = Surprises,
                 Edition = Edition.Id,
+                Occasion = Occasion?.Id,
                 EditionLocked = EditionLocked,
                 Playlist = _playlist.ToList(),
                 RoundIndex = _roundIndex,
@@ -800,10 +801,11 @@ public sealed partial class Room
             room.Pace = state.Pace;
             room.DoubleFinale = state.DoubleFinale;
             room.Surprises = state.Surprises;
+            room.Occasion = room.Edition.Occasions.FirstOrDefault(o => o.Id == state.Occasion) ?? room.Occasion;
             // Saves from before editions are Christmas parties, already under way unless still in the lobby.
             room.EditionLocked = state.EditionLocked || state.Stage != RoomStage.Lobby;
             var playlist = state.Playlist.Where(catalog.Contains).ToList();
-            room._playlist = playlist.Count > 0 ? playlist : room.DefaultGames(room.Edition);
+            room._playlist = playlist.Count > 0 ? playlist : room.LineUp();
             room._joinCounter = state.JoinCounter;
             foreach (var p in state.Players.OrderBy(p => p.JoinOrder).Take(MaxPlayers))
                 room._players.Add(new Player
