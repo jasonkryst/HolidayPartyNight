@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { Snowfall } from '../components/Snowfall'
+import { SiteFooter } from '../components/SiteFooter'
 import { api } from '../lib/api'
 import { useTodayEdition, wordsOf } from '../lib/edition'
 
@@ -66,6 +67,7 @@ export function HallOfFame() {
           </div>
         )}
       </main>
+      <SiteFooter><Link to="/">Home</Link></SiteFooter>
     </div>
   )
 }

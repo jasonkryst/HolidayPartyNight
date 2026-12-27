@@ -33,6 +33,25 @@ public static class PublicEndpoints
         api.MapGet("/analytics", (Microsoft.Extensions.Options.IOptions<NorthPole.Api.Startup.AnalyticsOptions> o) =>
             Results.Ok(new { googleMeasurementId = o.Value.ValidMeasurementId }));
 
+        // What the Privacy Policy and Terms pages need, read from the live settings so they always match
+        // what this deployment actually does (analytics on or off, how long logs are kept).
+        api.MapGet("/legal", (Microsoft.Extensions.Options.IOptions<NorthPole.Api.Startup.LegalOptions> legal,
+            Microsoft.Extensions.Options.IOptions<NorthPole.Api.Startup.AnalyticsOptions> analytics, NorthPole.Api.Logging.LogRetentionStore logs) =>
+        {
+            var l = legal.Value;
+            var r = logs.Current;
+            return Results.Ok(new
+            {
+                operatorName = l.ValidOperatorName,
+                contact = l.ValidContact,
+                jurisdiction = l.ValidJurisdiction,
+                analytics = analytics.Value.ValidMeasurementId is not null,
+                logRetentionDays = r.Days,
+                logMaxEntries = r.MaxEntries,
+                partyIdleHours = (int)RoomManager.IdleTimeout.TotalHours,
+            });
+        });
+
         api.MapGet("/config", (RoomManager rooms, HostPinService pin, NorthPole.Api.Persistence.EditionService editions) =>
         {
             // Today's edition, for the home page's look and words (each party then has its own).

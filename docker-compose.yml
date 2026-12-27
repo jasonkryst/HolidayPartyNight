@@ -20,6 +20,9 @@ services:
       Party__HostPin: ${HOST_PIN:-}
       Analytics__GoogleMeasurementId: ${GA_MEASUREMENT_ID:-}
       Party__Season: ${SEASON:-}
+      Legal__OperatorName: ${LEGAL_OPERATOR:-}
+      Legal__Contact: ${LEGAL_CONTACT:-}
+      Legal__Jurisdiction: ${LEGAL_JURISDICTION:-}
       TZ: ${TZ:-America/Chicago}
     ports:
       - "${APP_PORT:-8080}:8080"

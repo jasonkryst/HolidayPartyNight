@@ -38,6 +38,7 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<LogWriter>());
 builder.Services.Configure<PartyOptions>(builder.Configuration.GetSection("Party"));
 builder.Services.Configure<AdminBootstrapOptions>(builder.Configuration.GetSection("Admin"));
 builder.Services.Configure<AnalyticsOptions>(builder.Configuration.GetSection("Analytics"));
+builder.Services.Configure<LegalOptions>(builder.Configuration.GetSection("Legal"));
 var analyticsId = builder.Configuration.GetSection("Analytics").Get<AnalyticsOptions>()?.ValidMeasurementId;
 if (!string.IsNullOrWhiteSpace(builder.Configuration["Analytics:GoogleMeasurementId"]) && analyticsId is null)
     Console.WriteLine("Analytics: GA_MEASUREMENT_ID doesn't look like a GA4 ID (G-XXXXXXX); analytics is off.");
