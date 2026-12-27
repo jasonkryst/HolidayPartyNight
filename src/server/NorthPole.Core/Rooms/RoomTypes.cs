@@ -27,6 +27,8 @@ public interface IRoomObserver
     void PlayerJoined(Room room, Player player) { }
     void ProfileLinked(Room room, Player player) { }
     void RoundStarted(Room room, int roundIndex, string gameId) { }
+    /// <summary>A game drew these questions, so the players have now seen them.</summary>
+    void ContentDrawn(Room room, IReadOnlyList<Guid> contentIds) { }
     void PointsAwarded(Room room, int roundIndex, string gameId, Player player, int points, string reason) { }
     void RoundEnded(Room room, int roundIndex, string gameId) { }
     void GameEnded(Room room, IReadOnlyList<Player> ranking) { }

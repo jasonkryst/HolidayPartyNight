@@ -57,6 +57,9 @@ public sealed class RoomSaver(DbWriteQueue queue, ILogger<RoomSaver> log)
                 var state = JsonSerializer.Deserialize<RoomState>(row.State, Json);
                 if (state is null || rooms.Restore(state) is not { } room) continue;
                 _saved[room.Code] = room.StateVersion;
+                // Not saved with the room: read it from the history again.
+                foreach (var p in state.Players)
+                    if (p.ProfileId is { } profile) await SeenContent.LoadAsync(db, room, p.Id, profile);
                 if (state.Stage is RoomStage.Lobby) continue;
                 live.Add(state.GameId);
                 if (state.Stage is RoomStage.RoundIntro or RoomStage.Playing)

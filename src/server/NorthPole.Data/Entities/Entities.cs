@@ -51,6 +51,8 @@ public sealed class GameRecord
     public string Edition { get; set; } = "christmas";
     /// <summary>What the party was for, e.g. "birthday". Null for editions without occasions and older parties.</summary>
     public string? Occasion { get; set; }
+    /// <summary>The content items its games drew, so the same players don't get them again soon.</summary>
+    public List<Guid> ContentIds { get; set; } = [];
     public DateTimeOffset StartedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? EndedAt { get; set; }
     public List<GamePlayerRecord> Players { get; set; } = [];
