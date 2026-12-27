@@ -45,6 +45,8 @@ public sealed class HotTakeGame : GameModule
     private List<Result> _results = [];
     private double? _average;
 
+    public override ContentNeed? ContentNeeded(int players, Func<string, int> setting) => new(GameId, setting("questions"));
+
     public override void Start()
     {
         _items = Ctx.DrawContent(GameId, Setting("questions")).ToList();

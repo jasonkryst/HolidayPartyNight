@@ -100,6 +100,9 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
             case "edition":
                 var editionId = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("id", out var ed) ? ed.GetString() : null;
                 return room.ChooseEdition(id, editionId);
+            case "occasion":
+                var occasionId = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("id", out var oc) && oc.ValueKind == JsonValueKind.String ? oc.GetString() : null;
+                return room.ChooseOccasion(id, occasionId);
             case "start": return room.StartGame(id);
             case "advance": return room.Advance(id);
             case "end": return room.EndGame(id);

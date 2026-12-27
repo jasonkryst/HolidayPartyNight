@@ -23,6 +23,10 @@ public static class PublicEndpoints
         return plus >= 0 && v.Length > plus + 8 ? v[..(plus + 8)] : v;
     }
 
+    /// <summary>A past party's occasion for display; null for the everyday default or one that no longer exists.</summary>
+    private static string? OccasionLabel(string edition, string? occasion) =>
+        NorthPole.Core.Editions.EditionCatalog.Shared.Find(edition)?.Occasions.Skip(1).FirstOrDefault(o => o.Id == occasion) is { } o ? $"{o.Emoji} {o.Label}" : null;
+
     public static void MapPublicEndpoints(this IEndpointRouteBuilder app)
     {
         var api = app.MapGroup("/api");
@@ -147,6 +151,8 @@ public static class PublicEndpoints
                     id = g.Id,
                     roomCode = g.RoomCode,
                     endedAt = g.EndedAt,
+                    g.Edition,
+                    g.Occasion,
                     playlist = g.Playlist,
                     players = g.Players.OrderBy(p => p.Rank).ThenByDescending(p => p.Score).Select(p => new { p.Name, p.Avatar, p.Score, p.Rank }),
                 })
@@ -191,7 +197,8 @@ public static class PublicEndpoints
                 .Select(x => new { id = x.e!.Id, name = x.e.Label, emoji = x.e.Emoji, x.c.parties })
                 .OrderByDescending(x => x.parties)
                 .ToList();
-            return Results.Ok(new { recent, best, champions, legends, editions, edition = only });
+            var parties = recent.Select(g => new { g.id, g.roomCode, g.endedAt, g.playlist, g.players, occasion = OccasionLabel(g.Edition, g.Occasion) });
+            return Results.Ok(new { recent = parties, best, champions, legends, editions, edition = only });
         });
 
         // One phone's record across every finished party. The id is a random value only that phone knows.

@@ -7,7 +7,7 @@ import { api } from '../lib/api'
 import { useTodayEdition, wordsOf } from '../lib/edition'
 
 interface Hof {
-  recent: { id: string; roomCode: string; endedAt: string; players: { name: string; avatar: string; score: number; rank: number | null }[] }[]
+  recent: { id: string; roomCode: string; endedAt: string; occasion?: string | null; players: { name: string; avatar: string; score: number; rank: number | null }[] }[]
   best: { name: string; avatar: string; score: number; endedAt: string }[]
   champions: { name: string; wins: number }[]
   legends?: { name: string; avatar: string; parties: number; wins: number; points: number }[]
@@ -80,7 +80,7 @@ export function HallOfFame() {
               <h2>Recent parties</h2>
               {data.recent.map((g) => (
                 <div key={g.id} className="hof__game">
-                  <span className="muted">{new Date(g.endedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                  <span className="muted">{new Date(g.endedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}{g.occasion && ` · ${g.occasion}`}</span>
                   <span>🏆 <strong>{g.players[0]?.name}</strong> with {g.players[0]?.score.toLocaleString()} points, against {g.players.length - 1} {g.players.length === 2 ? 'other' : 'others'}</span>
                 </div>
               ))}

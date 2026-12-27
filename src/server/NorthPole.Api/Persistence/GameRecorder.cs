@@ -17,6 +17,7 @@ public sealed class GameRecorder(DbWriteQueue queue) : IRoomObserver
             Playlist = playlist.ToList(),
             Pace = room.Pace.ToString().ToLowerInvariant(),
             Edition = room.Edition.Id,
+            Occasion = room.Occasion?.Id,
             Players = players.Select(p => new GamePlayerRecord { GameId = room.GameId, PlayerId = p.Id, Name = p.Name, Avatar = p.Avatar, JoinedAt = p.JoinedAt, ProfileId = p.ProfileId }).ToList(),
         };
         queue.Enqueue(db => { db.Games.Add(record); return Task.CompletedTask; });

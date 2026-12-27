@@ -24,6 +24,8 @@ export interface Edition {
   avatarArt: AvatarArt[]
   look: EditionLook
   music: Song[]
+  /** A tune for the podium, by occasion id (Birthday: "Happy Birthday to You"). */
+  finaleSongs?: Record<string, Song>
   words: Record<string, string>
   quickNotes: string[]
   /** Emoji players can float up the TV (the server accepts only these). */

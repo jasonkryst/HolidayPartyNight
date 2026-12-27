@@ -45,6 +45,8 @@ public sealed class WouldYouRatherGame : GameModule
     /// <summary>0 or 1 at the reveal, or -1 for a tie.</summary>
     private int _majority = -1;
 
+    public override ContentNeed? ContentNeeded(int players, Func<string, int> setting) => new(GameId, setting("questions"));
+
     public override void Start()
     {
         _items = Ctx.DrawContent(GameId, Setting("questions")).Where(i => !string.IsNullOrWhiteSpace(i.Answer)).ToList();

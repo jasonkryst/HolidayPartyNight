@@ -70,6 +70,7 @@ public sealed partial class EditionCatalog
         Missions = f.Missions,
         QuickNotes = f.QuickNotes,
         Reactions = f.Reactions,
+        Occasions = f.Occasions ?? [],
     }).OrderBy(e => e.Id == Christmas ? 0 : 1).ThenBy(e => e.Label));
 
     /// <summary>Problems with an edition file: missing words, unknown games, too few avatars. Empty when it's fine.</summary>
@@ -87,6 +88,7 @@ public sealed partial class EditionCatalog
             if (e.Missions.Count == 0) problems.Add($"{e.Id}: no missions");
             if (e.Reactions.Count is < 4 or > 10 || e.Reactions.Distinct().Count() != e.Reactions.Count) problems.Add($"{e.Id}: needs 4–10 distinct reactions");
             ValidateLook(e, problems);
+            ValidateOccasions(e, problems);
             foreach (var (gameId, skin) in e.Skins.Where(s => s.Value.Art is not null))
                 if (!GameCatalog.ArtStyles.TryGetValue(gameId, out var styles) || !styles.Contains(skin.Art))
                     problems.Add($"{e.Id}: game '{gameId}' has no art style '{skin.Art}'" + (styles is null ? "" : $" (use {string.Join(", ", styles)})"));
@@ -126,15 +128,36 @@ public sealed partial class EditionCatalog
         }
         if (e.Music.Count == 0) problems.Add($"{e.Id}: needs at least one song in \"music\"");
         if (e.Music.Count > 12) problems.Add($"{e.Id}: at most 12 songs");
-        foreach (var s in e.Music)
-        {
-            if (s.Bpm is < 40 or > 240) problems.Add($"{e.Id}: song '{s.Title}' bpm must be 40–240");
-            var notes = (s.Notes ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (notes.Length is 0 or > 500) problems.Add($"{e.Id}: song '{s.Title}' needs 1–500 notes");
-            foreach (var n in notes.Where(n => !SongNote().IsMatch(n)).Take(3))
-                problems.Add($"{e.Id}: song '{s.Title}' has a bad note '{n}' (use like E4:1, F#4:0.5 or -:2)");
-        }
+        foreach (var s in e.Music) ValidateSong(e, s, problems);
     }
+
+    private static void ValidateSong(Edition e, Song s, List<string> problems)
+    {
+        if (s.Bpm is < 40 or > 240) problems.Add($"{e.Id}: song '{s.Title}' bpm must be 40–240");
+        var notes = (s.Notes ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (notes.Length is 0 or > 500) problems.Add($"{e.Id}: song '{s.Title}' needs 1–500 notes");
+        foreach (var n in notes.Where(n => !SongNote().IsMatch(n)).Take(3))
+            problems.Add($"{e.Id}: song '{s.Title}' has a bad note '{n}' (use like E4:1, F#4:0.5 or -:2)");
+    }
+
+    private static void ValidateOccasions(Edition e, List<string> problems)
+    {
+        if (e.Occasions.Select(o => o.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() != e.Occasions.Count) problems.Add($"{e.Id}: duplicate occasions");
+        foreach (var o in e.Occasions)
+        {
+            if (o.Id is null || !AvatarId().IsMatch(o.Id)) problems.Add($"{e.Id}: occasion id '{o.Id}' must be lowercase letters, digits and dashes");
+            if (string.IsNullOrWhiteSpace(o.Label) || string.IsNullOrWhiteSpace(o.Emoji) || string.IsNullOrWhiteSpace(o.Blurb)) problems.Add($"{e.Id}: occasion '{o.Id}' needs a label, emoji and blurb");
+            foreach (var g in (o.Games ?? []).Where(g => !e.Games.Contains(g))) problems.Add($"{e.Id}: occasion '{o.Id}' lists '{g}', which isn't in the edition's games");
+            if (o.FinaleSong is { } song) ValidateSong(e, song, problems);
+        }
+        // The default occasion is the edition as it is, so it can't change anything.
+        if (e.Occasions.FirstOrDefault() is { } d && (d.Games is not null || d.Relaxed || d.FinaleSong is not null))
+            problems.Add($"{e.Id}: the first occasion '{d.Id}' is the default and can't have games, relaxed timers or a song");
+    }
+
+    /// <summary>The first occasion tag that no edition has (a typo would hide the item from every party), or null.</summary>
+    public string? UnknownOccasionTag(IEnumerable<string> tags) =>
+        tags.Where(Occasion.IsTag).FirstOrDefault(t => !All.Any(e => e.Occasions.Any(o => o.Tag.Equals(t, StringComparison.OrdinalIgnoreCase))));
 
     [GeneratedRegex("^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")]
     private static partial Regex HexColor();
@@ -149,5 +172,5 @@ public sealed partial class EditionCatalog
         AvatarArt[] Avatars, string[] Games, Dictionary<string, GameSkin>? Skins,
         Dictionary<string, string> Words, Dictionary<string, AwardText> Awards,
         string[] Missions, string[] QuickNotes, string[] Reactions,
-        EditionLook? Look, Song[]? Music);
+        EditionLook? Look, Song[]? Music, Occasion[]? Occasions = null);
 }

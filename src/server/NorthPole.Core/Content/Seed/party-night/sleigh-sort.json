@@ -18,5 +18,17 @@
   {"prompt": "Oldest first: ways to listen to music", "alternates": ["Gramophone record", "Cassette tape", "CD", "Streaming"]},
   {"prompt": "Slowest to fastest", "alternates": ["Snail", "Tortoise", "Human walking", "Horse galloping", "Cheetah"]},
   {"prompt": "Fewest players on a team to most (on the field)", "alternates": ["Tennis doubles", "Basketball", "Soccer", "Rugby union"], "answer": "2|5|11|15"},
-  {"prompt": "Biggest to smallest", "alternates": ["Ocean", "Sea", "Lake", "Pond", "Puddle"]}
+  {"prompt": "Biggest to smallest", "alternates": ["Ocean", "Sea", "Lake", "Pond", "Puddle"]},
+  {"prompt": "A birthday party, first to last", "alternates": ["Guests arrive", "Everyone sings", "Candles go out", "Cake gets eaten"], "tags": ["occasion:birthday"]},
+  {"prompt": "Birthstones, January to December", "answer": "January|April|July|December", "alternates": ["Garnet", "Diamond", "Ruby", "Turquoise"], "tags": ["occasion:birthday"]},
+  {"prompt": "Signs of the zodiac, starting in spring", "answer": "March|July|October|February", "alternates": ["Aries", "Leo", "Scorpio", "Pisces"], "tags": ["occasion:birthday"]},
+  {"prompt": "Generations, oldest first", "alternates": ["Great-grandparent", "Grandparent", "Parent", "Child"], "tags": ["occasion:reunion"]},
+  {"prompt": "Wedding anniversaries, fewest years first", "answer": "1|25|40|50|60", "alternates": ["Paper", "Silver", "Ruby", "Golden", "Diamond"], "tags": ["occasion:reunion"]},
+  {"prompt": "Family photos through time, oldest first", "alternates": ["Painted portrait", "Black-and-white film photo", "Digital camera photo", "Phone selfie"], "tags": ["occasion:reunion"]},
+  {"prompt": "Balls, smallest to biggest", "alternates": ["Golf ball", "Tennis ball", "Softball", "Basketball"], "tags": ["occasion:watch-party"]},
+  {"prompt": "Players per team in play, fewest first", "answer": "2|5|9|11", "alternates": ["Beach volleyball", "Basketball", "Baseball", "Soccer"], "tags": ["occasion:watch-party"]},
+  {"prompt": "Prizes, third place first", "answer": "3rd|2nd|1st", "alternates": ["Bronze medal", "Silver medal", "Gold medal"], "tags": ["occasion:watch-party"]},
+  {"prompt": "Build a snowman, first step first", "alternates": ["Roll a big snowball", "Stack the middle", "Add the head", "Put on the hat"], "tags": ["occasion:snow-day"]},
+  {"prompt": "Fewest legs first", "answer": "0|2|4|6|8", "alternates": ["Snake", "Bird", "Dog", "Ant", "Spider"], "tags": ["occasion:snow-day"]},
+  {"prompt": "Smallest to biggest: snow day things", "alternates": ["Snowflake", "Mitten", "Sled", "Snowplow"], "tags": ["occasion:snow-day"]}
 ]

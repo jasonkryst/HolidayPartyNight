@@ -61,6 +61,7 @@ export function HeadElfLobby({ view, run }: { view: PlayerView; run: Run }) {
   const visibleOthers = showAll ? others : others.filter((g) => !g.themedFor)
   const hiddenCount = others.length - visibleOthers.length
   const choice = view.editionChoice
+  const occasions = view.occasionChoice
 
   return (
     <section className="stack">
@@ -96,6 +97,25 @@ export function HeadElfLobby({ view, run }: { view: PlayerView; run: Run }) {
             ))}
           </div>
           <p className="muted small theme-pick__why">{choice.reason} Switching resets the games to that theme's line-up.</p>
+        </fieldset>
+      )}
+
+      {occasions && (
+        <fieldset className="theme-pick">
+          <legend>What's the occasion?</legend>
+          <div className="theme-pick__opts" role="radiogroup" aria-label="Occasion">
+            {occasions.options.map((o) => (
+              <button
+                key={o.id} type="button" role="radio" aria-checked={occasions.current === o.id} disabled={!!o.problem}
+                className={`theme-pick__opt${occasions.current === o.id ? ' is-on' : ''}`}
+                onClick={() => { if (occasions.current !== o.id) void run('occasion', { id: o.id }) }}
+              >
+                <span aria-hidden="true">{o.emoji}</span> {o.label}
+                {o.problem && <small>Not enough questions</small>}
+              </button>
+            ))}
+          </div>
+          <p className="muted small theme-pick__why" role="status">{occasions.options.find((o) => o.id === occasions.current)?.blurb}</p>
         </fieldset>
       )}
 
@@ -149,7 +169,9 @@ export function HeadElfLobby({ view, run }: { view: PlayerView; run: Run }) {
 
       <fieldset className="pace">
         <legend>Pace</legend>
-        {(['normal', 'relaxed'] as const).map((p) => (
+        {view.occasion?.relaxed
+          ? <p className="muted small">{view.occasion.label} always runs relaxed, with more time on every timer.</p>
+          : (['normal', 'relaxed'] as const).map((p) => (
           <label key={p} className={`pace__opt${view.pace === p ? ' pace__opt--on' : ''}`}>
             <input type="radio" name="pace" checked={view.pace === p} onChange={() => void run('configure', { pace: p })} />
             {p === 'normal' ? 'Normal' : 'Relaxed (more time)'}

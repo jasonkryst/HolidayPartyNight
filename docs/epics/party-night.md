@@ -28,6 +28,8 @@ The same layout, fonts and accessibility rules as every edition. Only the season
 
 ## Occasions: one edition, tuned to the night (M)
 
+**Status: shipped** (picker, tagged questions, "enough content" check, Snow Day's line-up and longer timers, the birthday song). Still to come: the guest of honor and the Reunion and Watch Party extras. How it works: [editions.md](../editions.md#occasions).
+
 When Party Night is the active edition, the Party Captain's lobby shows an **Occasion** picker. It sets the content mix, the wording and a few extras. There's no new theme per occasion: it's a content filter plus small extras.
 
 | Occasion | Content tilt | Extras |

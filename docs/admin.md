@@ -17,6 +17,8 @@ Every game except Snowball Showdown and Chimney Drop draws its content from the 
 
 Inside a party, content isn't repeated until a game runs out of unseen items. Edits take effect for the *next* game that starts.
 
+**Only for an occasion?** in the form ties an item to Birthday, Reunion, Watch Party or Snow Day. Those parties use it first and no other party sees it. Leave everything unticked for general questions. In JSON it's a tag: `"tags": ["occasion:birthday"]`. See [editions.md](editions.md#occasions).
+
 ### Field meanings by game
 
 | Game | Prompt | Answer | Alternates | Note | Tags |

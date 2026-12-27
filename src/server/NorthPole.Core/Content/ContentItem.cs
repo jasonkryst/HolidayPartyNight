@@ -1,3 +1,5 @@
+using NorthPole.Core.Editions;
+
 namespace NorthPole.Core.Content;
 
 /// <summary>
@@ -16,6 +18,15 @@ public sealed record ContentItem(
 {
     /// <summary>Which editions may use this item. Empty means every edition.</summary>
     public IReadOnlyList<string> Editions { get; init; } = Editions ?? [];
+
+    /// <summary>Tags about the subject ("science", "emoji"), without the occasion tags.</summary>
+    public IEnumerable<string> Topics => Tags.Where(t => !Occasion.IsTag(t));
+
+    /// <summary>Written for this occasion.</summary>
+    public bool IsFor(Occasion? occasion) => occasion is not null && Tags.Contains(occasion.Tag, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>May be used at this occasion: written for it, or not tied to any occasion.</summary>
+    public bool Fits(Occasion? occasion) => IsFor(occasion) || !Tags.Any(Occasion.IsTag);
 
     public bool In(string edition) => Editions.Count == 0 || Editions.Contains(edition, StringComparer.OrdinalIgnoreCase);
 }

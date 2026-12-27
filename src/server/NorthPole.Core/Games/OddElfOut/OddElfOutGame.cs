@@ -50,6 +50,8 @@ public sealed class OddElfOutGame : GameModule
         ],
         MinPlayers: 3, ApproxMinutes: 4);
 
+    public override ContentNeed? ContentNeeded(int players, Func<string, int> setting) => new(GameId, setting("rounds") is > 0 and var n ? n : players <= 5 ? 3 : 2);
+
     public override void Start()
     {
         var rounds = Setting("rounds") is > 0 and var n ? n : Ctx.Players.Count <= 5 ? 3 : 2;

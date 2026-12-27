@@ -72,6 +72,8 @@ public sealed class SketchySantaGame : GameModule
 
     private Player? Artist => _turn >= 0 && _turn < _artists.Count ? _artists[_turn] : null;
 
+    public override ContentNeed? ContentNeeded(int players, Func<string, int> setting) => new(GameId, Math.Min(setting("turns"), players) * 2);
+
     public override void Start()
     {
         _artists = Ctx.Players.OrderBy(_ => Ctx.Random.Next()).Take(Math.Min(Setting("turns"), Ctx.Players.Count)).ToList();

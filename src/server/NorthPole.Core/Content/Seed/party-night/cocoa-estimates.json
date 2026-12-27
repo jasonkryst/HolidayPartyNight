@@ -28,5 +28,17 @@
   {"prompt": "In what year was the first Harry Potter book published in the UK?", "answer": "1997"},
   {"prompt": "How many strings does a violin have?", "answer": "4"},
   {"prompt": "How many players are in a rugby union team on the field?", "answer": "15"},
-  {"prompt": "How many letters are in the word 'supercalifragilisticexpialidocious'?", "answer": "34"}
+  {"prompt": "How many letters are in the word 'supercalifragilisticexpialidocious'?", "answer": "34"},
+  {"prompt": "If you got one more candle every year, how many candles would you have blown out in total by your 10th birthday?", "answer": "55", "note": "1 + 2 + 3 and so on, up to 10.", "tags": ["occasion:birthday"]},
+  {"prompt": "How many seconds are in one whole birthday (24 hours)?", "answer": "86400", "note": "60 × 60 × 24.", "tags": ["occasion:birthday"]},
+  {"prompt": "About how many days old are you on your 10th birthday (counting 2 leap days)?", "answer": "3652", "note": "3,650 days plus 2 leap days.", "tags": ["occasion:birthday"]},
+  {"prompt": "How many great-great-grandparents does a person have?", "answer": "16", "note": "2 parents, 4 grandparents, 8 great-grandparents, 16 great-great-grandparents.", "tags": ["occasion:reunion"]},
+  {"prompt": "If 10 relatives each hug everyone else once, how many hugs is that?", "answer": "45", "note": "10 × 9 ÷ 2.", "tags": ["occasion:reunion"]},
+  {"prompt": "How many years of marriage does a diamond anniversary mark?", "answer": "60", "tags": ["occasion:reunion"]},
+  {"prompt": "What is a perfect score in ten-pin bowling?", "answer": "300", "note": "Twelve strikes in a row.", "tags": ["occasion:watch-party"]},
+  {"prompt": "How many miles long is a marathon?", "answer": "26.2", "note": "About 42.2 kilometres.", "tags": ["occasion:watch-party"]},
+  {"prompt": "How many points is the bullseye worth on a standard dartboard?", "answer": "50", "note": "The outer ring around it is worth 25.", "tags": ["occasion:watch-party"]},
+  {"prompt": "How many legs do 5 spiders have altogether?", "answer": "40", "note": "8 legs each.", "tags": ["occasion:snow-day"]},
+  {"prompt": "How many fingers and toes do 3 people have altogether?", "answer": "60", "note": "20 each.", "tags": ["occasion:snow-day"]},
+  {"prompt": "How many wheels do 4 bicycles and 2 cars have altogether?", "answer": "16", "note": "8 bicycle wheels and 8 car wheels.", "tags": ["occasion:snow-day"]}
 ]

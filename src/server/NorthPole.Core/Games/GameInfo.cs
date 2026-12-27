@@ -24,6 +24,9 @@ public sealed record GameInfo(
     public string? Art { get; init; }
 }
 
+/// <summary>How much content one play of a game uses.</summary>
+public sealed record ContentNeed(string Type, int Count);
+
 /// <summary>A game's edition-neutral name and icon.</summary>
 public sealed record GameKind(string Name, string Icon);
 

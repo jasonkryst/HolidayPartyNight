@@ -29,6 +29,16 @@
     {"title": "Ode to Joy", "bpm": 132, "notes": "E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 E4:1.5 D4:0.5 D4:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:0.5 C4:2 -:2"},
     {"title": "Twinkle, Twinkle, Little Star", "bpm": 120, "notes": "C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 -:2"}
   ],
+  // What the party is for. The first is the default and changes nothing. The others prefer items tagged "occasion:<id>".
+  "occasions": [
+    { "id": "game-night", "label": "Game Night", "emoji": "🎲", "blurb": "A bit of everything." },
+    { "id": "birthday", "label": "Birthday", "emoji": "🎂", "blurb": "Cake, candles and presents, and the birthday song at the end.",
+      "finaleSong": { "title": "Happy Birthday to You", "bpm": 112, "notes": "G4:0.75 G4:0.25 A4:1 G4:1 C5:1 B4:2 G4:0.75 G4:0.25 A4:1 G4:1 D5:1 C5:2 G4:0.75 G4:0.25 G5:1 E5:1 C5:1 B4:1 A4:2 F5:0.75 F5:0.25 E5:1 C5:1 D5:1 C5:3" } },
+    { "id": "reunion", "label": "Reunion", "emoji": "👨‍👩‍👧‍👦", "blurb": "Family stories, old photos and cousins." },
+    { "id": "watch-party", "label": "Watch Party", "emoji": "🏈", "blurb": "Sports and snacks, whichever team you're for." },
+    { "id": "snow-day", "label": "Snow Day / Kids", "emoji": "❄️", "blurb": "Pictures, easy words and longer timers.", "relaxed": true,
+      "games": ["shelf-shuffle", "snowball-showdown", "reindeer-quiz", "sketchy-santa", "chimney-drop", "would-you-rather", "cookie-jar", "naughty-or-nice", "hot-take", "sleigh-sort", "elf-telephone"] }
+  ],
   "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "hot-take", "sketchy-santa", "cocoa-estimates", "chimney-drop", "sleigh-sort", "would-you-rather", "secret-santa", "odd-elf-out", "shelf-shuffle", "gift-auction", "elf-telephone", "cookie-jar"],
   "skins": {
     "hot-take": { "name": "Hot Take", "icon": "🌶️", "tagline": "Rate it. Then guess the room.", "howTo": [

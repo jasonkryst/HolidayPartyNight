@@ -43,6 +43,8 @@ public sealed class ReindeerQuizGame : GameModule
         ],
         MinPlayers: 1, ApproxMinutes: 3);
 
+    public override ContentNeed? ContentNeeded(int players, Func<string, int> setting) => new(GameId, setting("questions"));
+
     public override void Start()
     {
         _questions = Ctx.DrawContent(GameId, Setting("questions"))
@@ -115,7 +117,7 @@ public sealed class ReindeerQuizGame : GameModule
             total = _questions.Count,
             prompt = q.Item.Prompt,
             isEmoji = q.Item.Tags.Contains("emoji"),
-            category = q.Item.Tags.FirstOrDefault(),
+            category = q.Item.Topics.FirstOrDefault(),
             choices = q.Choices,
             answered = _answers.Keys,
             correct = revealing ? q.Correct : (int?)null,

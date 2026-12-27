@@ -18,5 +18,17 @@
   {"prompt": "You can wear it.", "answer": "A superhero cape", "note": "450"},
   {"prompt": "You can wear it.", "answer": "One odd sock", "note": "-120"},
   {"prompt": "It's from far away.", "answer": "A trip to the beach", "note": "900"},
-  {"prompt": "It's from far away.", "answer": "A postcard of a car park", "note": "-60"}
+  {"prompt": "It's from far away.", "answer": "A postcard of a car park", "note": "-60"},
+  {"prompt": "It's covered in candles.", "answer": "A three-tier birthday cake", "note": "700", "tags": ["occasion:birthday"]},
+  {"prompt": "It's covered in candles.", "answer": "A cake made of soap", "note": "-150", "tags": ["occasion:birthday"]},
+  {"prompt": "It says “Happy Birthday” on the front.", "answer": "A card with a winning ticket inside", "note": "900", "tags": ["occasion:birthday"]},
+  {"prompt": "It's been in the family for years.", "answer": "Great-grandma's secret recipe book", "note": "800", "tags": ["occasion:reunion"]},
+  {"prompt": "It's been in the family for years.", "answer": "A fruitcake from 1987", "note": "-200", "tags": ["occasion:reunion"]},
+  {"prompt": "Everyone's in it.", "answer": "The perfect family photo", "note": "500", "tags": ["occasion:reunion"]},
+  {"prompt": "It's shiny and has two handles.", "answer": "The championship trophy", "note": "900", "tags": ["occasion:watch-party"]},
+  {"prompt": "It's shiny and has two handles.", "answer": "A dented soup pot", "note": "-100", "tags": ["occasion:watch-party"]},
+  {"prompt": "It makes the whole room jump up.", "answer": "Front-row tickets", "note": "700", "tags": ["occasion:watch-party"]},
+  {"prompt": "It's cold and round.", "answer": "A snowball that never melts", "note": "600", "tags": ["occasion:snow-day"]},
+  {"prompt": "It's cold and round.", "answer": "A frozen Brussels sprout", "note": "-100", "tags": ["occasion:snow-day"]},
+  {"prompt": "It goes really fast downhill.", "answer": "A rocket-powered sled", "note": "800", "tags": ["occasion:snow-day"]}
 ]

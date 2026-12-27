@@ -27,5 +27,17 @@
   {"prompt": "A day on Mars is called a ___.", "answer": "Sol", "alternates": ["Mar", "Rotation", "Red", "Cycle"]},
   {"prompt": "Avocados are technically a kind of ___.", "answer": "Berry", "alternates": ["Nut", "Vegetable", "Bean", "Seed"]},
   {"prompt": "The national animal of Wales is a ___.", "answer": "Dragon", "alternates": ["Lion", "Sheep", "Unicorn", "Eagle"]},
-  {"prompt": "A group of jellyfish is called a ___.", "answer": "Smack", "alternates": ["Wobble", "Jelly", "Sting", "Float"]}
+  {"prompt": "A group of jellyfish is called a ___.", "answer": "Smack", "alternates": ["Wobble", "Jelly", "Sting", "Float"]},
+  {"prompt": "The tune of “Happy Birthday” began as a classroom song called “Good Morning to ___”.", "answer": "All", "alternates": ["Mother", "Sunshine", "London", "Breakfast"], "tags": ["occasion:birthday"]},
+  {"prompt": "In Atlantic Canada, a birthday tradition is to sneak up and rub ___ on someone's nose.", "answer": "Butter", "alternates": ["Snow", "Pepper", "Jam", "Chalk"], "tags": ["occasion:birthday"]},
+  {"prompt": "In China, eating extra-long ___ on your birthday is a wish for a long life.", "answer": "Noodles", "alternates": ["Carrots", "Pancakes", "Beans", "Bananas"], "tags": ["occasion:birthday"]},
+  {"prompt": "A group of baby puffins would be a group of ___.", "answer": "Pufflings", "alternates": ["Puffettes", "Beaklets", "Flufflings", "Puffins junior"], "tags": ["occasion:reunion"]},
+  {"prompt": "Sea otters hold ___ so they don't drift apart while they sleep.", "answer": "Hands", "alternates": ["Seashells", "Breath", "Whiskers", "Sticks"], "tags": ["occasion:reunion"]},
+  {"prompt": "An elephant family is usually led by the oldest ___.", "answer": "Female", "alternates": ["Male", "Twin", "Calf", "Swimmer"], "tags": ["occasion:reunion"]},
+  {"prompt": "The first basketball hoops were ___ baskets.", "answer": "Peach", "alternates": ["Laundry", "Bread", "Picnic", "Fishing"], "tags": ["occasion:watch-party"]},
+  {"prompt": "Until 1986, the tennis balls at Wimbledon were ___.", "answer": "White", "alternates": ["Purple", "Square", "Wooden", "Striped"], "tags": ["occasion:watch-party"]},
+  {"prompt": "From 1912 to 1948, the Olympics gave out medals for ___.", "answer": "Painting", "alternates": ["Whistling", "Gardening", "Juggling", "Baking"], "tags": ["occasion:watch-party"]},
+  {"prompt": "A group of penguins walking on land is called a ___.", "answer": "Waddle", "alternates": ["Wobble", "Shuffle", "Tuxedo", "Slide"], "tags": ["occasion:snow-day"]},
+  {"prompt": "Under their white fur, polar bears have ___ skin.", "answer": "Black", "alternates": ["Pink", "Blue", "Spotted", "Green"], "tags": ["occasion:snow-day"]},
+  {"prompt": "Some penguins give each other ___ as presents.", "answer": "Pebbles", "alternates": ["Fish hats", "Feathers", "Seaweed", "Ice cubes"], "tags": ["occasion:snow-day"]}
 ]
