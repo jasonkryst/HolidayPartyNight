@@ -77,12 +77,24 @@ export function loadEdition(id: string): Promise<Edition> {
   return p.then((e) => { setEdition(e); return e })
 }
 
+/** Wait this long (up to double) before asking for a theme again. */
+const RETRY_MS = 3000
+
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
 
 /** The current edition; pass an id to load it (returns null until it's loaded). */
 export function useEdition(id?: string | null): Edition | null {
   const e = useSyncExternalStore(subscribe, () => current)
-  useEffect(() => { if (id && e?.id !== id) void loadEdition(id).catch(() => {}) }, [id, e?.id])
+  useEffect(() => {
+    if (!id || e?.id === id) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let live = true
+    // Nothing shows until the theme is here, so keep asking: one lost or refused request must not
+    // strand a phone. The random part keeps a roomful of phones from asking all at once.
+    const load = () => void loadEdition(id).catch(() => { if (live) timer = setTimeout(load, RETRY_MS * (1 + Math.random())) })
+    load()
+    return () => { live = false; clearTimeout(timer) }
+  }, [id, e?.id])
   if (id && e?.id !== id) return null
   return e
 }
