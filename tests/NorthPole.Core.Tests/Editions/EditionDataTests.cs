@@ -121,4 +121,17 @@ public class EditionDataTests
         var back = Room.Restore(room.ExportState(), GameCatalog.CreateDefault(), clock, new EmptyContent());
         Assert.Equal("christmas", back.Edition.Id);
     }
+
+    [Fact]
+    public void A_restored_room_keeps_its_players_avatars()
+    {
+        var party = EditionCatalog.Shared.Get("party-night");
+        var room = new Room("TEST", GameCatalog.CreateDefault(), new FakeClock(), new EmptyContent(), edition: party);
+        var avatars = new[] { "Hal", "Bo", "Cy" }.Select(n => room.Join(n, null).Player!.Avatar).ToList();
+
+        var back = Room.Restore(room.ExportState(), GameCatalog.CreateDefault(), new FakeClock(), new EmptyContent());
+        Assert.Equal("party-night", back.Edition.Id);
+        Assert.Equal(avatars, back.ExportState().Players.Select(p => p.Avatar));
+        Assert.All(avatars, a => Assert.True(party.IsAvatar(a)));
+    }
 }

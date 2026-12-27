@@ -7,7 +7,8 @@ This is the epic that turns Holiday Party Night from a Christmas app into a holi
 > **Status: complete (December 2026).** Built as *editions*: each is one file, `src/server/NorthPole.Core/Editions/Data/<id>.json` (words, avatars, look, sound pack, music, calendar, games, awards…), plus optional starter packs in `Content/Seed/<id>/`. See [docs/editions.md](../editions.md). Differences from the plan below:
 > - Files live in `Editions/Data/` and `Content/Seed/<id>/` rather than `seasons/<id>/`; colours are data (`look.colors`), not a per-season CSS file.
 > - The midnight test uses the real Christmas → Party Night handover (Jan 6 → 7), since New Year's Eve is its own epic.
-> - The Christmas visual check and the admin "Preview a date" check were run by hand with Playwright (before/after screenshots identical within masking noise); the repo has no browser-test suite yet.
+> - The Christmas visual check was a one-off before/after screenshot comparison (identical within masking noise). Ongoing, the CI job **E2E (Playwright)** checks the look values instead of pixels: Christmas's palette defaults, snow and ornaments, and that Party Night's overrides apply and clear. It also covers the admin "Preview a date" check on the holiday boundaries.
+> - Left to the holiday epics: the Thanksgiving preview check (Nov 27) and the New Year's Eve midnight test need those editions to exist.
 
 **Why first:** both the Easter and Thanksgiving epics depend on it. Without it, each holiday is a fork of the repo, and fixes made in one never reach the others.
 
