@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Snowfall } from '../components/Snowfall'
 import { useTodayEdition, wordsOf } from '../lib/edition'
+import { SiteFooter } from '../components/SiteFooter'
 
 export function Home() {
   const nav = useNavigate()
@@ -35,11 +36,10 @@ export function Home() {
           <Link to="/host" className="key key--gilt">Host on this screen</Link>
         </div>
 
-        <nav className="home__links">
+        <SiteFooter version={version}>
           <Link to="/hall-of-fame">Hall of Fame</Link>
           <Link to="/admin">Admin</Link>
-        </nav>
-        {version && <p className="home__version muted small">v{version}</p>}
+        </SiteFooter>
       </main>
     </div>
   )

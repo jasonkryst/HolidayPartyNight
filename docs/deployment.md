@@ -12,7 +12,7 @@ You only need `docker-compose.yml` and a `.env` file. The image comes from GitHu
 mkdir -p ~/northpole && cd ~/northpole
 curl -O https://raw.githubusercontent.com/jasonkryst/HolidayPartyNight/main/docker-compose.yml
 curl -o .env https://raw.githubusercontent.com/jasonkryst/HolidayPartyNight/main/.env.example
-nano .env   # set POSTGRES_PASSWORD, ADMIN_PASSWORD, optionally HOST_PIN, APP_PORT, GA_MEASUREMENT_ID and SEASON
+nano .env   # set POSTGRES_PASSWORD, ADMIN_PASSWORD, optionally HOST_PIN, APP_PORT, GA_MEASUREMENT_ID, SEASON and the LEGAL_* values
 ```
 
 > The image is published as `ghcr.io/jasonkryst/christmas2026`. It kept that name when the repo was renamed to HolidayPartyNight, so existing hosts keep working. The package is private by default if the repository is private. Either make the package public (GitHub → your profile → Packages → christmas2026 → Package settings → Change visibility), or log in on the host first:
@@ -97,6 +97,20 @@ Set `GA_MEASUREMENT_ID=G-XXXXXXXXXX` in `.env` (from GA4: Admin → Data streams
 
 What gets sent: page views with room codes removed (`/join/ABCD` becomes `/join`), and the events `party_created`, `player_joined`, `game_started` (game id, round, player count) and `party_finished` (games, player count). Names, notes, drawings and anything players type are never sent, and Google Signals and ad personalisation are off. An ID that doesn't look like `G-…` is ignored, and the app logs a warning.
 
+
+## Privacy Policy and Terms
+
+The site has a **Privacy Policy** (`/privacy`) and **Terms and Conditions** (`/terms`), linked from the footer of the home, join and Hall of Fame pages. The join form also says that joining means accepting the Terms. Set these in `.env` so the pages name you:
+
+| Variable | Shown as | Example |
+|---|---|---|
+| `LEGAL_OPERATOR` | Who runs the site (the data "controller") | `The Smith family` |
+| `LEGAL_CONTACT` | Where to send privacy questions and Hall of Fame removal requests. An email address or an `https://` link; anything else is ignored. | `party@example.com` |
+| `LEGAL_JURISDICTION` | Whose laws govern the Terms | `the State of Texas, USA` |
+
+All three are optional. Without them the pages say "the person or group who runs this site", and players are told to ask their host. The pages also read the live settings, so they always say whether Google Analytics is on and how long logs are kept (Admin → Logs → Retention). Visitors can turn analytics off from the Privacy page, and browsers that send Global Privacy Control or Do Not Track never load it.
+
+The text is a plain-language starting point, not legal advice. Have it reviewed before any commercial or public launch. If you add a new outside service, list it in the Privacy page's third-party table (`src/client/src/pages/Legal.tsx`) and bump `LEGAL_UPDATED`.
 
 ## Pinning an edition (optional)
 

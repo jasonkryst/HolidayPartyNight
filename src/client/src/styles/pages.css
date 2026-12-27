@@ -13,7 +13,6 @@
 .home__host { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .home__host p { font-weight: 700; }
 .home__host .key { text-decoration: none; }
-.home__links { display: flex; gap: 1.5rem; justify-content: center; }
 
 .joinpage { position: relative; min-height: 100dvh; }
 .joinpage__main { position: relative; z-index: 1; max-width: 34rem; margin: 0 auto; padding: 1.5rem 1.25rem 2rem; display: grid; gap: 1.2rem; }
@@ -44,4 +43,36 @@
 .hof__game { display: grid; gap: 0.3rem; padding: 0.6rem 0; border-bottom: 1px solid rgb(255 255 255 / 0.1); }
 .hof__game:last-child { border-bottom: 0; }
 .hof__note { margin: -0.4rem 0 0.6rem; font-size: 0.85rem; }
-.home__version { margin: 0.4rem 0 0; text-align: center; opacity: 0.6; }
+
+/* ---------- Site footer (home, join, Hall of Fame, legal pages) ---------- */
+.site-footer { position: relative; z-index: 1; display: grid; justify-items: center; gap: 0.3rem; padding: 1.25rem 1rem 1.5rem; }
+.site-footer__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.4rem; }
+.site-footer__links a { min-height: 32px; display: inline-flex; align-items: center; }
+.site-footer__version { margin: 0; font-size: var(--step--1); opacity: 0.6; }
+.home__main .site-footer { padding-bottom: 0; }
+.joinpage__consent { margin: 0; text-align: center; }
+
+/* ---------- Privacy Policy & Terms ---------- */
+.legal { position: relative; min-height: 100dvh; }
+.legal__main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.legal__main h1 { font-size: var(--step-4); margin: 0.4rem 0 0; }
+.legal__main h2 { font-size: var(--step-2); margin: 1.8rem 0 0.4rem; }
+.legal__main h3 { font-size: var(--step-1); margin: 1.1rem 0 0.3rem; }
+.legal__main ul { padding-left: 1.25rem; }
+.legal__main li + li { margin-top: 0.35rem; }
+.legal__summary { margin-top: 1rem; padding: 0.4rem 1.1rem 0.6rem; border-radius: var(--radius-s); background: rgb(255 255 255 / 0.06); border-left: 4px solid var(--gilt); }
+.legal__summary h2 { margin-top: 0.6rem; }
+.legal__table { overflow-x: auto; margin: 0.6rem 0; }
+.legal__table table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+.legal__table th, .legal__table td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+.legal__table th { color: var(--kraft); }
+.legal__table code { white-space: nowrap; }
+.legal__choice { display: grid; gap: 0.4rem; justify-items: start; margin: 0.8rem 0; padding: 0.7rem 0.9rem; border-radius: var(--radius-s); background: rgb(255 255 255 / 0.06); }
+.legal__choice p { margin: 0; }
+@media (max-width: 34rem) {
+  /* Tables become stacked cards on phones. */
+  .legal__table thead { display: none; }
+  .legal__table tr { display: grid; padding: 0.5rem 0; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+  .legal__table td { border: 0; padding: 0.15rem 0.2rem; }
+  .legal__table td:first-child { font-weight: 700; }
+}

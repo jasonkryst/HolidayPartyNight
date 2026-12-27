@@ -13,6 +13,7 @@ import { buzz } from '../lib/sound'
 import { forgetPlayer, lastProfile, profileId, savedPlayer, savePlayer, saveProfile } from '../lib/storage'
 import type { PlayerView } from '../lib/types'
 import { setEdition, useEdition, useWords, type Edition } from '../lib/edition'
+import { SiteFooter } from '../components/SiteFooter'
 
 interface RoomPeek { code: string; stage: string; playerCount: number; maxPlayers: number; full: boolean; takenAvatars: string[]; edition: Edition }
 
@@ -53,6 +54,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="joinpage">
       <Snowfall density={0.4} />
       <main className="joinpage__main">{children}</main>
+      <SiteFooter />
     </div>
   )
 }
@@ -123,6 +125,7 @@ function JoinForm({ code, onJoin, onBack }: { code: string; onJoin: (p: { name: 
           })}
         </fieldset>
         <button className="key key--gilt key--block" disabled={!name.trim() || peek?.full}>Join the party</button>
+        <p className="joinpage__consent muted small">By joining you agree to the <Link to="/terms">Terms</Link>. Your nickname and score may appear on the Hall of Fame (<Link to="/privacy">Privacy</Link>).</p>
       </form>
       <Link to="/" className="center">Use a different code</Link>
     </Shell>
