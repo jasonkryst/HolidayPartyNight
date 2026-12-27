@@ -70,3 +70,41 @@ test('Questions: pick the edition first, and games use its names', async ({ page
   await expect(page.getByRole('complementary', { name: 'Games' }).getByLabel('Edition', { exact: true })).toHaveValue('')
   expect(errors).toEqual([])
 })
+
+test('Questions: the game list and the questions scroll separately', async ({ page }) => {
+  test.skip(!PASSWORD, 'set ADMIN_PASSWORD to the running app\'s admin password')
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await signIn(page, '/admin/content')
+  const games = page.getByRole('complementary', { name: 'Games' })
+  const questions = page.locator('.admin__panel')
+  await games.getByRole('button', { name: /Quiz/ }).first().click()
+  await expect(questions.locator('tbody tr').nth(20)).toBeAttached()
+  const top = (l: typeof games) => l.evaluate((e) => e.scrollTop)
+
+  // The page itself doesn't scroll; each panel does, without moving the other.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0)
+  await questions.hover()
+  await page.mouse.wheel(0, 600)
+  await expect.poll(() => top(questions)).toBeGreaterThan(300)
+  expect(await top(games)).toBe(0)
+  const before = await top(questions)
+  await games.hover()
+  await page.mouse.wheel(0, 200)
+  await expect.poll(() => top(games)).toBeGreaterThan(50)
+  expect(await top(questions)).toBe(before)
+
+  // Editing an item far down the list brings the form into the panel and leaves the page still.
+  await questions.getByRole('button', { name: 'Edit' }).nth(15).click()
+  await expect(questions.getByRole('heading', { name: 'Edit item' })).toBeInViewport({ ratio: 1 })
+  await page.waitForTimeout(700) // the smooth scroll
+  expect(await page.evaluate(() => [window.scrollY, document.documentElement.scrollHeight - window.innerHeight])).toEqual([0, 0])
+
+  // Another game starts at the top.
+  await games.getByRole('button').nth(5).click()
+  await expect.poll(() => top(questions)).toBe(0)
+
+  // Phones keep one page scroll and pick the game from a menu.
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect(games).toBeHidden()
+  expect(await questions.evaluate((e) => getComputedStyle(e).overflowY)).toBe('visible')
+})

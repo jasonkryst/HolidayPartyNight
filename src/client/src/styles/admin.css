@@ -80,6 +80,24 @@
 .admin__actions { white-space: nowrap; text-align: right; }
 .admin__actions .key { min-height: 34px; padding: 0.2em 0.7em; font-size: var(--step--1); margin-left: 0.25rem; }
 .admin__player { display: inline-flex; align-items: center; gap: 0.25rem; margin-right: 0.8rem; white-space: nowrap; }
+/* Questions on a computer: the game list and the questions are two panels, each with its own scroll bar. */
+@media (min-width: 801px) and (min-height: 30rem) {
+  .admin:has(.admin__split) { height: 100dvh; display: flex; flex-direction: column; }
+  .admin__main:has(> .admin__split) { flex: 1; min-height: 0; width: 100%; padding-block: 1rem; }
+  .admin__split { height: 100%; grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 1rem; }
+  .admin__games, .admin__panel {
+    /* relative: visually hidden labels inside stay in the panel instead of stretching the page. */
+    position: relative; top: auto; align-content: start; overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: rgb(234 246 255 / 0.35) transparent;
+    border: 1px solid rgb(234 246 255 / 0.14); border-radius: var(--radius-m);
+  }
+  .admin__games { padding: 0 0.6rem 0.8rem; background: rgb(0 0 0 / 0.18); }
+  .admin__panel { padding: 1.2rem; }
+  /* The edition stays put above the games it names. */
+  .admin__edition-side { position: sticky; top: 0; z-index: 1; margin: 0 -0.6rem; padding: 0.6rem; background: var(--pine-deep); border-bottom: 1px solid rgb(234 246 255 / 0.14); }
+  .admin__form { scroll-margin-top: 1rem; }
+}
+
 @media (max-width: 800px) {
   /* Phones: brand + account on one slim row, the tabs on their own swipeable row underneath. */
   .admin__bar { flex-wrap: wrap; gap: 0.3rem 0.6rem; padding: 0.45rem 0.75rem 0.35rem; }

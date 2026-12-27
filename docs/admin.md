@@ -4,7 +4,7 @@ Open `/admin` and log in. The first admin is created from `ADMIN_USERNAME` / `AD
 
 ## Questions
 
-Every game except Snowball Showdown and Chimney Drop draws its content from the database, and so does the TV's news ticker. Pick a game (the list on the left, or the dropdown on a phone) to see its items. Filter by edition and search from the bar above the list; the line under it counts how many items match and how many are on.
+Every game except Snowball Showdown and Chimney Drop draws its content from the database, and so does the TV's news ticker. Pick a game (the list on the left, or the dropdown on a phone) to see its items. On a computer the games and the questions scroll separately. Filter by edition and search from the bar above the list; the line under it counts how many items match and how many are on.
 
 - **+ Add**: the form's labels change per game and explain each field (for example, quiz questions need a correct answer plus at least 3 wrong answers, and Fibbing Elves facts need a `___` blank).
 - **The switch** on each row turns an item on or off in games without deleting it. It saves straight away.
