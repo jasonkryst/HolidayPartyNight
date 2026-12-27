@@ -68,7 +68,7 @@ Assert.Equal(300, h.P("Ann").Score);
 
 ## 3. Starter content (optional)
 
-Add `src/server/NorthPole.Core/Content/Seed/icicle-race.json`, an array of `{ prompt, answer?, alternates?, note?, tags? }`. It's embedded automatically and seeded into the database on the next start. Also add the field labels to `src/client/src/admin/contentFields.ts` and any per-game validation to `AdminEndpoints.Validate`.
+Add `src/server/NorthPole.Core/Content/Seed/icicle-race.json`, an array of `{ prompt, answer?, alternates?, note?, tags? }`. It's embedded automatically and seeded into the database on the next start. Each item is offered to a database once: items you add later arrive on the next start, and items an admin deleted stay deleted. **Only add items at the end of a pack** (an item's id comes from its position and prompt, so reordering or editing one makes it a new item). Also add the field labels to `src/client/src/admin/contentFields.ts` and any per-game validation to `AdminEndpoints.Validate`.
 
 ## 4. Client: the views
 

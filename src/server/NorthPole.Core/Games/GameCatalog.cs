@@ -69,7 +69,7 @@ public sealed class GameCatalog
 
     /// <summary>"On the scene" interviews for the ticker: Prompt = the quote, Answer = who said it, Note = the film or song.</summary>
     public static readonly GameInfo TickerInterviews = new(
-        "ticker-interviews", "TV Ticker Interviews", "🎤", "Christmas film and song characters \"interviewed\" on the North Pole News ticker.",
+        "ticker-interviews", "TV Ticker Interviews", "🎤", "Characters \"interviewed\" on the TV's news ticker: Christmas film and song characters, and Party Night's own party guests.",
         ["Shown in the North Pole News ticker on the TV, with a LIVE tab."]) { Kind = new("TV ticker: interviews", "🎤") };
 
     /// <summary>Every content type an admin can edit: games that use content, plus the ticker facts and interviews.</summary>

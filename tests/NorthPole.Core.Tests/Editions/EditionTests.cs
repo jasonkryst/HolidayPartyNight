@@ -89,8 +89,12 @@ public class EditionCatalogTests
         var games = GameCatalog.CreateDefault();
         var e = EditionCatalog.Shared.Get("party-night");
         foreach (var id in e.Games.Where(id => games.Info(id).UsesContent && id != "elf-telephone"))
-            Assert.True(SeedContent.For(id).Count(i => i.In(e.Id)) >= 8, $"{id} needs at least 8 Party Night items");
-        Assert.True(SeedContent.For("ticker-facts").Count(i => i.In(e.Id)) >= 10);
+            Assert.True(SeedContent.For(id).Count(i => i.In(e.Id)) >= 20, $"{id} needs at least 20 Party Night items");
+        Assert.True(SeedContent.For("ticker-facts").Count(i => i.In(e.Id)) >= 30);
+        // The Party Line's interviews are original characters (no film or song characters), each named.
+        var interviews = SeedContent.For(GameCatalog.TickerInterviews.Id).Where(i => i.In(e.Id) && !i.In("christmas")).ToList();
+        Assert.True(interviews.Count >= 20);
+        Assert.All(interviews, i => Assert.False(string.IsNullOrWhiteSpace(i.Answer), i.Prompt));
     }
 
     [Fact]
