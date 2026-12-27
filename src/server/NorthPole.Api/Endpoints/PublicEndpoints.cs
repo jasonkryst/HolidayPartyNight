@@ -188,7 +188,7 @@ public static class PublicEndpoints
             var editions = counts
                 .Select(c => (c, e: NorthPole.Core.Editions.EditionCatalog.Shared.Find(c.id)))
                 .Where(x => x.e is not null)
-                .Select(x => new { id = x.e!.Id, name = x.e.Name, emoji = x.e.Emoji, x.c.parties })
+                .Select(x => new { id = x.e!.Id, name = x.e.Label, emoji = x.e.Emoji, x.c.parties })
                 .OrderByDescending(x => x.parties)
                 .ToList();
             return Results.Ok(new { recent, best, champions, legends, editions, edition = only });

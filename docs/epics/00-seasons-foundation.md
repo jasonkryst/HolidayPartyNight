@@ -4,6 +4,11 @@ This is the epic that turns Holiday Party Night from a Christmas app into a holi
 
 **Goal:** make the party engine holiday-neutral, so a *season* (Christmas, Easter, Thanksgiving, and later others) is a self-contained package of theme, words, sounds, avatars, content and games. Christmas becomes the first season, not a hard-coded assumption.
 
+> **Status: complete (December 2026).** Built as *editions*: each is one file, `src/server/NorthPole.Core/Editions/Data/<id>.json` (words, avatars, look, sound pack, music, calendar, games, awards…), plus optional starter packs in `Content/Seed/<id>/`. See [docs/editions.md](../editions.md). Differences from the plan below:
+> - Files live in `Editions/Data/` and `Content/Seed/<id>/` rather than `seasons/<id>/`; colours are data (`look.colors`), not a per-season CSS file.
+> - The midnight test uses the real Christmas → Party Night handover (Jan 6 → 7), since New Year's Eve is its own epic.
+> - The Christmas visual check and the admin "Preview a date" check were run by hand with Playwright (before/after screenshots identical within masking noise); the repo has no browser-test suite yet.
+
 **Why first:** both the Easter and Thanksgiving epics depend on it. Without it, each holiday is a fork of the repo, and fixes made in one never reach the others.
 
 **Done when:**
