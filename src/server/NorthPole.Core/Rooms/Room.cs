@@ -18,7 +18,8 @@ public sealed partial class Room
     public const int MaxNameLength = 16;
     /// <summary>Longest playlist accepted. Must stay above the number of games: the default playlist is every game.</summary>
     public const int MaxRounds = 30;
-    public static readonly TimeSpan IntroDuration = TimeSpan.FromSeconds(10);
+    /// <summary>The rules screen's length when the admin hasn't changed a game's "intro" setting.</summary>
+    public static readonly TimeSpan IntroDuration = TimeSpan.FromSeconds(Games.GameCatalog.IntroSetting.Default);
     public static readonly TimeSpan ResultsDuration = TimeSpan.FromSeconds(16);
 
     private readonly object _sync = new();
@@ -506,6 +507,13 @@ public sealed partial class Room
         }
     }
 
+    /// <summary>How long this game's rules stay up: the admin's setting for it, or the default.</summary>
+    private TimeSpan IntroFor(string gameId)
+    {
+        var s = Games.GameCatalog.IntroSetting;
+        return TimeSpan.FromSeconds(_settings.For(gameId).TryGetValue(s.Key, out var v) ? Math.Clamp(v, s.Min, s.Max) : s.Default);
+    }
+
     private void BeginNextRound()
     {
         _roundIndex++;
@@ -515,7 +523,7 @@ public sealed partial class Room
             return;
         }
         Stage = RoomStage.RoundIntro;
-        _stageEndsAt = _clock.Now + IntroDuration;
+        _stageEndsAt = _clock.Now + IntroFor(_playlist[_roundIndex]);
         _module = null;
         _roundPoints.Clear();
         if (IsFinaleRound) AddNews("double", "🔥 FINAL GAME: every point counts DOUBLE! Anything can happen…", null);
@@ -675,6 +683,8 @@ public sealed partial class Room
             version = _version,
             serverNow = _clock.Now.ToUnixTimeMilliseconds(),
             stageEndsAt = _stageEndsAt?.ToUnixTimeMilliseconds() ?? 0,
+            // The full length of the rules screen, for the TV's progress bar.
+            introSeconds = Stage == RoomStage.RoundIntro && _roundIndex >= 0 && _roundIndex < _playlist.Count ? IntroFor(_playlist[_roundIndex]).TotalSeconds : 0,
             pace = Pace.ToString().ToLowerInvariant(),
             doubleFinale = DoubleFinale,
             finale = IsFinaleRound,
@@ -817,7 +827,7 @@ public sealed partial class Room
             {
                 case RoomStage.RoundIntro or RoomStage.Playing when room._roundIndex >= 0:
                     room.Stage = RoomStage.RoundIntro;
-                    room._stageEndsAt = now + IntroDuration + TimeSpan.FromSeconds(20); // time for phones to reconnect
+                    room._stageEndsAt = now + room.IntroFor(room._playlist[room._roundIndex]) + TimeSpan.FromSeconds(20); // time for phones to reconnect
                     break;
                 case RoomStage.RoundResults when room._roundIndex >= 0:
                     room.Stage = RoomStage.RoundResults;

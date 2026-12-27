@@ -50,6 +50,12 @@ public sealed class GameCatalog
         ["cookie-jar"] = ["jar", "piggy"],
     };
 
+    /// <summary>
+    /// How long the game's name and rules stay on the TV before it starts. Every game has it, so the
+    /// admin can give a complicated game longer (the host can always skip ahead).
+    /// </summary>
+    public static readonly GameSetting IntroSetting = new("intro", "Seconds the rules are shown", 10, 5, 60, "s");
+
     public IReadOnlyList<GameInfo> All => _order.Select(id => _games[id].Info).ToList();
 
     public bool Contains(string id) => _games.ContainsKey(id);
@@ -70,7 +76,7 @@ public sealed class GameCatalog
     public GameInfo Info(string id) => _games[id].Info;
 
     /// <summary>The admin-tunable settings a game declares.</summary>
-    public IReadOnlyList<GameSetting> Settings(string id) => _games[id].Settings;
+    public IReadOnlyList<GameSetting> Settings(string id) => [.. _games[id].Settings, IntroSetting];
 
     public GameModule Create(string id) => _games[id].Create();
 
