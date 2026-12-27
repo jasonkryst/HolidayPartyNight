@@ -257,7 +257,12 @@ public class RoomEditionTests
         var room = NewRoom();
         room.Join("Bo", null);
         Assert.Equal("🎄 Bo just hung their ornament on the tree!", View(room.HostView()).GetProperty("news")[0].GetProperty("text").GetString());
-        Assert.Equal(GameCatalog.CreateDefault().All.Select(g => g.Id), room.Playlist);
+        // The original fifteen; games added later (Hot Take, Would You Rather) are in the picker, not the default party.
+        string[] later = [NorthPole.Core.Games.HotTake.HotTakeGame.GameId, NorthPole.Core.Games.WouldYouRather.WouldYouRatherGame.GameId];
+        Assert.Equal(GameCatalog.CreateDefault().All.Select(g => g.Id).Except(later), room.Playlist);
+        var catalog = View(room.PlayerView(room.Players[0].Id)).GetProperty("catalog").EnumerateArray().ToList();
+        var hot = catalog.Single(g => g.GetProperty("id").GetString() == "hot-take");
+        Assert.Equal(("Fireside Hot Takes", JsonValueKind.Null), (hot.GetProperty("name").GetString(), hot.GetProperty("themedFor").ValueKind));
     }
 
     [Fact]
@@ -323,7 +328,7 @@ public class RoomEditionTests
     }
 
     [Fact]
-    public void Party_night_plays_all_fifteen_games_in_its_own_versions()
+    public void Party_night_plays_every_game_in_its_own_versions()
     {
         Assert.Equal(GameCatalog.CreateDefault().All.Select(g => g.Id).Order(), Party.Games.Order());
         var catalog = GameCatalog.CreateDefault();

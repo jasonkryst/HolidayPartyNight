@@ -30,6 +30,15 @@ export const CONTENT_FIELDS: Record<string, ContentSpec> = {
   'merry-minds': {
     prompt: { label: 'Category', help: 'e.g. "Name a Christmas cookie".' },
   },
+  'hot-take': {
+    prompt: { label: 'Thing to rate', help: 'Something people have opinions about, e.g. "Pineapple on pizza". Players rate it 😖 to 😍.' },
+    note: { label: 'Aside', help: 'Optional, shown on the TV at the reveal.' },
+  },
+  'would-you-rather': {
+    prompt: { label: 'First choice', help: 'e.g. "Be able to fly".' },
+    answer: { label: 'Second choice', help: 'e.g. "Be invisible". Keep both about the same length.' },
+    note: { label: 'Aside', help: 'Optional, shown on the TV at the reveal.' },
+  },
   'cocoa-estimates': {
     prompt: { label: 'Question with a number answer' },
     answer: { label: 'The number', help: 'Digits only, e.g. 364 or 12.5.' },
