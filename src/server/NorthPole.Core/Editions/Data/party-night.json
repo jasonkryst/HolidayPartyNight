@@ -37,9 +37,9 @@
     { "id": "reunion", "label": "Reunion", "emoji": "👨‍👩‍👧‍👦", "blurb": "Family stories, old photos and cousins." },
     { "id": "watch-party", "label": "Watch Party", "emoji": "🏈", "blurb": "Sports and snacks, whichever team you're for." },
     { "id": "snow-day", "label": "Snow Day / Kids", "emoji": "❄️", "blurb": "Pictures, easy words and longer timers.", "relaxed": true,
-      "games": ["shelf-shuffle", "snowball-showdown", "reindeer-quiz", "sketchy-santa", "chimney-drop", "would-you-rather", "cookie-jar", "naughty-or-nice", "hot-take", "sleigh-sort", "elf-telephone"] }
+      "games": ["shelf-shuffle", "snowball-showdown", "reindeer-quiz", "sketchy-santa", "chimney-drop", "would-you-rather", "cookie-jar", "naughty-or-nice", "hot-take", "sleigh-sort", "countdown-freeze", "elf-telephone"] }
   ],
-  "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "hot-take", "sketchy-santa", "cocoa-estimates", "chimney-drop", "sleigh-sort", "would-you-rather", "secret-santa", "odd-elf-out", "shelf-shuffle", "gift-auction", "elf-telephone", "cookie-jar"],
+  "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "hot-take", "sketchy-santa", "cocoa-estimates", "chimney-drop", "sleigh-sort", "would-you-rather", "secret-santa", "odd-elf-out", "shelf-shuffle", "gift-auction", "elf-telephone", "cookie-jar", "countdown-freeze"],
   "skins": {
     "hot-take": { "name": "Hot Take", "icon": "🌶️", "tagline": "Rate it. Then guess the room.", "howTo": [
       "Rate each thing from 😖 to 😍. There are no wrong opinions!",
@@ -50,6 +50,11 @@
       "Two choices. Pick the one you'd rather.",
       "Then guess which one most people picked.",
       "Called it? Points! Knew you'd be outvoted and still called it? Bonus points!"
+    ] },
+    "countdown-freeze": { "name": "Countdown Freeze", "icon": "⏱️", "tagline": "Ten seconds. No clock. Good luck.", "howTo": [
+      "Tap START, then count ten seconds in your head.",
+      "Tap STOP when you think it's been exactly ten. No peeking at a clock!",
+      "The closer to 10.0, the more points. Within a tenth of a second is a bullseye."
     ] },
     "snowball-showdown": { "name": "Balloon Blowout", "icon": "🎈", "tagline": "Pump fast. Freeze faster.", "art": "balloon", "howTo": [
       "Tap your phone as fast as you can to pump up a giant balloon.",

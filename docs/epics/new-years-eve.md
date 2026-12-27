@@ -69,7 +69,7 @@ This reuses the Halloween Spooky Level dial with two settings. **Family** is the
 4. **Prediction Pool** 🔮 *(predict and store, M)*: the Time Capsule's input game. Some predictions are scored tonight by matching the crowd (Merry Minds-style), and all of them are stored for next year.
 5. **Open the Capsule** 📦 *(reveal and vote, M)*: next year's reveal, as described above. In the first year it's replaced by a "seal the capsule" moment on the TV.
 6. **Year in Review** 📅 *(personal trivia, M)*: the MC's phone collects family facts before the party ("Who got a puppy this year?", "Where did we go in August?"). The quiz is built from those, plus a handful of safe, generic questions about the year. *Avoid news trivia*: it dates quickly, needs fact-checking and can turn divisive.
-7. **Countdown Freeze** ⏱️ *(internal clock, S)*: count 10 seconds in your head with the timer hidden, and stop closest to 10.0. A warm-up for midnight, taken from the game backlog.
+7. **Countdown Freeze** ⏱️ *(internal clock, S)*: count 10 seconds in your head with the timer hidden, and stop closest to 10.0. A warm-up for midnight, taken from the game backlog. **The game is built** (`countdown-freeze`, played at Party Night), so this edition needs only a midnight skin: a name, tagline and how-to in its `skins`, and optionally a clock-face `art` style.
 8. **Two Truths and a Resolution** 🤔 *(bluffing, S)*: two real plans for next year and one fake one, and the room spots the fake. Re-skins Fibbing Elves.
 
 ### Re-skinned (season content only)
@@ -104,7 +104,7 @@ Secret Santa as itself (it becomes Resolution Roulette), Snowball Showdown, and 
 9. Shared pause feature, if Thanksgiving or Halloween hasn't built it already (S)
 10. Re-skins: Ball Drop, Champagne Pop, Resolution Roulette, Two Truths and a Resolution, Draw Your Year (M across all)
 11. Year in Review: the MC's family-fact form and quiz builder (M)
-12. Countdown Freeze (S)
+12. Countdown Freeze: the midnight skin only, the game exists (XS)
 13. Family / After Dark content tagging, reusing the Halloween dial (S)
 14. Content packs (M)
 15. **Midnight dress rehearsal**: run a full party with the server clock set to 11:55 pm, on a TV and 10 phones, including a server restart at 11:59:30 (S)

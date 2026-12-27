@@ -76,7 +76,7 @@ Every Christmas game with a neutral version comes along. These are re-skins: sam
 2. **Hot Take** 🌶️ *(agree-o-meter, S)*: the TV shows a playful opinion ("Pineapple belongs on pizza"). Everyone slides from 😖 to 😍 on their phone, and then predicts **where the room's average** will land. Closest prediction wins, and the TV shows the spread with everyone's faces. Good for conversation, and it needs no general knowledge, so kids and grandparents compete evenly.
 3. **Charades Relay** 🎭 *(acting, M)*: one player gets a prompt on their phone and acts it out. The others type guesses, and the phone checks them with forgiving fuzzy matching. Points for the actor and the first guesser. The TV shows a timer and the guess count, never the answer. This is the "Live Charades" idea from the game backlog, a natural fit here.
 4. **Would You Rather** ⚖️ *(prediction vote, S)*: pick a side, but score by predicting which side the **majority** picks. A minority pick that was predicted correctly earns a bonus. Fast filler between bigger games.
-5. **Countdown Freeze** ⏱️ *(internal clock, S)*: count to 10 seconds in your head, and get closest to 10.0. Shared with the New Year's Eve edition.
+5. **Countdown Freeze** ⏱️ *(internal clock, S)*: count to 10 seconds in your head, and get closest to 10.0. Shared with the New Year's Eve edition. **Shipped** (`countdown-freeze`).
 
 Recommended first release: Know the Guest, Hot Take and Would You Rather. That's three small games that give Party Night its own identity, plus all the re-skins.
 

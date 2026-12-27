@@ -1,5 +1,7 @@
 # Game backlog: Christmas edition ideas for 2027
 
+> **Tracking:** planned work lives in GitHub. An issue labelled [`epic`](https://github.com/jasonkryst/HolidayPartyNight/issues?q=label%3Aepic) is a feature set, with its stories as sub-issues; [milestones](https://github.com/jasonkryst/HolidayPartyNight/milestones) are the dated releases. This page is the pool of ideas not yet planned.
+
 Ideas for new mini-games for Holiday Party Night's Christmas edition, written on Christmas Day 2026 after watching the family play. Each fills a gap in what we already have:
 
 - **Trivia:** Reindeer Quiz
@@ -42,7 +44,7 @@ Every idea below fits the existing engine (`GameModule`: phases, `OnAction`, sep
 - **Emoji Movie** 🎬: the TV shows a holiday movie told in emoji (🏠👦🔫🎄 is *Home Alone*), and phones pick the title from 4. Use titles and emoji only, never posters or clips.
 - **Two Truths and a Snowball** ☃️: each player enters two true facts and one fake one about themselves, and everyone guesses the fake. Needs typing, so it's best for teens and adults.
 - **Speed Sort Stockings** 🧦: the TV flashes a toy, and you swipe it to the right kid's stocking by a rule ("toys with wheels go to Tim"). Reaction plus rules.
-- **Countdown Freeze** ⏱️: count to 10 seconds in your head with the timer hidden, and stop closest to 10.0 to win. Tiny to build, and good when the room is loud.
+- **Countdown Freeze** ⏱️ *(shipped for Party Night)*: count to 10 seconds in your head with the timer hidden, and stop closest to 10.0 to win. Tiny to build, and good when the room is loud.
 
 ### Medium (M)
 - **Gingerbread Builder** 🏠: everyone gets the same random pile of pieces and builds a house on their phone in 60 seconds, then the TV shows them all and everyone votes. Could reuse the Sketchy Santa canvas and voting.

@@ -29,6 +29,7 @@ const GAMES: { game: string; act: (p: Page) => Promise<void>; then: RegExp }[] =
   { game: 'Hot Take', act: (p) => p.getByRole('button', { name: 'Lock it in' }).click(), then: /Change my take/ },
   { game: 'Guesstimate', act: async (p) => { await p.getByLabel('Your guess').fill('42'); await p.getByRole('button', { name: 'Lock in guess' }).click() }, then: /Change guess/ },
   { game: 'Line It Up', act: (p) => p.locator('.sort-choices .key').first().click(), then: /./ },
+  { game: 'Countdown Freeze', act: (p) => p.getByRole('button', { name: 'START' }).click(), then: /STOP/ },
   { game: 'Doodle Telephone', act: async () => {}, then: /Pass it on/ },
 ]
 

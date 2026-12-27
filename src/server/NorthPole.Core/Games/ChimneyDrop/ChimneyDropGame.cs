@@ -22,7 +22,6 @@ public sealed class ChimneyDropGame : GameModule
     public const int BullseyePoints = 600;
     public const int MaxPoints = 450;
     public const int FalloffDistance = 300;
-    public static readonly TimeSpan MaxLag = TimeSpan.FromMilliseconds(1500);
 
     private sealed record Drop(Guid PlayerId, double Pos, double Distance, int Points);
 
@@ -62,13 +61,7 @@ public sealed class ChimneyDropGame : GameModule
     public override void OnAction(Player player, string action, JsonElement data)
     {
         if (action != "drop" || Phase != "drop" || _drops.ContainsKey(player.Id)) return;
-        var now = Ctx.Now;
-        var at = now;
-        if (GetDouble(data, "at") is { } ms && double.IsFinite(ms))
-        {
-            var claimed = DateTimeOffset.FromUnixTimeMilliseconds((long)ms);
-            at = claimed > now ? now : claimed < now - MaxLag ? now - MaxLag : claimed;
-        }
+        var at = TapTime(data);
         if (at < _dropStart) at = _dropStart;
         var pos = PositionAt((at - _dropStart).TotalSeconds, Periods[_round]);
         var distance = Math.Abs(pos - _target);

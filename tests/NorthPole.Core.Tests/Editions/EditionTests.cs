@@ -262,7 +262,7 @@ public class RoomEditionTests
         room.Join("Bo", null);
         Assert.Equal("🎄 Bo just hung their ornament on the tree!", View(room.HostView()).GetProperty("news")[0].GetProperty("text").GetString());
         // The original fifteen; games added later (Hot Take, Would You Rather) are in the picker, not the default party.
-        string[] later = [NorthPole.Core.Games.HotTake.HotTakeGame.GameId, NorthPole.Core.Games.WouldYouRather.WouldYouRatherGame.GameId];
+        string[] later = [NorthPole.Core.Games.HotTake.HotTakeGame.GameId, NorthPole.Core.Games.WouldYouRather.WouldYouRatherGame.GameId, NorthPole.Core.Games.CountdownFreeze.CountdownFreezeGame.GameId];
         Assert.Equal(GameCatalog.CreateDefault().All.Select(g => g.Id).Except(later), room.Playlist);
         var catalog = View(room.PlayerView(room.Players[0].Id)).GetProperty("catalog").EnumerateArray().ToList();
         var hot = catalog.Single(g => g.GetProperty("id").GetString() == "hot-take");

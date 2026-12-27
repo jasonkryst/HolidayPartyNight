@@ -474,3 +474,13 @@
 .wyr-phone__btn { display: flex; align-items: center; gap: 0.6rem; min-height: 5.5rem; padding: 0.8rem 1rem; font-size: 1.15rem; text-align: left; line-height: 1.25; }
 .wyr-phone__btn--mine { outline: 0.2rem solid var(--gilt); outline-offset: 0.15rem; }
 .wyr-phone__btn .wyr__letter { flex: none; }
+
+/* ------------------------------------------------------------ countdown freeze */
+.freeze { text-align: center; }
+.freeze__face { margin: 0.1em 0; font-family: var(--font-display); font-weight: 800; font-size: 8em; line-height: 1; color: var(--gilt); font-variant-numeric: tabular-nums; }
+.freeze__face small { display: block; font-size: 0.2em; color: var(--kraft); }
+.freeze__how { margin: 0.4em 0; font-size: 1.8em; }
+.freeze:has(.estimates) .freeze__face { font-size: 4em; }
+.freeze .estimates { text-align: left; grid-template-columns: repeat(auto-fit, minmax(20em, 1fr)); width: min(64em, 100%); gap: 0.3em 0.8em; }
+.freeze__btn { width: 100%; min-height: 12rem; font-size: 3rem; border-radius: 2rem; touch-action: manipulation; }
+.freeze__mine { margin: 0.4rem 0; font-family: var(--font-display); font-weight: 800; font-size: 3.6rem; line-height: 1; color: var(--gilt); font-variant-numeric: tabular-nums; }
