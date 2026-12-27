@@ -43,9 +43,23 @@ var analyticsId = builder.Configuration.GetSection("Analytics").Get<AnalyticsOpt
 if (!string.IsNullOrWhiteSpace(builder.Configuration["Analytics:GoogleMeasurementId"]) && analyticsId is null)
     Console.WriteLine("Analytics: GA_MEASUREMENT_ID doesn't look like a GA4 ID (G-XXXXXXX); analytics is off.");
 
-var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? "Host=localhost;Port=5432;Database=northpole;Username=northpole;Password=northpole";
+var connectionString = WithoutGssProbe(builder.Configuration.GetConnectionString("Default")
+    ?? "Host=localhost;Port=5432;Database=northpole;Username=northpole;Password=northpole");
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connectionString));
+
+/// <summary>
+/// Npgsql tries GSS (Kerberos) encryption first by default, which loads libgssapi_krb5 (not in the
+/// image, so it logs "Cannot load library") and costs a round trip per new connection. This app
+/// authenticates with a password over the private network, so skip it unless the connection
+/// string asks for a GSS mode itself.
+/// </summary>
+static string WithoutGssProbe(string connectionString)
+{
+    var csb = new Npgsql.NpgsqlConnectionStringBuilder(connectionString);
+    if (connectionString.Contains("gss", StringComparison.OrdinalIgnoreCase)) return connectionString;
+    csb.GssEncryptionMode = Npgsql.GssEncryptionMode.Disable;
+    return csb.ConnectionString;
+}
 
 // ---------------------------------------------------------------- game engine
 builder.Services.AddSingleton<IClock, SystemClock>();
