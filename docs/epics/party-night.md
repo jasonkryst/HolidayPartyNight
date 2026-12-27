@@ -100,7 +100,7 @@ None. Every Christmas game has a neutral version above. Holiday-specific variant
 3. Party cue pack (marimba, claps, party horn, balloon pop) (M)
 4. **Occasions:** lobby picker, content tags, feature flags, an "enough content" guard (M)
 5. **Guest of honor:** crown badge, Spotlight shout-out wall, podium award (S). **Shipped.**
-6. Know the Guest game (S–M)
+6. Know the Guest game (S–M). **Shipped** (`know-the-guest`); offered only while there's a guest of honor.
 7. Hot Take game, with a slider control on the phone that works at 320 px (S)
 8. Would You Rather game (S)
 9. Re-skin content packs for the 15 games (M–L, mostly writing)

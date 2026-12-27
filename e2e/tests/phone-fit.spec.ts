@@ -30,6 +30,7 @@ const GAMES: { game: string; act: (p: Page) => Promise<void>; then: RegExp }[] =
   { game: 'Guesstimate', act: async (p) => { await p.getByLabel('Your guess').fill('42'); await p.getByRole('button', { name: 'Lock in guess' }).click() }, then: /Change guess/ },
   { game: 'Line It Up', act: (p) => p.locator('.sort-choices .key').first().click(), then: /./ },
   { game: 'Countdown Freeze', act: (p) => p.getByRole('button', { name: 'START' }).click(), then: /STOP/ },
+  { game: 'Know the Guest', act: async (p) => { await p.getByLabel(/Your (answer|guess)/).fill('Pizza'); await p.getByRole('button', { name: 'Lock it in' }).click() }, then: /Change it/ },
   { game: 'Doodle Telephone', act: async () => {}, then: /Pass it on/ },
 ]
 
@@ -44,6 +45,11 @@ test('320×568: no game hides its controls behind the bottom bar', async ({ brow
     host.on('dialog', (d) => d.accept()) // "End the party now?"
     await host.getByRole('radio', { name: /Party Night/ }).click()
     await expect(host.locator('html')).toHaveAttribute('data-edition', 'party-night')
+    // Know the Guest is only on the list while someone wears the crown.
+    const guestGame = host.locator('.picker__row', { hasText: 'Know the Guest' })
+    await expect(guestGame).toHaveCount(0)
+    await host.getByLabel(/Guest of honor/).selectOption({ label: 'Bo' })
+    await expect(guestGame).toHaveCount(1)
 
     for (const { game, act, then } of GAMES) {
       await test.step(game, async () => {

@@ -168,7 +168,9 @@ public sealed partial class Room
         {
             if (HeadElf()?.Id != byPlayer || byPlayer == target) return false;
             if (Stage is not (RoomStage.Lobby or RoomStage.Finished)) return false;
+            var untouched = _playlist.SequenceEqual(LineUp());
             var removed = _players.RemoveAll(p => p.Id == target) > 0;
+            GamesFollowGuest(untouched);
             if (removed) { MarkDirty(); Changed(); }
             return removed;
         }
@@ -204,7 +206,7 @@ public sealed partial class Room
             if (Stage != RoomStage.Lobby) return "The party has already started.";
             if (playlist is not null)
             {
-                var valid = playlist.Where(_catalog.Contains).Take(MaxRounds).ToList();
+                var valid = playlist.Where(_catalog.Contains).Where(Offered).Take(MaxRounds).ToList();
                 if (valid.Count == 0) return "Pick at least one game.";
                 _playlist = valid;
             }
@@ -301,6 +303,7 @@ public sealed partial class Room
         _tally.Clear();
         ResetSurprises();
         _spotlight.Clear();
+        GamesFollowGuest(untouched: false); // the crown may have been taken away mid-party
         _awards = [];
         MarkDirty();
         Changed();
@@ -564,7 +567,8 @@ public sealed partial class Room
             markDirty: MarkDirty,
             drawContent: DrawContent,
             settings: _settings.For(gameId),
-            word: Edition.Word);
+            word: Edition.Word,
+            guest: Guest);
         _module.Attach(_ctx);
         _ranksBeforeRound = RankMap();
         _roundStartScores = _players.ToDictionary(p => p.Id, p => p.Score);

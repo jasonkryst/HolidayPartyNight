@@ -6,6 +6,7 @@ import { ElfTelephone } from './ElfTelephone'
 import { FibbingElves } from './FibbingElves'
 import { GiftAuction } from './GiftAuction'
 import { HotTake } from './HotTake'
+import { KnowTheGuest } from './KnowTheGuest'
 import { MerryMinds } from './MerryMinds'
 import { NaughtyOrNice } from './NaughtyOrNice'
 import { OddElfOut } from './OddElfOut'
@@ -38,4 +39,5 @@ export const GAMES: Record<string, GameUi> = {
   'hot-take': HotTake,
   'would-you-rather': WouldYouRather,
   'countdown-freeze': CountdownFreeze,
+  'know-the-guest': KnowTheGuest,
 }

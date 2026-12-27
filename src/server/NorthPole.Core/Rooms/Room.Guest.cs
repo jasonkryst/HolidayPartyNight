@@ -28,13 +28,29 @@ public sealed partial class Room
             if (Stage == RoomStage.Finished) return "The party's over! Choose a guest of honor for the next one.";
             if (target is { } t && _players.All(p => p.Id != t)) return "That player isn't in the party.";
             if (target == Guest?.Id) return null;
+            var untouched = _playlist.SequenceEqual(LineUp());
             _guestId = target;
+            GamesFollowGuest(untouched);
             _spotlight.Clear(); // it was written to someone else
             if (Guest is { } g) AddNews("guest", $"👑 {g.Name} is the guest of honor!", g.Avatar);
             MarkDirty();
             Changed();
             return null;
         }
+    }
+
+    /// <summary>A game about the guest is only offered while there is one.</summary>
+    private bool Offered(string gameId) => Guest is not null || !_catalog.Contains(gameId) || !_catalog.Info(gameId).NeedsGuest;
+
+    /// <summary>
+    /// In the lobby, a line-up the host hasn't touched gains and loses the guest's games with the crown.
+    /// One they arranged only loses them. Mid-party the games stay put, and someone steps in as guest.
+    /// </summary>
+    private void GamesFollowGuest(bool untouched)
+    {
+        if (Stage != RoomStage.Lobby) return;
+        var left = _playlist.Where(Offered).ToList();
+        _playlist = untouched || left.Count == 0 ? LineUp() : left;
     }
 
     /// <summary>

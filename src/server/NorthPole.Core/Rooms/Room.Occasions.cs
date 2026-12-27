@@ -20,6 +20,7 @@ public sealed partial class Room
     private List<string> LineUp()
     {
         var games = DefaultGames(Edition);
+        games = games.Where(Offered).ToList();
         if (Occasion?.Games is not { } own) return games;
         var allowed = own.Where(games.Contains).ToList();
         return allowed.Count > 0 ? allowed : games;
