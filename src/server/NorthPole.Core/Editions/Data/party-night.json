@@ -5,7 +5,30 @@
   "label": "Party Night",
   "emoji": "🎉",
   "calendar": null,
-  "avatars": ["balloon", "party-hat", "cake", "pizza", "controller", "dice", "rocket", "cat", "dog", "sloth", "dinosaur", "unicorn", "fox", "owl"],
+  "avatars": [
+    {"id": "balloon", "emoji": "🎈", "label": "Balloon", "color": "#FF6B6B"},
+    {"id": "party-hat", "emoji": "🥳", "label": "Party hat", "color": "#FFD166"},
+    {"id": "cake", "emoji": "🎂", "label": "Cake", "color": "#F7A6C1"},
+    {"id": "pizza", "emoji": "🍕", "label": "Pizza", "color": "#F4A259"},
+    {"id": "controller", "emoji": "🎮", "label": "Game controller", "color": "#6C63FF"},
+    {"id": "dice", "emoji": "🎲", "label": "Dice", "color": "#EDEDED"},
+    {"id": "rocket", "emoji": "🚀", "label": "Rocket", "color": "#4CC9F0"},
+    {"id": "cat", "emoji": "🐱", "label": "Cat", "color": "#F6BD60"},
+    {"id": "dog", "emoji": "🐶", "label": "Dog", "color": "#B08968"},
+    {"id": "sloth", "emoji": "🦥", "label": "Sloth", "color": "#A68A64"},
+    {"id": "dinosaur", "emoji": "🦖", "label": "Dinosaur", "color": "#06D6A0"},
+    {"id": "unicorn", "emoji": "🦄", "label": "Unicorn", "color": "#C77DFF"},
+    {"id": "fox", "emoji": "🦊", "label": "Fox", "color": "#F08A24"},
+    {"id": "owl", "emoji": "🦉", "label": "Owl", "color": "#9B7653"}
+  ],
+  "look": {
+    "colors": {"pine": "#1b1f4a", "pine-deep": "#12153a", "pine-lit": "#2c3270", "cranberry": "#ff6b6b", "cranberry-deep": "#c74545", "gilt": "#ffd166", "gilt-deep": "#d9a636", "frost": "#fdf7ff", "ice": "#4cc9f0", "ice-deep": "#2a8fb3", "kraft": "#fff5e1", "kraft-deep": "#e8d3a8", "ink": "#1f1d36", "leaf": "#06d6a0", "leaf-deep": "#049b74"},
+    "backdrop": "confetti", "scoreRail": "balloons", "sounds": "pops"
+  },
+  "music": [
+    {"title": "Ode to Joy", "bpm": 132, "notes": "E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 E4:1.5 D4:0.5 D4:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:0.5 C4:2 -:2"},
+    {"title": "Twinkle, Twinkle, Little Star", "bpm": 120, "notes": "C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 -:2"}
+  ],
   "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "merry-minds", "sketchy-santa", "cocoa-estimates", "sleigh-sort", "secret-santa", "odd-elf-out", "gift-auction", "elf-telephone"],
   "skins": {
     "reindeer-quiz": { "name": "Quick Quiz", "icon": "⚡", "tagline": "Fast fingers, fun facts." },

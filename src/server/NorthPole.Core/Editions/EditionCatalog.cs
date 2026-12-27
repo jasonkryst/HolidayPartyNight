@@ -1,10 +1,11 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using NorthPole.Core.Games;
 
 namespace NorthPole.Core.Editions;
 
 /// <summary>All editions, loaded from the JSON files embedded in this assembly.</summary>
-public sealed class EditionCatalog
+public sealed partial class EditionCatalog
 {
     public const string Christmas = "christmas";
     public const string PartyNight = "party-night";
@@ -26,6 +27,13 @@ public sealed class EditionCatalog
 
     public Edition Get(string? id) => Find(id) ?? Default;
 
+    /// <summary>
+    /// Every avatar from every edition, by id. Old games keep their avatars when the edition changes,
+    /// so pages such as the Hall of Fame need art for all of them. The first edition to define an id wins.
+    /// </summary>
+    public IReadOnlyDictionary<string, AvatarArt> AllAvatarArt =>
+        All.SelectMany(e => e.AvatarArt).GroupBy(a => a.Id).ToDictionary(g => g.Key, g => g.First());
+
     private static readonly Lazy<EditionCatalog> Builtin = new(Load);
 
     /// <summary>The built-in editions (Editions/Data/*.json).</summary>
@@ -34,6 +42,9 @@ public sealed class EditionCatalog
         .Select(n => { using var s = typeof(EditionCatalog).Assembly.GetManifestResourceStream(n)!; return JsonSerializer.Deserialize<EditionFile>(s, Options)!; }));
 
     public static EditionCatalog Shared => Builtin.Value;
+
+    /// <summary>A catalog from edition files' text (tests, and checking a new edition before shipping it).</summary>
+    public static EditionCatalog FromJson(params string[] files) => LoadFrom(files.Select(f => JsonSerializer.Deserialize<EditionFile>(f, Options)!));
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -49,7 +60,9 @@ public sealed class EditionCatalog
         Label = f.Label,
         Emoji = f.Emoji,
         Calendar = f.Calendar,
-        Avatars = f.Avatars,
+        AvatarArt = f.Avatars,
+        Look = f.Look ?? new EditionLook(),
+        Music = f.Music ?? [],
         Games = f.Games,
         Skins = f.Skins ?? [],
         Words = f.Words,
@@ -73,6 +86,10 @@ public sealed class EditionCatalog
             if (e.Avatars.Distinct().Count() != e.Avatars.Count) problems.Add($"{e.Id}: duplicate avatars");
             if (e.Missions.Count == 0) problems.Add($"{e.Id}: no missions");
             if (e.Reactions.Count is < 4 or > 10 || e.Reactions.Distinct().Count() != e.Reactions.Count) problems.Add($"{e.Id}: needs 4–10 distinct reactions");
+            ValidateLook(e, problems);
+            if (e.Id != Christmas)
+                foreach (var g in e.Games.Where(g => !e.Skins.TryGetValue(g, out var s) || s.Name is null))
+                    problems.Add($"{e.Id}: game '{g}' needs a name in \"skins\" (its built-in name is Christmas-themed)");
             if (e.Calendar is { } c)
                 foreach (var r in new[] { c.Anchor, c.Start, c.End })
                     if (!DateRule.TryParse(r, out _, out var err)) problems.Add($"{e.Id}: {err}");
@@ -80,9 +97,52 @@ public sealed class EditionCatalog
         return problems;
     }
 
+    /// <summary>
+    /// The look, music and avatars reach browsers as CSS values and audio, so they're checked strictly:
+    /// known library names only, hex colours only, and well-formed, bounded tunes.
+    /// </summary>
+    private static void ValidateLook(Edition e, List<string> problems)
+    {
+        var l = e.Look;
+        if (!EditionLook.Backdrops.Contains(l.Backdrop)) problems.Add($"{e.Id}: unknown backdrop '{l.Backdrop}' (use {string.Join(", ", EditionLook.Backdrops)})");
+        if (!EditionLook.ScoreRails.Contains(l.ScoreRail)) problems.Add($"{e.Id}: unknown scoreRail '{l.ScoreRail}' (use {string.Join(", ", EditionLook.ScoreRails)})");
+        if (!EditionLook.SoundPacks.Contains(l.Sounds)) problems.Add($"{e.Id}: unknown sounds '{l.Sounds}' (use {string.Join(", ", EditionLook.SoundPacks)})");
+        foreach (var (token, value) in l.Colors ?? new Dictionary<string, string>())
+        {
+            if (!EditionLook.ColorTokens.Contains(token)) problems.Add($"{e.Id}: unknown colour '{token}'");
+            if (!HexColor().IsMatch(value)) problems.Add($"{e.Id}: colour '{token}' must be a hex colour like #1b1f4a");
+        }
+        foreach (var a in e.AvatarArt)
+        {
+            if (!AvatarId().IsMatch(a.Id)) problems.Add($"{e.Id}: avatar id '{a.Id}' must be lowercase letters, digits and dashes");
+            if (string.IsNullOrWhiteSpace(a.Emoji) || a.Emoji.Length > 16) problems.Add($"{e.Id}: avatar '{a.Id}' needs one emoji");
+            if (string.IsNullOrWhiteSpace(a.Label) || a.Label.Length > 30) problems.Add($"{e.Id}: avatar '{a.Id}' needs a short label");
+            if (!HexColor().IsMatch(a.Color)) problems.Add($"{e.Id}: avatar '{a.Id}' colour must be a hex colour");
+        }
+        if (e.Music.Count == 0) problems.Add($"{e.Id}: needs at least one song in \"music\"");
+        if (e.Music.Count > 12) problems.Add($"{e.Id}: at most 12 songs");
+        foreach (var s in e.Music)
+        {
+            if (s.Bpm is < 40 or > 240) problems.Add($"{e.Id}: song '{s.Title}' bpm must be 40–240");
+            var notes = (s.Notes ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (notes.Length is 0 or > 500) problems.Add($"{e.Id}: song '{s.Title}' needs 1–500 notes");
+            foreach (var n in notes.Where(n => !SongNote().IsMatch(n)).Take(3))
+                problems.Add($"{e.Id}: song '{s.Title}' has a bad note '{n}' (use like E4:1, F#4:0.5 or -:2)");
+        }
+    }
+
+    [GeneratedRegex("^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")]
+    private static partial Regex HexColor();
+    [GeneratedRegex("^[a-z0-9][a-z0-9-]{1,23}$")]
+    private static partial Regex AvatarId();
+    /// <summary>A note (C4, F#5…) or "-" for a rest, then ":" and 0.25–8 beats.</summary>
+    [GeneratedRegex(@"^(?:[A-G]#?[1-7]|-):(?:[1-8](?:\.\d{1,2})?|0?\.(?:25|5|75))$")]
+    private static partial Regex SongNote();
+
     private sealed record EditionFile(
         string Id, string Name, string Label, string Emoji, EditionCalendar? Calendar,
-        string[] Avatars, string[] Games, Dictionary<string, GameSkin>? Skins,
+        AvatarArt[] Avatars, string[] Games, Dictionary<string, GameSkin>? Skins,
         Dictionary<string, string> Words, Dictionary<string, AwardText> Awards,
-        string[] Missions, string[] QuickNotes, string[] Reactions);
+        string[] Missions, string[] QuickNotes, string[] Reactions,
+        EditionLook? Look, Song[]? Music);
 }

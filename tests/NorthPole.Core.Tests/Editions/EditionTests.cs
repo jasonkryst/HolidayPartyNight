@@ -110,7 +110,7 @@ public class EditionResolverTests
 
     private static Edition Make(string id, EditionCalendar? cal) => new()
     {
-        Id = id, Name = id, Label = id, Emoji = "*", Calendar = cal, Avatars = [], Games = [],
+        Id = id, Name = id, Label = id, Emoji = "*", Calendar = cal, AvatarArt = [], Games = [],
         Words = new Dictionary<string, string>(), Awards = new Dictionary<string, AwardText>(), Missions = [], QuickNotes = [], Reactions = [],
     };
 

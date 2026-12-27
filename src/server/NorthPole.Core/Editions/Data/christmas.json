@@ -6,7 +6,28 @@
   "emoji": "🎄",
   // In season from the day after Thanksgiving through Twelfth Night. Overlaps are fine: the nearest holiday wins.
   "calendar": { "anchor": "12-25", "start": "nov-thu-4+1d", "end": "01-06" },
-  "avatars": ["reindeer", "snowman", "gingerbread", "penguin", "polar-bear", "elf", "santa", "owl", "fox", "moose", "cookie", "star", "tree", "present"],
+  "avatars": [
+    {"id": "reindeer", "emoji": "🦌", "label": "Reindeer", "color": "#C42B3A"},
+    {"id": "snowman", "emoji": "⛄", "label": "Snowman", "color": "#8FD3F4"},
+    {"id": "gingerbread", "emoji": "🍪", "label": "Gingerbread", "color": "#C98B4B"},
+    {"id": "penguin", "emoji": "🐧", "label": "Penguin", "color": "#3A6EA5"},
+    {"id": "polar-bear", "emoji": "🐻‍❄️", "label": "Polar bear", "color": "#EAF6FF"},
+    {"id": "elf", "emoji": "🧝", "label": "Elf", "color": "#3FA34D"},
+    {"id": "santa", "emoji": "🎅", "label": "Santa", "color": "#E04A4A"},
+    {"id": "owl", "emoji": "🦉", "label": "Owl", "color": "#9B7653"},
+    {"id": "fox", "emoji": "🦊", "label": "Fox", "color": "#F08A24"},
+    {"id": "moose", "emoji": "🫎", "label": "Moose", "color": "#7A5230"},
+    {"id": "cookie", "emoji": "🥛", "label": "Milk", "color": "#F3E2C3"},
+    {"id": "star", "emoji": "⭐", "label": "Star", "color": "#F2B53A"},
+    {"id": "tree", "emoji": "🎄", "label": "Tree", "color": "#2E8B57"},
+    {"id": "present", "emoji": "🎁", "label": "Present", "color": "#B65FCF"}
+  ],
+  "look": {"backdrop": "snow", "scoreRail": "ornaments", "sounds": "bells"},
+  "music": [
+    {"title": "Jingle Bells (chorus)", "bpm": 150, "notes": "E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:0.5 E4:4 F4:1 F4:1 F4:1.5 F4:0.5 F4:1 E4:1 E4:1 E4:0.5 E4:0.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:0.5 E4:4 F4:1 F4:1 F4:1.5 F4:0.5 F4:1 E4:1 E4:1 E4:0.5 E4:0.5 G4:1 G4:1 F4:1 D4:1 C4:4 -:2"},
+    {"title": "Deck the Halls", "bpm": 132, "notes": "G4:1.5 F4:0.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 C4:1 B3:1 C4:2 G4:1.5 F4:0.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 C4:1 B3:1 C4:2 -:2"},
+    {"title": "We Wish You a Merry Christmas", "bpm": 150, "notes": "D4:1 G4:1 G4:0.5 A4:0.5 G4:0.5 F#4:0.5 E4:1 C4:1 E4:1 A4:1 A4:0.5 B4:0.5 A4:0.5 G4:0.5 F#4:1 D4:1 D4:1 B4:1 B4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:1 E4:1 D4:0.5 D4:0.5 E4:1 A4:1 F#4:1 G4:2 -:2"}
+  ],
   "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "sketchy-santa", "cocoa-estimates", "sleigh-sort", "chimney-drop", "secret-santa", "odd-elf-out", "gift-auction", "elf-telephone", "shelf-shuffle", "cookie-jar"],
   "words": {
     "titleTop": "North Pole",
