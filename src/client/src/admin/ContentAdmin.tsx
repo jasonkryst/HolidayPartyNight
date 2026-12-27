@@ -146,6 +146,10 @@ export function ContentAdmin() {
     await refresh('Deleted.')
   }
 
+  // The questions scroll in their own panel: another game starts at the top.
+  const panelRef = useRef<HTMLElement>(null)
+  useEffect(() => { panelRef.current?.scrollTo(0, 0) }, [game, edition])
+
   const formRef = useRef<HTMLFormElement>(null)
   const openDraft = (d: Draft) => { setDraft(d); requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
   const onCount = items.filter((e) => e.enabled).length
@@ -205,7 +209,7 @@ export function ContentAdmin() {
         ))}
       </aside>
 
-      <section className="admin__panel">
+      <section className="admin__panel" ref={panelRef}>
         <div className="row">
           <div className="grow admin__titlewrap">
             <h1>{shown?.icon} {shown?.name}</h1>

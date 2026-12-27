@@ -49,11 +49,17 @@ run() {
 
 s_actionlint() { docker run --rm -v "$W:/repo" -w /repo "$ACTIONLINT_IMAGE" -color; }
 s_gitleaks()   { docker run --rm -v "$W:/repo:ro" "$GITLEAKS_IMAGE" detect --source /repo --no-banner --redact --log-opts=--all; }
-s_semgrep()    { docker run --rm -v "$W:/src" -w /src "$SEMGREP_IMAGE" semgrep scan "${SEMGREP_CONFIGS[@]}" --metrics=off --error; }
+# Streams the files git knows about (committed, changed and new, not ignored) to a scanner: the same
+# files CI checks out. Reading them through a Windows folder mount takes many times longer.
+sources()      {
+  (cd "$ROOT" && git ls-files -co --exclude-standard -z | while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done | tar --null -T - -cf -)
+}
+s_semgrep()    {
+  sources | docker run --rm -i -w /src "$SEMGREP_IMAGE" sh -c 'tar xf - && git init -q . && git add -A && semgrep scan "$@" --metrics=off --error' _ "${SEMGREP_CONFIGS[@]}"
+}
 s_trivy_fs()   {
-  docker run --rm -v "$TRIVY_CACHE_VOLUME:/root/.cache/trivy" -v "$W:/src:ro" "$TRIVY_IMAGE" fs \
-    --scanners vuln,secret,misconfig --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 \
-    --skip-dirs src/client/node_modules --skip-dirs src/client/dist --skip-dirs e2e/node_modules --quiet /src
+  sources | docker run --rm -i -v "$TRIVY_CACHE_VOLUME:/root/.cache/trivy" -w /src --entrypoint sh "$TRIVY_IMAGE" -c 'tar xf - && trivy fs "$@" .' _ \
+    --scanners vuln,secret,misconfig --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --quiet
 }
 s_server() {
   (cd "$ROOT" && dotnet restore && dotnet build --no-restore -c Release && dotnet test --no-build -c Release) || return 1
