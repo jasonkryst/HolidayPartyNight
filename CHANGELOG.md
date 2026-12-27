@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.10.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.9.0...v1.10.0) (2026-12-27)
+
+
+### Features
+
+* **party-night:** Balloon Blowout, Hoop Shot, What's Missing? and Piggy Bank Dare ([#73](https://github.com/jasonkryst/HolidayPartyNight/issues/73)) ([9465354](https://github.com/jasonkryst/HolidayPartyNight/commit/9465354b24eb4adc67a4d1b07e6cc8c01a3e54db))
+
 ## [1.9.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.8.1...v1.9.0) (2026-12-27)
 
 
