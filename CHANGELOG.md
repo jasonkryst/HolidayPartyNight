@@ -2,6 +2,14 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.14.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.13.1...v1.14.0) (2026-12-27)
+
+
+### Features
+
+* **admin:** the game list and the questions scroll separately ([#102](https://github.com/jasonkryst/HolidayPartyNight/issues/102)) ([b22da05](https://github.com/jasonkryst/HolidayPartyNight/commit/b22da057785746037a98e50667a1f409c17b109b))
+* **occasions:** pick Birthday, Reunion, Watch Party or Snow Day at Party Night ([#101](https://github.com/jasonkryst/HolidayPartyNight/issues/101)) ([dd4ecd6](https://github.com/jasonkryst/HolidayPartyNight/commit/dd4ecd6bd9070b76e46bf5f675cc881633099c96))
+
 ## [1.13.1](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.13.0...v1.13.1) (2026-12-27)
 
 
