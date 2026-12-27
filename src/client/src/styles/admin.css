@@ -56,6 +56,13 @@
 .admin__game { display: flex; gap: 0.6rem; align-items: center; padding: 0.6rem 0.8rem; border: 0; border-radius: var(--radius-s); background: transparent; text-align: left; font-weight: 700; }
 .admin__game.is-on { background: var(--pine-lit); }
 .admin__game small { color: var(--kraft); }
+.admin__gamegroup { display: grid; gap: 0.3rem; }
+.admin__grouphead { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--kraft); margin: 0.6rem 0.8rem 0; }
+.admin__editionpick .input { width: 100%; font-weight: 700; }
+.admin__edition-side { margin-bottom: 0.4rem; }
+.admin__edition-top { display: none; }
+.admin__titlewrap { min-width: 0; }
+.admin__aka { margin: 0.2rem 0 0; }
 .admin__panel { display: grid; gap: 1rem; min-width: 0; }
 .admin__panel h1 { font-size: var(--step-3); }
 .admin__form { scroll-margin-top: 7.5rem; display: grid; gap: 0.9rem; padding: 1.2rem; border-radius: var(--radius-m); background: var(--pine); max-width: 44rem; }
@@ -83,7 +90,13 @@
   .admin__main { padding: 1rem 0.75rem 2rem; }
   .admin__split { grid-template-columns: 1fr; gap: 0.8rem; }
   .admin__games { display: none; }
-  .admin__gamepick { display: block; flex: 1; min-width: 0; }
+  /* Phones: edition, then the game with + Add beside it, then the "one game" note. */
+  .admin__panel > .row:first-child { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0.5rem; }
+  .admin__gamepick { display: contents; }
+  .admin__edition-top { display: block; grid-column: 1 / -1; order: 1; }
+  .admin__gamepick > select { order: 2; min-width: 0; }
+  .admin__panel > .row:first-child > .key { order: 3; }
+  .admin__titlewrap { grid-column: 1 / -1; order: 4; }
   .admin__panel > .row:first-child h1 { display: none; }
   .admin__gamepick .input { min-height: 48px; font-size: var(--step-0); font-weight: 700; }
   .admin__panel h1 { font-size: var(--step-2); }

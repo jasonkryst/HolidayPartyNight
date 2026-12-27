@@ -5,13 +5,17 @@ import { watchErrors } from './support'
 const USER = process.env.ADMIN_USERNAME ?? 'admin'
 const PASSWORD = process.env.ADMIN_PASSWORD ?? ''
 
-test('admin signs in and previews which edition a date gets', async ({ page }) => {
-  test.skip(!PASSWORD, 'set ADMIN_PASSWORD to the running app\'s admin password')
-  const errors = watchErrors(page)
-  await page.goto('/admin/editions')
+async function signIn(page: import('@playwright/test').Page, path: string) {
+  await page.goto(path)
   await page.locator('input[autocomplete="username"]').fill(USER)
   await page.locator('input[type="password"]').fill(PASSWORD)
   await page.getByRole('button', { name: /Sign in|Log in/ }).click()
+}
+
+test('admin signs in and previews which edition a date gets', async ({ page }) => {
+  test.skip(!PASSWORD, 'set ADMIN_PASSWORD to the running app\'s admin password')
+  const errors = watchErrors(page)
+  await signIn(page, '/admin/editions')
   await expect(page.getByRole('heading', { name: 'Preview a date' })).toBeVisible()
   // Before signing in, the page's session check is answered 401 by design; only count errors after.
   errors.length = 0
@@ -33,5 +37,36 @@ test('admin signs in and previews which edition a date gets', async ({ page }) =
   const res = await anon.request.get('/api/admin/editions')
   expect(res.status()).toBe(401)
   await anon.close()
+  expect(errors).toEqual([])
+})
+
+test('Questions: pick the edition first, and games use its names', async ({ page }) => {
+  test.skip(!PASSWORD, 'set ADMIN_PASSWORD to the running app\'s admin password')
+  const errors = watchErrors(page)
+  await signIn(page, '/admin/content')
+  const games = page.getByRole('complementary', { name: 'Games' })
+  const edition = games.getByLabel('Edition', { exact: true })
+  await expect(edition).toBeVisible()
+  errors.length = 0 // the pre-sign-in session check answers 401 by design
+
+  await edition.selectOption('party-night')
+  await expect(games.getByRole('group', { name: 'In this edition' }).getByRole('button', { name: /Quick Quiz/ })).toBeVisible()
+  await expect(games.getByRole('button', { name: /Reindeer Quiz/ })).toHaveCount(0)
+  await expect(games.getByRole('group', { name: 'TV ticker' })).toBeVisible()
+
+  await games.getByRole('button', { name: /Quick Quiz/ }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Quick Quiz')
+  await expect(page.getByText(/One game, one pool of questions: Trivia quiz · 🎄 Reindeer Quiz · 🎉 Quick Quiz/)).toBeVisible()
+
+  await edition.selectOption('christmas')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Reindeer Quiz')
+
+  await edition.selectOption('')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Trivia quiz')
+  await expect(games.getByRole('group', { name: 'Games' }).getByRole('button', { name: /Trivia quiz/ })).toBeVisible()
+
+  // The choice is remembered.
+  await page.reload()
+  await expect(page.getByRole('complementary', { name: 'Games' }).getByLabel('Edition', { exact: true })).toHaveValue('')
   expect(errors).toEqual([])
 })

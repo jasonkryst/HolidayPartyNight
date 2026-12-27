@@ -18,7 +18,35 @@ interface Entry {
   source: string
   updatedAt: string
 }
-interface Summary { game: GameInfo; total: number; enabled: number; byEdition: Record<string, number> }
+interface Version { edition: string; name: string; icon: string; inLineup: boolean }
+interface Summary {
+  game: GameInfo
+  /** What the game is in any edition ("Trivia quiz"). */
+  kind: { name: string; icon: string }
+  /** Its name in each edition (Reindeer Quiz, Quick Quiz…): one game, one pool of questions. */
+  versions: Version[]
+  ticker: boolean
+  total: number; enabled: number; byEdition: Record<string, number>
+}
+
+const EDITION_KEY = 'np.admin.edition'
+
+/** The game as this edition calls it, or its neutral name for "All editions". */
+const nameIn = (s: Summary, edition: string) => {
+  const v = edition ? s.versions.find((x) => x.edition === edition) : undefined
+  return v ? { icon: v.icon, name: v.name } : s.kind
+}
+
+/** Games grouped for the picker: the edition's line-up, its other games, then the TV ticker. */
+function groups(summary: Summary[], edition: string): { label: string; items: Summary[] }[] {
+  const games = summary.filter((s) => !s.ticker)
+  const ticker = summary.filter((s) => s.ticker)
+  const inLineup = (s: Summary) => !!s.versions.find((v) => v.edition === edition)?.inLineup
+  const out = edition
+    ? [{ label: 'In this edition', items: games.filter(inLineup) }, { label: 'Other games', items: games.filter((s) => !inLineup(s)) }]
+    : [{ label: 'Games', items: games }]
+  return [...out, { label: 'TV ticker', items: ticker }].filter((g) => g.items.length > 0)
+}
 interface EditionRef { id: string; label: string; emoji: string }
 
 const empty = (gameType: string, editions: string[] = []) => ({ gameType, prompt: '', answer: '', alternates: '', note: '', tags: '', editions, enabled: true })
@@ -46,8 +74,16 @@ export function ContentAdmin() {
   const [error, setError] = useState<string | null>(null)
   const [flash, setFlash] = useState<string | null>(null)
   const [editions, setEditions] = useState<EditionRef[]>([])
-  const [edition, setEdition] = useState('')
-  useEffect(() => { api<{ editions: EditionRef[] }>('/api/admin/editions').then((r) => setEditions(r.editions)).catch(() => {}) }, [])
+  // Edition first: it decides what the games are called. Defaults to today's edition; "" = all editions.
+  const [edition, setEditionState] = useState(() => localStorage.getItem(EDITION_KEY) ?? '')
+  const setEdition = (id: string) => { setEditionState(id); localStorage.setItem(EDITION_KEY, id) }
+  useEffect(() => {
+    api<{ editions: EditionRef[]; now: { edition: string } }>('/api/admin/editions').then((r) => {
+      setEditions(r.editions)
+      const saved = localStorage.getItem(EDITION_KEY)
+      if (saved === null || (saved && !r.editions.some((e) => e.id === saved))) setEditionState(r.now.edition)
+    }).catch(() => {})
+  }, [])
   const editionName = (id: string) => { const e = editions.find((x) => x.id === id); return e ? `${e.emoji} ${e.label}` : id }
 
   const loadSummary = useCallback(() => api<Summary[]>('/api/admin/content/summary').then((s) => { setSummary(s); setGame((g) => g || s[0]?.game.id || '') }), [])
@@ -64,6 +100,11 @@ export function ContentAdmin() {
 
   const spec = CONTENT_FIELDS[game] ?? CONTENT_FIELDS['merry-minds']
   const info = useMemo(() => summary.find((s) => s.game.id === game), [summary, game])
+  const shown = info ? nameIn(info, edition) : null
+  const picker = useMemo(() => groups(summary, edition), [summary, edition])
+  const countOf = (s: Summary) => (edition ? s.byEdition?.[edition] ?? 0 : `${s.enabled}/${s.total}`)
+  /** The other names this game goes by, e.g. "Trivia quiz · 🎄 Reindeer Quiz · 🎉 Quick Quiz". */
+  const aka = info ? [info.kind.name, ...[...new Map(info.versions.map((v) => [v.name, v])).values()].map((v) => `${editions.find((e) => e.id === v.edition)?.emoji ?? ''} ${v.name}`.trim())] : []
 
   const refresh = async (msg: string) => { setFlash(msg); setTimeout(() => setFlash(null), 2500); await Promise.all([loadItems(), loadSummary()]) }
 
@@ -117,30 +158,60 @@ export function ContentAdmin() {
     try {
       const items = JSON.parse(await file.text())
       if (!Array.isArray(items)) throw new Error('The file should contain a JSON array of items.')
-      const replace = confirm(`Import ${items.length} items into ${info?.game.name}.\n\nOK = replace ALL existing ${info?.game.name} content\nCancel = add to existing content`)
+      const replace = confirm(`Import ${items.length} items into ${shown?.name}.\n\nOK = replace ALL existing ${shown?.name} content\nCancel = add to existing content`)
       const r = await api<{ imported: number }>('/api/admin/content/import', { method: 'POST', json: { gameType: game, items, replaceExisting: replace } })
       await refresh(`Imported ${r.imported} items.`)
     } catch (e) { setError(e instanceof Error ? e.message : 'Import failed.') }
   }
 
+  function editionPicker(className: string) {
+    if (editions.length < 2) return null
+    return (
+      <label className={`admin__editionpick ${className}`}>
+        <span className="visually-hidden">Edition</span>
+        <select className="input" aria-label="Edition" value={edition} onChange={(e) => setEdition(e.target.value)}>
+          {editions.map((ed) => <option key={ed.id} value={ed.id}>{ed.emoji} {ed.label}</option>)}
+          <option value="">🌐 All editions</option>
+        </select>
+      </label>
+    )
+  }
+
   return (
     <div className="admin__split">
       <aside className="admin__games" aria-label="Games">
-        {summary.map((s) => (
-          <button key={s.game.id} className={`admin__game${s.game.id === game ? ' is-on' : ''}`} onClick={() => { setGame(s.game.id); setDraft(null) }}>
-            <span aria-hidden="true">{s.game.icon}</span>
-            <span className="grow">{s.game.name}</span>
-            <small title={edition ? `Enabled items ${editionName(edition)} can use` : 'Enabled / total'}>{edition ? s.byEdition?.[edition] ?? 0 : `${s.enabled}/${s.total}`}</small>
-          </button>
+        {editionPicker('admin__edition-side')}
+        {picker.map((g) => (
+          <div key={g.label} className="admin__gamegroup" role="group" aria-label={g.label}>
+            <h2 className="admin__grouphead">{g.label}</h2>
+            {g.items.map((s) => {
+              const n = nameIn(s, edition)
+              return (
+                <button key={s.game.id} className={`admin__game${s.game.id === game ? ' is-on' : ''}`} onClick={() => { setGame(s.game.id); setDraft(null) }}>
+                  <span aria-hidden="true">{n.icon}</span>
+                  <span className="grow">{n.name}</span>
+                  <small title={edition ? `Enabled items ${editionName(edition)} can use` : 'Enabled / total'}>{countOf(s)}</small>
+                </button>
+              )
+            })}
+          </div>
         ))}
       </aside>
 
       <section className="admin__panel">
         <div className="row">
-          <h1 className="grow">{info?.game.icon} {info?.game.name}</h1>
+          <div className="grow admin__titlewrap">
+            <h1>{shown?.icon} {shown?.name}</h1>
+            {!info?.ticker && aka.length > 1 && <p className="muted small admin__aka">One game, one pool of questions: {aka.join(' · ')}</p>}
+          </div>
           <div className="admin__gamepick">
+            {editionPicker('admin__edition-top')}
             <select className="input" aria-label="Game" value={game} onChange={(e) => { setGame(e.target.value); setDraft(null) }}>
-              {summary.map((s) => <option key={s.game.id} value={s.game.id}>{s.game.icon} {s.game.name} ({edition ? s.byEdition?.[edition] ?? 0 : `${s.enabled}/${s.total}`})</option>)}
+              {picker.map((g) => (
+                <optgroup key={g.label} label={g.label}>
+                  {g.items.map((s) => { const n = nameIn(s, edition); return <option key={s.game.id} value={s.game.id}>{n.icon} {n.name} ({countOf(s)})</option> })}
+                </optgroup>
+              ))}
             </select>
           </div>
           {game !== 'snowball-showdown' && <button className="key key--gilt key--small" onClick={() => openDraft(empty(game, edition ? [edition] : []))}>+ Add</button>}
@@ -189,12 +260,6 @@ export function ContentAdmin() {
           <>
             <div className="row admin__tools">
               <input className="input admin__search" type="search" placeholder="Search…" aria-label="Search questions" value={q} onChange={(e) => setQ(e.target.value)} />
-              {editions.length > 1 && (
-                <select className="input admin__select" aria-label="Edition" value={edition} onChange={(e) => setEdition(e.target.value)}>
-                  <option value="">All editions</option>
-                  {editions.map((ed) => <option key={ed.id} value={ed.id}>{ed.emoji} {ed.label}</option>)}
-                </select>
-              )}
               <details className="admin__more">
                 <summary className="key key--ghost key--small">More ▾</summary>
                 <div className="admin__menu">

@@ -9,7 +9,17 @@ public sealed record GameInfo(
     IReadOnlyList<string> HowTo,
     int MinPlayers = 1,
     int ApproxMinutes = 4,
-    bool UsesContent = true);
+    bool UsesContent = true)
+{
+    /// <summary>
+    /// What the game is, without any edition's theme ("Trivia quiz"), for admin pages that span
+    /// editions. Each edition dresses it up with its own name (Reindeer Quiz, Quick Quiz…).
+    /// </summary>
+    public GameKind Kind { get; init; } = new(Name, Icon);
+}
+
+/// <summary>A game's edition-neutral name and icon.</summary>
+public sealed record GameKind(string Name, string Icon);
 
 /// <summary>
 /// A number an admin can tune per game (rounds, timers). Timers are in seconds and the
