@@ -7,7 +7,7 @@
 ## What exists today
 
 - **A private profile per phone:** a random id that only that phone knows (`profileId()` in `lib/storage.ts`). Nothing personal is attached to it.
-- **"Your North Pole record"** (`MyRecord.tsx`, `GET /api/stats/profile/{id}`): parties, wins, podiums, points, best score and best game.
+- **"Your North Pole record"** (`MyRecord.tsx`, `GET /api/stats/me`): story 1 below.
 - **Hall of Fame** and **Admin → Game history**: every finished party, its players, rounds and score events (`games`, `game_players`, `game_rounds`, `score_events`).
 
 Everything below builds on that data. Most stories need no new tables.
@@ -15,6 +15,8 @@ Everything below builds on that data. Most stories need no new tables.
 ## Stories
 
 ### 1. Player page (M)
+**Shipped.** Places compare people you've been at a party with, by average, after 3 plays.
+
 A "My record" page on the phone (from the lobby, the end screen and the home page if this phone has played).
 - Lifetime: parties, wins, podiums, total points, best party score, win rate.
 - **Per game:** rounds played, average and best score, rank among the family ("2nd best at Sketchy Santa").

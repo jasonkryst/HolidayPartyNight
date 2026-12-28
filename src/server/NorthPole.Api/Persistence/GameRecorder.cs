@@ -48,7 +48,14 @@ public sealed class GameRecorder(DbWriteQueue queue) : IRoomObserver
     public void RoundStarted(Room room, int roundIndex, string gameId)
     {
         var rec = new GameRoundRecord { GameId = room.GameId, RoundIndex = roundIndex, GameType = gameId };
-        queue.Enqueue(db => { db.GameRounds.Add(rec); return Task.CompletedTask; });
+        queue.Enqueue(async db =>
+        {
+            // After a server restart an interrupted game is played again from the start: forget the first try's points.
+            var again = await db.GameRounds.Where(r => r.GameId == rec.GameId && r.RoundIndex == roundIndex)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.StartedAt, rec.StartedAt).SetProperty(r => r.EndedAt, (DateTimeOffset?)null));
+            if (again == 0) db.GameRounds.Add(rec);
+            else await db.ScoreEvents.Where(e => e.GameId == rec.GameId && e.RoundIndex == roundIndex && e.GameType == gameId).ExecuteDeleteAsync();
+        });
     }
 
     public void ContentDrawn(Room room, IReadOnlyList<Guid> contentIds)

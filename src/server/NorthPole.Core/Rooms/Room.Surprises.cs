@@ -91,7 +91,7 @@ public sealed partial class Room
                 if (v is null || picked is null) continue;
                 if (winners.Any(w => w.Id == pick))
                 {
-                    Award(v, BetPoints, "side-bet");
+                    Award(v, BetPoints, SideBetReason);
                     right++;
                     Whisper(v, $"🎯 Your bet on {(pick == v.Id ? "yourself" : picked.Name)} paid off! +{BetPoints}");
                 }
@@ -110,7 +110,7 @@ public sealed partial class Room
             var bottom = connected.Skip(connected.Count / 2).ToList();
             var lucky = bottom[_random.Next(bottom.Count)];
             var gift = _random.Next(2, 7) * 50;
-            Award(lucky, gift, "mystery-gift");
+            Award(lucky, gift, GiftReason);
             AddNews("gift", Edition.Say("news.gift", ("name", lucky.Name), ("points", gift)), lucky.Avatar);
             Cue("pop");
         }
@@ -201,7 +201,7 @@ public sealed partial class Room
             if (agent is null) return null;
             if (done)
             {
-                Award(agent, MissionPoints, "mission");
+                Award(agent, MissionPoints, MissionReason);
                 AddNews("mission", $"🕵️ MISSION ACCOMPLISHED! {agent.Name}'s secret mission was: {m.Text.TrimEnd('.')}. +{MissionPoints}!", agent.Avatar);
                 Cue("fanfare");
             }

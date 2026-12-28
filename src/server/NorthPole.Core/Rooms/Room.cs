@@ -641,6 +641,11 @@ public sealed partial class Room
 
     private bool IsFinaleRound => DoubleFinale && _playlist.Count > 1 && _roundIndex == _playlist.Count - 1;
 
+    private const string SideBetReason = "side-bet", GiftReason = "mystery-gift", MissionReason = "mission", PredictionReason = "prediction";
+
+    /// <summary>Points that aren't from playing the game they arrived during, so records don't credit them to it.</summary>
+    public static readonly string[] BonusReasons = [SideBetReason, GiftReason, MissionReason, PredictionReason];
+
     private void Award(Player p, int points, string reason)
     {
         if (IsFinaleRound) points *= 2;

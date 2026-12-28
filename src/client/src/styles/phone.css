@@ -213,3 +213,18 @@
 .halftime__scores > * { min-width: 0; }
 .halftime__scores .input { width: 100%; min-width: 0; text-align: center; }
 .halftime .linkish { min-height: 44px; }
+
+/* The whole record, over the lobby, the end screen or the home page */
+.record .key { margin-top: 0.7rem; }
+.recordpage { width: 100%; max-width: 34rem; height: 100dvh; max-height: none; margin: 0 auto; padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); border: 0; background: var(--pine); color: var(--frost); overflow-y: auto; text-align: left; }
+.recordpage::backdrop { background: rgb(4 20 15 / 0.7); }
+.recordpage > * + * { margin-top: 1rem; }
+.recordpage .record__stats { text-align: center; }
+.recordpage h3 { margin: 0 0 0.3rem; font-size: var(--step-1); color: var(--gilt); }
+.recordpage p { margin-bottom: 0; }
+.recordpage__list { list-style: none; margin: 0; padding: 0; }
+.recordpage__list li { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+.recordpage__icon { font-size: 1.4rem; }
+.recordpage__main { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.recordpage__main small, .recordpage__place small { opacity: 0.8; font-weight: 400; }
+.recordpage__place { font-weight: 800; white-space: nowrap; }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Avatar } from '../components/Avatar'
+import { MyRecordLink } from '../components/MyRecord'
 import { api } from '../lib/api'
 import { useWords } from '../lib/edition'
 import { FamilyFacts } from './FamilyFacts'
@@ -71,6 +72,7 @@ export function HeadElfLobby({ view, run, command }: { view: PlayerView; run: Ru
       <div>
         <h1>You're the {w('host')} {w('hostEmoji')}</h1>
         <p className="muted">Pick tonight's games, then start when everyone's on the TV.</p>
+        <MyRecordLink />
       </div>
 
       <ul className="chips" aria-label="Who's here">
