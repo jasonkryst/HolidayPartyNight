@@ -55,7 +55,11 @@ sources()      {
   (cd "$ROOT" && git ls-files -co --exclude-standard -z | while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done | tar --null -T - -cf -)
 }
 s_semgrep()    {
-  sources | docker run --rm -i -w /src "$SEMGREP_IMAGE" sh -c 'tar xf - && git init -q . && git add -A && semgrep scan "$@" --metrics=off --error' _ "${SEMGREP_CONFIGS[@]}"
+  # On a busy computer rules can time out, and Semgrep then skips the file but still passes. Allow more
+  # time than its default 5 seconds a rule, and fail if any rule still didn't finish.
+  sources | docker run --rm -i -w /src "$SEMGREP_IMAGE" sh -c 'tar xf - && git init -q . && git add -A && { semgrep scan "$@" --metrics=off --error --timeout 60 2>&1; echo $? > /tmp/code; } | tee /tmp/out
+    if grep -q "timeout error" /tmp/out; then echo "Semgrep rules timed out, so the scan is incomplete. Run it again with less running."; exit 1; fi
+    exit "$(cat /tmp/code)"' _ "${SEMGREP_CONFIGS[@]}"
 }
 s_trivy_fs()   {
   sources | docker run --rm -i -v "$TRIVY_CACHE_VOLUME:/root/.cache/trivy" -w /src --entrypoint sh "$TRIVY_IMAGE" -c 'tar xf - && trivy fs "$@" .' _ \

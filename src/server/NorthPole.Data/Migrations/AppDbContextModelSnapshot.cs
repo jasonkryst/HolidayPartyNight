@@ -23,6 +23,27 @@ namespace NorthPole.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("NorthPole.Data.Entities.AdminRecoveryCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AdminUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdminUserId", "CodeHash")
+                        .IsUnique();
+
+                    b.ToTable("admin_recovery_codes", (string)null);
+                });
+
             modelBuilder.Entity("NorthPole.Data.Entities.AdminUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -34,6 +55,16 @@ namespace NorthPole.Data.Migrations
 
                     b.Property<DateTimeOffset?>("LastLoginAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("MfaEnabledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("MfaLastStep")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("MfaSecret")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -358,6 +389,15 @@ namespace NorthPole.Data.Migrations
                     b.HasIndex("GameId");
 
                     b.ToTable("score_events", (string)null);
+                });
+
+            modelBuilder.Entity("NorthPole.Data.Entities.AdminRecoveryCode", b =>
+                {
+                    b.HasOne("NorthPole.Data.Entities.AdminUser", null)
+                        .WithMany()
+                        .HasForeignKey("AdminUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("NorthPole.Data.Entities.GamePlayerRecord", b =>

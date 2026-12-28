@@ -28,6 +28,7 @@ public static class AdminEndpoints
     {
         var open = app.MapGroup("/api/admin");
         open.MapPost("/login", Login).RequireRateLimiting("strict");
+        open.MapPost("/login/code", MfaEndpoints.LoginCode).RequireRateLimiting("strict");
         open.MapPost("/logout", async (HttpContext http, ILoggerFactory loggers) =>
         {
             if (NorthPole.Api.Logging.AuditLogging.AdminName(http.User) is { } who)
@@ -38,6 +39,9 @@ public static class AdminEndpoints
 
         var admin = app.MapGroup("/api/admin").RequireAuthorization().WithAuditLog();
         admin.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(new { username = user.Identity!.Name }));
+
+        // ---- two-step sign-in
+        admin.MapMfaEndpoints();
 
         // ---- logs (browse, export, retention)
         admin.MapLogEndpoints();
@@ -211,7 +215,7 @@ public static class AdminEndpoints
 
         // ---- admins
         admin.MapGet("/users", async (AppDbContext db, CancellationToken ct) =>
-            Results.Ok(await db.AdminUsers.AsNoTracking().OrderBy(u => u.Username).Select(u => new { u.Id, u.Username, u.CreatedAt, u.LastLoginAt }).ToListAsync(ct)));
+            Results.Ok(await db.AdminUsers.AsNoTracking().OrderBy(u => u.Username).Select(u => new { u.Id, u.Username, u.CreatedAt, u.LastLoginAt, mfa = u.MfaEnabledAt != null }).ToListAsync(ct)));
 
         admin.MapPost("/users", async (CreateAdminRequest req, AppDbContext db, PasswordService passwords, CancellationToken ct) =>
         {
@@ -291,19 +295,21 @@ public static class AdminEndpoints
         var ip = http.Connection.RemoteIpAddress?.ToString();
         var username = PasswordService.NormalizeUsername(req.Username);
         var user = await db.AdminUsers.FirstOrDefaultAsync(u => u.Username == username, ct);
-        if (user is null || !passwords.Verify(user.PasswordHash, req.Password ?? ""))
+        // An unknown username takes as long to refuse as a wrong password, so the timing doesn't say which names exist.
+        var passwordOk = passwords.Verify(user?.PasswordHash ?? passwords.Decoy, req.Password ?? "");
+        if (user is null || !passwordOk)
         {
             // Name the account only if it exists: people sometimes type their password into the username box.
             if (user is null) audit.LogWarning("Failed admin login for an unknown username from {Ip}", ip);
             else audit.LogWarning("Failed admin login for {Admin} (wrong password) from {Ip}", user.Username, ip);
             return Results.Json(new { error = "Wrong username or password." }, statusCode: 401);
         }
-        audit.LogInformation("Admin {Admin} logged in from {Ip}", user.Username, ip);
-
-        user.LastLoginAt = DateTimeOffset.UtcNow;
-        await db.SaveChangesAsync(ct);
-        await AdminSession.SignInAsync(http, user);
-        return Results.Ok(new { username = user.Username });
+        if (user.MfaEnabledAt is not null)
+        {
+            await AdminSession.StartPendingAsync(http, user);
+            return Results.Ok(new { codeRequired = true });
+        }
+        return await AdminSession.CompleteLoginAsync(http, db, user, audit, ct);
     }
 
     private static object DecisionView(EditionDecision d) => new

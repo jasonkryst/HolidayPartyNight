@@ -80,6 +80,17 @@ docker compose exec -T db pg_dump -U northpole northpole | gzip > northpole-$(da
 gunzip -c northpole-2026-12-25.sql.gz | docker compose exec -T db psql -U northpole northpole
 ```
 
+If any admin uses two-step sign-in, back up the encryption keys too. Without them, authenticator codes stop working (recovery codes still do) and everyone has to sign in again.
+
+```bash
+# backup
+docker compose exec -T app tar -cC /app/keys . > northpole-keys.tar
+# restore, then restart so they're used
+docker compose exec -T app tar -xC /app/keys < northpole-keys.tar && docker compose restart app
+```
+
+Keep the keys private, and away from the database backup: anyone with both could make admins' codes.
+
 ## Troubleshooting
 
 | Symptom | Fix |
@@ -87,6 +98,8 @@ gunzip -c northpole-2026-12-25.sql.gz | docker compose exec -T db psql -U northp
 | Phones show "Reconnecting…" forever | Websockets Support is off in NPM, or a proxy is buffering. Turn it on, then reload the page. |
 | TV is silent | Browsers block audio until a click. Click anywhere on the TV page once; a hint is shown until you do. Check "Music on/off" in the footer. |
 | "That's not the right host PIN" | An admin can change or remove the PIN in /admin → Settings. |
+| An admin lost their phone and recovery codes | Another admin can reset it in /admin → Admins. For a sole admin: `docker compose exec app dotnet NorthPole.Api.dll reset-mfa USERNAME`. |
+| Authenticator codes stopped working after moving servers | The `keys` volume wasn't moved with the database. Sign in with a recovery code, then turn two-step sign-in off and on again. |
 | Admin keeps getting logged out after updates | The `keys` volume must persist. Don't `docker compose down -v`. |
 | Something went wrong at the party | Open /admin → Logs, or run `docker compose logs app`. See [logging.md](logging.md). |
 | App container restarts in a loop | `docker compose logs app`. The usual cause is a wrong `POSTGRES_PASSWORD` after the db volume was already created with a different one. |

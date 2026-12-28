@@ -1,4 +1,4 @@
-import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
 export const TV = { viewport: { width: 1920, height: 1080 } }
 export const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }
@@ -14,6 +14,13 @@ export function watchErrors(page: Page, errors: string[] = []): string[] {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`) })
   return errors
 }
+
+/**
+ * A home's IP address, to send as X-Forwarded-For. The app believes it from the private network the tests
+ * run on, as it does from the real reverse proxy. A retry runs in a new worker, so it gets addresses
+ * whose rate limits aren't used up.
+ */
+export const address = (n: number) => `198.18.${test.info().workerIndex % 256}.${n}`
 
 export interface Party { tv: Page; code: string; contexts: BrowserContext[]; errors: string[] }
 

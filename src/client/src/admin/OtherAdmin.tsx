@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api'
+import { TwoStep } from './TwoStep'
 
 export function RoomsAdmin() {
   const [rooms, setRooms] = useState<{ code: string; stage: string; createdAt: string; hostConnected: boolean; players: { name: string; score: number; connected: boolean }[] }[]>([])
@@ -32,7 +33,7 @@ export function RoomsAdmin() {
 }
 
 export function UsersAdmin({ me }: { me: string }) {
-  const [users, setUsers] = useState<{ id: string; username: string; createdAt: string; lastLoginAt: string | null }[]>([])
+  const [users, setUsers] = useState<{ id: string; username: string; createdAt: string; lastLoginAt: string | null; mfa: boolean }[]>([])
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [current, setCurrent] = useState('')
@@ -51,13 +52,14 @@ export function UsersAdmin({ me }: { me: string }) {
       {msg && <p className="admin__flash" role="status">{msg}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <table className="admin__table">
-        <thead><tr><th>Username</th><th>Last login</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
+        <thead><tr><th>Username</th><th>Last login</th><th>Two-step</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
         <tbody>
           {users.map((u) => (
             <tr key={u.id}>
               <td>{u.username}{u.username === me && ' (you)'}</td>
               <td>{u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : 'Never'}</td>
-              <td className="admin__actions">{u.username !== me && <button className="key key--ghost key--small" onClick={() => { if (confirm(`Remove admin ${u.username}?`)) void attempt(() => api(`/api/admin/users/${u.id}`, { method: 'DELETE' }), 'Removed.') }}>Remove</button>}</td>
+              <td>{u.mfa ? '🔐 On' : 'Off'}</td>
+              <td className="admin__actions">{u.username !== me && u.mfa && <button className="key key--ghost key--small" onClick={() => { if (confirm(`Turn off two-step sign-in for ${u.username}? Do this only if they lost their phone and recovery codes.`)) void attempt(() => api(`/api/admin/users/${u.id}/mfa`, { method: 'DELETE' }), `Two-step sign-in is off for ${u.username}.`) }}>Reset two-step</button>}{u.username !== me && <button className="key key--ghost key--small" onClick={() => { if (confirm(`Remove admin ${u.username}?`)) void attempt(() => api(`/api/admin/users/${u.id}`, { method: 'DELETE' }), 'Removed.') }}>Remove</button>}</td>
             </tr>
           ))}
         </tbody>
@@ -75,6 +77,7 @@ export function UsersAdmin({ me }: { me: string }) {
         <div className="field"><label htmlFor="xp">New password</label><input id="xp" className="input" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} /></div>
         <button className="key key--gilt key--small">Change password</button>
       </form>
+      <TwoStep onChange={load} />
     </section>
   )
 }

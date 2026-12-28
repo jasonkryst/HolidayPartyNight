@@ -85,3 +85,16 @@ One shared limit covered room codes and public content, so ten phones on one Wi-
 | Changing a password had no limit on wrong guesses of the current one | Fixed: shares the login limit (10 a minute per address) |
 
 Everyone has to sign in once more after this update, because older cookies carry no stamp.
+
+## Two-step admin sign-in (2026-12-27, #92)
+
+Optional per admin: TOTP codes (RFC 6238, using Otp.NET) with 10 single-use recovery codes.
+
+- **A password alone never signs in.** It gives a 5-minute cookie with its own encryption purpose, which only the code step accepts.
+- **Codes** are 6 digits, one 30-second step early or late at most. The database records the last step used in the same statement that checks it, so a code can't be used twice, even at the same moment.
+- **Guessing** is limited to 5 wrong codes per account in 15 minutes, on top of 10 tries a minute per address. Only someone with the password gets that far. The count is in memory, so a restart clears it.
+- **Secrets** are encrypted with the Data Protection keys and tied to the account. Recovery codes are 80 random bits, stored as SHA-256 hashes. Neither is logged or shown again.
+- **Turning it on or off, or having it reset,** signs that admin out everywhere else, and is in the audit log. So are wrong codes and used recovery codes.
+- **The QR code is drawn in the browser.** The secret goes to no other service.
+
+Also fixed: refusing an unknown username was faster than refusing a wrong password, so timing could reveal which admin names exist. Both now do the same work.

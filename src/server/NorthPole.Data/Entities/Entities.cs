@@ -11,6 +11,20 @@ public sealed class AdminUser
     public Guid SecurityStamp { get; set; } = Guid.NewGuid();
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? LastLoginAt { get; set; }
+    /// <summary>Two-step sign-in: the authenticator app's secret, encrypted. Set during setup, before it's on.</summary>
+    public string? MfaSecret { get; set; }
+    /// <summary>When two-step sign-in was turned on; null = off.</summary>
+    public DateTimeOffset? MfaEnabledAt { get; set; }
+    /// <summary>The time step of the last app code used, so no code works twice.</summary>
+    public long? MfaLastStep { get; set; }
+}
+
+/// <summary>An unused recovery code (hashed). Using one deletes it.</summary>
+public sealed class AdminRecoveryCode
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid AdminUserId { get; set; }
+    public required string CodeHash { get; set; }
 }
 
 /// <summary>Key/value settings editable at runtime (e.g. the host PIN hash).</summary>

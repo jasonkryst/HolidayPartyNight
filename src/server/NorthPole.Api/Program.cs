@@ -45,6 +45,11 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration["Analytics:GoogleMeasuremen
 
 var connectionString = WithoutGssProbe(builder.Configuration.GetConnectionString("Default")
     ?? "Host=localhost;Port=5432;Database=northpole;Username=northpole;Password=northpole");
+if (args is [AdminCommands.ResetMfa, ..])
+{
+    Environment.ExitCode = await AdminCommands.ResetMfaAsync(args, connectionString);
+    return;
+}
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connectionString));
 
 /// <summary>
@@ -91,6 +96,8 @@ builder.Services.AddSignalR(o =>
 
 // ---------------------------------------------------------------- security
 builder.Services.AddSingleton<PasswordService>();
+builder.Services.AddSingleton<MfaAttempts>();
+builder.Services.AddScoped<AdminMfa>();
 builder.Services.AddSingleton<HostPinService>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
@@ -104,6 +111,16 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         // An API: answer 401/403 instead of redirecting to a login page.
         o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = 401; return Task.CompletedTask; };
         o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = 403; return Task.CompletedTask; };
+    })
+    .AddCookie(AdminSession.PendingScheme, o =>
+    {
+        o.Cookie.Name = "northpole.admin.pending";
+        o.Cookie.Path = "/api/admin/login";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Strict;
+        o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        o.ExpireTimeSpan = AdminSession.PendingFor;
+        o.SlidingExpiration = false;
     });
 builder.Services.AddAuthorization();
 var keysPath = builder.Configuration["DataProtection:KeysPath"];

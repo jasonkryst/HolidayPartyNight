@@ -1,11 +1,12 @@
 import { expect, test, type Browser, type BrowserContext } from '@playwright/test'
+import { address } from './support'
 
 const USER = process.env.ADMIN_USERNAME ?? 'admin'
 const PASSWORD = process.env.ADMIN_PASSWORD ?? ''
 const FIRST = 'first-throwaway-pass'
 const SECOND = 'second-throwaway-pass'
 
-// Its own address (see limits.spec.ts), so these logins don't use up the other tests' limit.
+// Its own address (see support.ts), so these logins don't use up the other tests' limit.
 const device = (browser: Browser, ip: string) => browser.newContext({ extraHTTPHeaders: { 'X-Forwarded-For': ip } })
 const login = async (c: BrowserContext, username: string, password: string) =>
   (await c.request.post('/api/admin/login', { data: { username, password } })).status()
@@ -14,7 +15,7 @@ const me = async (c: BrowserContext) => (await c.request.get('/api/admin/me')).s
 test.skip(!PASSWORD, "set ADMIN_PASSWORD to the running app's admin password")
 
 test('changing a password signs out other devices, and removing an admin signs them out', async ({ browser }) => {
-  const [owner, laptop, phone] = await Promise.all([1, 2, 3].map((n) => device(browser, `203.0.113.${40 + n}`)))
+  const [owner, laptop, phone] = await Promise.all([1, 2, 3].map((n) => device(browser, address(40 + n))))
   const name = `helper-${Date.now()}`
   expect(await login(owner, USER, PASSWORD)).toBe(200)
   const { id } = await (await owner.request.post('/api/admin/users', { data: { username: name, password: FIRST } })).json()
@@ -51,7 +52,7 @@ test('changing a password signs out other devices, and removing an admin signs t
 })
 
 test('guessing the current password is limited', async ({ browser }) => {
-  const c = await device(browser, '203.0.113.50')
+  const c = await device(browser, address(50))
   expect(await login(c, USER, PASSWORD)).toBe(200)
   const tries = await Promise.all(Array.from({ length: 12 }, () =>
     c.request.post('/api/admin/users/me/password', { data: { currentPassword: 'wrong', newPassword: SECOND } })))
