@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { createHmac } from 'node:crypto'
 import { expect, test, type Browser, type BrowserContext } from '@playwright/test'
-import { SMALL_PHONE, watchErrors } from './support'
+import { address, SMALL_PHONE, watchErrors } from './support'
 
 const USER = process.env.ADMIN_USERNAME ?? 'admin'
 const PASSWORD = process.env.ADMIN_PASSWORD ?? ''
@@ -22,10 +22,10 @@ async function appCode(secret: string, steps = 0): Promise<string> {
   return String((mac.readUInt32BE(mac[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0')
 }
 
-// Every device gets its own address (see limits.spec.ts), so only the limits under test apply.
-let address = 60
+// Every device gets its own address (see support.ts), so only the limits under test apply.
+let home = 60
 const device = (browser: Browser, options = {}) =>
-  browser.newContext({ ...options, extraHTTPHeaders: { 'X-Forwarded-For': `203.0.113.${address++}` } })
+  browser.newContext({ ...options, extraHTTPHeaders: { 'X-Forwarded-For': address(home++) } })
 const post = (c: BrowserContext, path: string, data: object = {}) => c.request.post(`/api/admin${path}`, { data })
 const me = async (c: BrowserContext) => (await c.request.get('/api/admin/me')).status()
 const password = async (c: BrowserContext, username: string) => (await post(c, '/login', { username, password: PASS })).json()
@@ -54,6 +54,7 @@ test('on a small phone: set it up, then sign in with a code and with a recovery 
   try {
     const page = await ctx.newPage()
     const signIn = async () => {
+      await expect(page.getByRole('heading', { name: 'Admin login' })).toBeVisible()
       await page.getByLabel('Username').fill(h.name)
       await page.getByLabel('Password').fill(PASS)
       await page.getByRole('button', { name: 'Log in' }).click()
@@ -77,7 +78,7 @@ test('on a small phone: set it up, then sign in with a code and with a recovery 
     const recovery = await page.locator('.admin__codes li').first().innerText()
     await page.getByRole('button', { name: "I've saved them" }).click()
     await expect(page.getByText('10 recovery codes left')).toBeVisible()
-    await expect(page.getByRole('row', { name: new RegExp(h.name) })).toContainText('On')
+    await expect(page.getByRole('row').filter({ hasText: h.name })).toContainText('On')
     expect(errors).toEqual([])
 
     await logOut()
@@ -167,7 +168,7 @@ test('guessing codes is limited per account, whatever the address, and another a
     const { secret } = await turnOn(c)
     await password(guesser, h.name)
     const guesses = await Promise.all(Array.from({ length: 8 }, (_, i) =>
-      guesser.request.post('/api/admin/login/code', { data: { code: 'not-a-code' }, headers: { 'X-Forwarded-For': `203.0.113.${200 + i}` } })))
+      guesser.request.post('/api/admin/login/code', { data: { code: 'not-a-code' }, headers: { 'X-Forwarded-For': address(200 + i) } })))
     expect(guesses.map((r) => r.status()).sort()).toEqual([401, 401, 401, 401, 401, 429, 429, 429])
     expect(await code(guesser, await appCode(secret))).toBe(429) // even the right code
 
