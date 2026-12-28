@@ -74,7 +74,7 @@ Every Christmas game with a neutral version comes along. These are re-skins: sam
 ### New for Party Night (pick 2–3 for the first release)
 1. **Know the Guest** 👑 *(guest of honor round, S–M)*: described above. Birthday's signature game.
 2. **Hot Take** 🌶️ *(agree-o-meter, S)*: the TV shows a playful opinion ("Pineapple belongs on pizza"). Everyone slides from 😖 to 😍 on their phone, and then predicts **where the room's average** will land. Closest prediction wins, and the TV shows the spread with everyone's faces. Good for conversation, and it needs no general knowledge, so kids and grandparents compete evenly.
-3. **Charades Relay** 🎭 *(acting, M)*: one player gets a prompt on their phone and acts it out. The others type guesses, and the phone checks them with forgiving fuzzy matching. Points for the actor and the first guesser. The TV shows a timer and the guess count, never the answer. This is the "Live Charades" idea from the game backlog, a natural fit here.
+3. **Charades Relay** 🎭 *(acting, M)*: one player gets a prompt on their phone and acts it out. The others type guesses, and the phone checks them with forgiving fuzzy matching. Points for the actor and the first guesser. The TV shows a timer and the guess count, never the answer. This is the "Live Charades" idea from the game backlog, a natural fit here. **Shipped** (`charades-relay`), with a relay twist: each right guess brings the next prompt until the actor's minute is up. A Christmas version (Candy Cane Charades) is in the picker.
 4. **Would You Rather** ⚖️ *(prediction vote, S)*: pick a side, but score by predicting which side the **majority** picks. A minority pick that was predicted correctly earns a bonus. Fast filler between bigger games.
 5. **Countdown Freeze** ⏱️ *(internal clock, S)*: count to 10 seconds in your head, and get closest to 10.0. Shared with the New Year's Eve edition. **Shipped** (`countdown-freeze`).
 
@@ -105,7 +105,7 @@ None. Every Christmas game has a neutral version above. Holiday-specific variant
 8. Would You Rather game (S)
 9. Re-skin content packs for the 15 games (M–L, mostly writing)
 10. No repeats across a player's recent parties, using profile history (S)
-11. Charades Relay with fuzzy answer matching (M, optional for the first release)
+11. Charades Relay with fuzzy answer matching (M). **Shipped** (`charades-relay`).
 12. Occasion extras: the Reunion fact form (shared with New Year's Eve), the Watch Party pause and halftime predictions (shared pause screen) (S each)
 
 ## Acceptance

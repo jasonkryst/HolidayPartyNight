@@ -52,6 +52,21 @@ export async function joinPhone(browser: Browser, party: Party, name: string, de
   return phone
 }
 
+/** Leaves only this game ticked in the host's lobby. */
+export async function playOnly(host: Page, name: string) {
+  const box = (n: string | RegExp) => host.locator('.picker__row', { has: host.getByText(n, { exact: true }) }).getByRole('checkbox')
+  if (!(await box(name).isChecked())) await box(name).click()
+  await expect(box(name)).toBeChecked()
+  const others = host.locator('.picker__row--on', { hasNot: host.getByText(name, { exact: true }) })
+  for (let left = await others.count(); left > 0; left--) {
+    await others.first().getByRole('checkbox').click()
+    await expect(others).toHaveCount(left - 1)
+  }
+}
+
+/** The TV sizes we support: a 4K TV at 300% Windows scaling (short window), a real 4K one, and 1080p. */
+export const TV_SIZES = [{ width: 1280, height: 610 }, { width: 3840, height: 2160 }, { width: 1920, height: 1080 }]
+
 /** The edition-driven look currently applied to a page. */
 export function lookOf(page: Page) {
   return page.evaluate(() => {

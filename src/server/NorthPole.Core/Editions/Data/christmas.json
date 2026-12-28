@@ -40,6 +40,11 @@
       "Two Christmas choices. Pick the one you'd rather.",
       "Then guess which one most people picked.",
       "Called it? Points! Knew you'd be outvoted and still called it? Bonus points!"
+    ] },
+    "charades-relay": { "name": "Candy Cane Charades", "icon": "🎭", "tagline": "Act it out. Silent night rules!", "howTo": [
+      "One elf gets a secret Christmas prompt on their phone and acts it out. No words, no sounds!",
+      "Everyone else types guesses. The first right one scores, and so does the actor.",
+      "Then it's straight on to the next prompt, until time runs out."
     ] }
   },
   "words": {

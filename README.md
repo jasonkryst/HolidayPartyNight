@@ -35,6 +35,16 @@ The [seasons foundation](docs/epics/00-seasons-foundation.md) made the engine ho
 | 🍪 | **Cookie Jar Dare** | Push your luck. The cookie jar fills faster and faster, so tap STASH to keep what's in it. Wait too long and Mrs. Claus catches you with nothing. Footsteps warn she's coming… or are they a fake-out? |
 | 💸 | **Gift Auction** | Bid secretly with 1,000 North Pole bucks on wrapped mystery gifts. Treasure or coal? Leftover bucks become points. |
 
+**Games from Party Night** are in every host's list too, with Christmas versions where they fit:
+
+| | Game | What happens |
+|---|---|---|
+| 🎭 | **Charades Relay** (Candy Cane Charades) | Act out the secret prompt on your phone while everyone types guesses. The first right one scores for both of you, then it's straight on to the next. The TV never shows the answer. |
+| 🌶️ | **Hot Take** (Fireside Hot Takes) | Rate it 😖 to 😍, then guess the room's average. |
+| ⚖️ | **Would You Rather** (Jingle Dilemmas) | Pick a side, then call which one most people picked. |
+| ⏱️ | **Countdown Freeze** | Count ten seconds in your head. Closest wins. |
+| 👑 | **Know the Guest** | How well do you know the guest of honor? Needs someone wearing the crown. |
+
 **Between and around the games:**
 - **😀 Reactions:** tap an emoji on your phone and it floats up the TV with your ornament.
 - **👑 Guest of honor:** the host can crown one player (it's their birthday!). They wear a crown on the TV, friends' shout-outs to them fill a Spotlight wall between games, and they get an award at the podium whoever wins.

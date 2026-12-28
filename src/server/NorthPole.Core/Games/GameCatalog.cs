@@ -41,6 +41,7 @@ public sealed class GameCatalog
         ["would-you-rather"] = new("Pick a side", "⚖️"),
         ["countdown-freeze"] = new("Count in your head", "⏱️"),
         ["know-the-guest"] = new("Know the guest", "👑"),
+        ["charades-relay"] = new("Act it out", "🎭"),
     };
 
     /// <summary>
@@ -115,5 +116,6 @@ public sealed class GameCatalog
         .Register<HotTake.HotTakeGame>()
         .Register<WouldYouRather.WouldYouRatherGame>()
         .Register<CountdownFreeze.CountdownFreezeGame>()
-        .Register<KnowTheGuest.KnowTheGuestGame>();
+        .Register<KnowTheGuest.KnowTheGuestGame>()
+        .Register<CharadesRelay.CharadesRelayGame>();
 }

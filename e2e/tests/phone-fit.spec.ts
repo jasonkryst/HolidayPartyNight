@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { joinPhone, SMALL_PHONE, startParty } from './support'
+import { joinPhone, playOnly, SMALL_PHONE, startParty } from './support'
 
 /** Controls in the main area whose bottom edge is under the dock (or off screen) before any scrolling. */
 function coveredControls(page: Page) {
@@ -12,15 +12,14 @@ function coveredControls(page: Page) {
   })
 }
 
-/** Leaves only this game ticked in the host's lobby. */
-async function playOnly(host: Page, name: string) {
-  const box = (n: string | RegExp) => host.locator('.picker__row', { has: host.getByText(n, { exact: true }) }).getByRole('checkbox')
-  if (!(await box(name).isChecked())) await box(name).click()
-  await expect(box(name)).toBeChecked()
-  const others = host.locator('.picker__row--on', { hasNot: host.getByText(name, { exact: true }) })
-  for (let left = await others.count(); left > 0; left--) {
-    await others.first().getByRole('checkbox').click()
-    await expect(others).toHaveCount(left - 1)
+/** The actor's phone has the prompt and a Pass button; the others type guesses. */
+async function actOrGuess(p: Page) {
+  const guess = p.getByLabel('Your guess')
+  await expect(guess.or(p.getByRole('button', { name: /Pass/ }))).toBeVisible({ timeout: 15_000 })
+  if (await guess.isVisible()) {
+    await guess.fill('Definitely wrong')
+    await p.getByRole('button', { name: 'Guess', exact: true }).click()
+    await expect(p.getByRole('status')).toBeVisible()
   }
 }
 
@@ -31,6 +30,7 @@ const GAMES: { game: string; act: (p: Page) => Promise<void>; then: RegExp }[] =
   { game: 'Line It Up', act: (p) => p.locator('.sort-choices .key').first().click(), then: /./ },
   { game: 'Countdown Freeze', act: (p) => p.getByRole('button', { name: 'START' }).click(), then: /STOP/ },
   { game: 'Know the Guest', act: async (p) => { await p.getByLabel(/Your (answer|guess)/).fill('Pizza'); await p.getByRole('button', { name: 'Lock it in' }).click() }, then: /Change it/ },
+  { game: 'Charades Relay', act: actOrGuess, then: /Pass|Guess/ },
   { game: 'Doodle Telephone', act: async () => {}, then: /Pass it on/ },
 ]
 
@@ -58,7 +58,7 @@ test('320×568: no game hides its controls behind the bottom bar', async ({ brow
         await host.getByRole('button', { name: 'Next', exact: true }).click()
 
         for (const phone of [host, guest]) {
-          await expect(phone.locator('.phone--playing :is(.phone-prompt, .tele-word)')).toBeVisible()
+          await expect(phone.locator('.phone--playing :is(.phone-prompt, .charades-prompt, .tele-word)')).toBeVisible()
           expect(await coveredControls(phone)).toEqual([])
           await act(phone)
           await expect(phone.getByRole('main').getByRole('button', { name: then }).first()).toBeVisible()

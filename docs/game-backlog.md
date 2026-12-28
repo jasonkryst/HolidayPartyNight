@@ -57,7 +57,7 @@ Every idea below fits the existing engine (`GameModule`: phases, `OnAction`, sep
 ### Bigger (L)
 - **Elf Workshop Tycoon** 🏭: a 3-round mini economy where you buy machines, make toys and sell before Christmas Eve. It would need a longer game format, so it's better as an "after-dinner" mode than a 3-minute round.
 - **Hide the Elf** 🧝: one player secretly hides a figure on a photo of the actual room, taken by the Head Elf's phone, and everyone else guesses where. Needs photo upload, storage and moderation.
-- **Live Charades** 🎭: one player acts out a phone prompt and the others type guesses, with the phone checking them. The TV shows a timer and who's guessed. Needs fuzzy text matching. It's the classic party game, made easy to run.
+- **Live Charades** 🎭 *(shipped as Charades Relay)*: one player acts out a phone prompt and the others type guesses, with the phone checking them. The TV shows a timer and who's guessed. Needs fuzzy text matching. It's the classic party game, made easy to run.
 
 ## Improvements to existing games and the platform
 - **Teams mode** for any game: split the room into two sides and add up the scores. Needs `Room` and `RoundContext` support for teams.
