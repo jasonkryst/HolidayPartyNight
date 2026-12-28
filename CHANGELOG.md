@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.18.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.17.2...v1.18.0) (2026-12-28)
+
+
+### Features
+
+* **admin:** optional two-step sign-in with an authenticator app ([#116](https://github.com/jasonkryst/HolidayPartyNight/issues/116)) ([b52428a](https://github.com/jasonkryst/HolidayPartyNight/commit/b52428a07a3a3535e32b1bd8130b100fdd70be1d))
+
 ## [1.17.2](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.17.1...v1.17.2) (2026-12-28)
 
 
