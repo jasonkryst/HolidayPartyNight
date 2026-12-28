@@ -4,6 +4,7 @@ import { CocoaEstimates } from './CocoaEstimates'
 import { CookieJar } from './CookieJar'
 import { CountdownFreeze } from './CountdownFreeze'
 import { ElfTelephone } from './ElfTelephone'
+import { FamilyTree } from './FamilyTree'
 import { FibbingElves } from './FibbingElves'
 import { GiftAuction } from './GiftAuction'
 import { HotTake } from './HotTake'
@@ -42,4 +43,5 @@ export const GAMES: Record<string, GameUi> = {
   'countdown-freeze': CountdownFreeze,
   'know-the-guest': KnowTheGuest,
   'charades-relay': CharadesRelay,
+  'family-tree': FamilyTree,
 }

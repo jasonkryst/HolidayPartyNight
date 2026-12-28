@@ -170,7 +170,8 @@ public sealed partial class Room
             if (Stage is not (RoomStage.Lobby or RoomStage.Finished)) return false;
             var untouched = _playlist.SequenceEqual(LineUp());
             var removed = _players.RemoveAll(p => p.Id == target) > 0;
-            GamesFollowGuest(untouched);
+            if (removed) ForgetFactsOf(target);
+            GamesFollowParty(untouched);
             if (removed) { MarkDirty(); Changed(); }
             return removed;
         }
@@ -303,7 +304,7 @@ public sealed partial class Room
         _tally.Clear();
         ResetSurprises();
         _spotlight.Clear();
-        GamesFollowGuest(untouched: false); // the crown may have been taken away mid-party
+        GamesFollowParty(untouched: false); // the crown may have been taken away mid-party
         _awards = [];
         MarkDirty();
         Changed();
@@ -568,7 +569,9 @@ public sealed partial class Room
             drawContent: DrawContent,
             settings: _settings.For(gameId),
             word: Edition.Word,
-            guest: Guest);
+            guest: Guest,
+            familyFacts: _facts,
+            factsAuthor: FactsAuthor);
         _module.Attach(_ctx);
         _ranksBeforeRound = RankMap();
         _roundStartScores = _players.ToDictionary(p => p.Id, p => p.Score);
@@ -759,6 +762,7 @@ public sealed partial class Room
             editionChoice = isHeadElf && Stage == RoomStage.Lobby ? EditionChoiceView() : null,
             occasion = OccasionView(),
             occasionChoice = isHeadElf && Stage == RoomStage.Lobby ? OccasionChoiceView() : null,
+            familyFacts = isHeadElf && Stage == RoomStage.Lobby ? FamilyFactsView(p) : null,
             roundIndex = _roundIndex,
             roundCount = _playlist.Count,
             game = CurrentGameInfo(),
@@ -809,6 +813,8 @@ public sealed partial class Room
                 Tally = tally.SelectMany(kv => kv.Value.Select(r => new TallyState(kv.Key, r.Key, r.Value.Count, r.Value.Points))).ToList(),
                 UsedContent = _usedContent.ToList(),
                 Guest = Guest?.Id,
+                FamilyFacts = _facts.ToList(),
+                FactsAuthor = _factsAuthor,
                 Spotlight = _spotlight.Select(s => new ShoutoutState(s.Id, s.From, s.Avatar, s.Text)).ToList(),
             };
         }
@@ -839,6 +845,8 @@ public sealed partial class Room
                     Score = p.Score, JoinedAt = p.JoinedAt, ProfileId = p.ProfileId, Connected = false,
                 });
             room._guestId = state.Guest;
+            room._facts = state.FamilyFacts.Take(MaxFacts).ToList();
+            room._factsAuthor = state.FactsAuthor;
             foreach (var s in state.Spotlight) room._spotlight.Add(new Shoutout(s.Id, s.From, s.Avatar, s.Text));
             foreach (var n in state.News) room._news.Add(new NewsItem(n.Id, n.Kind, n.Text, n.Avatar));
             room._newsSeq = state.NewsSeq;

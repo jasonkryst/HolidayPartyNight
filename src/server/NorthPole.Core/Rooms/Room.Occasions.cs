@@ -41,7 +41,7 @@ public sealed partial class Room
             // A line-up the host hasn't touched follows the occasion; one they've arranged is theirs.
             var untouched = _playlist.SequenceEqual(LineUp());
             Occasion = next;
-            if (untouched) _playlist = LineUp();
+            GamesFollowParty(untouched);
             MarkDirty();
             Changed();
             return null;
@@ -77,6 +77,7 @@ public sealed partial class Room
         var (filled, own) = (0, false);
         foreach (var game in (occasion.Games ?? Edition.Games).Where(_catalog.Contains))
         {
+            if (_catalog.Info(game).NeedsFacts) continue; // only playable once the host writes some
             if (_catalog.ContentNeeded(game, MaxPlayers, _settings.For(game)) is not { } need) { filled++; continue; }
             if (!left.TryGetValue(need.Type, out var have))
             {

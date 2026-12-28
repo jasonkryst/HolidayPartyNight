@@ -98,6 +98,8 @@ export interface PlayerView extends CommonView {
   editionChoice: EditionChoice | null
   /** Host only, in the lobby: what the party can be for. */
   occasionChoice: OccasionChoice | null
+  /** Host only, in a Reunion lobby. */
+  familyFacts: FamilyFactsState | null
   roundCount: number
   spectating: boolean
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -123,6 +125,19 @@ export interface OccasionChoice {
   current: string | null
   /** `problem` says why an occasion can't be picked (too few questions); null = it can. */
   options: { id: string; label: string; emoji: string; blurb: string; problem: string | null }[]
+}
+
+export interface FamilyFact { question: string; answer: string; wrong1: string; wrong2: string }
+
+export interface FamilyFactsState {
+  count: number
+  /** Who wrote them, when that isn't you; then `facts` is null. */
+  by: string | null
+  facts: FamilyFact[] | null
+  min: number
+  max: number
+  maxQuestion: number
+  maxAnswer: number
 }
 
 export interface RoomEvent {

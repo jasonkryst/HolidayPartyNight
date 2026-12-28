@@ -124,6 +124,8 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
                     ? gp.ValueKind == JsonValueKind.String && Guid.TryParse(gp.GetString(), out var gg) ? gg : Guid.Empty
                     : null;
                 return room.SetGuest(id, crowned);
+            case "familyFacts":
+                return ReadFacts(data) is { } facts ? room.SetFamilyFacts(id, facts) : "Those facts didn't come through. Try again.";
             case "bet":
                 var pick = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("playerId", out var bp) && Guid.TryParse(bp.GetString(), out var bg) ? bg : Guid.Empty;
                 return room.PlaceBet(id, pick);
@@ -136,6 +138,16 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
                 return room.Rename(id, name, avatar) ? null : "You can only change that in the lobby.";
             default: return "Unknown command.";
         }
+    }
+
+    /// <summary>{ facts: [{ question, answer, wrong1, wrong2 }] }, or null if it isn't that. Reads one more than allowed, so the room can refuse it.</summary>
+    private static List<NorthPole.Core.Games.FamilyTree.FamilyFact>? ReadFacts(JsonElement data)
+    {
+        if (data.ValueKind != JsonValueKind.Object || !data.TryGetProperty("facts", out var list) || list.ValueKind != JsonValueKind.Array) return null;
+        static string Text(JsonElement f, string name) =>
+            f.ValueKind == JsonValueKind.Object && f.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
+        return list.EnumerateArray().Take(Room.MaxFacts + 1)
+            .Select(f => new NorthPole.Core.Games.FamilyTree.FamilyFact(Text(f, "question"), Text(f, "answer"), Text(f, "wrong1"), Text(f, "wrong2"))).ToList();
     }
 
     /// <summary>The TV's own "next" button (keyboard/remote).</summary>

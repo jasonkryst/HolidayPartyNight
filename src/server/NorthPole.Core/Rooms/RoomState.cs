@@ -33,6 +33,9 @@ public sealed record RoomState
     /// <summary>The guest of honor's player id, if there is one.</summary>
     public Guid? Guest { get; init; }
     public List<ShoutoutState> Spotlight { get; init; } = [];
+    /// <summary>The Reunion host's family facts, and who wrote them.</summary>
+    public List<Games.FamilyTree.FamilyFact> FamilyFacts { get; init; } = [];
+    public Guid? FactsAuthor { get; init; }
 }
 
 public sealed record PlayerState(Guid Id, string Token, string Name, string Avatar, int JoinOrder, int Score, DateTimeOffset JoinedAt, Guid? ProfileId = null);

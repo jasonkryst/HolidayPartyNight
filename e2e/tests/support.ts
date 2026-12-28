@@ -64,6 +64,17 @@ export async function playOnly(host: Page, name: string) {
   }
 }
 
+/** Controls in the main area whose bottom edge is under the dock (or off screen) before any scrolling. */
+export function coveredControls(page: Page) {
+  return page.evaluate(() => {
+    window.scrollTo(0, 0)
+    const dockTop = document.querySelector('.phone__dock')!.getBoundingClientRect().top
+    return [...document.querySelectorAll('.phone__main :is(button, input, textarea, select)')]
+      .filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().bottom > dockTop + 1)
+      .map((e) => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim())
+  })
+}
+
 /** The TV sizes we support: a 4K TV at 300% Windows scaling (short window), a real 4K one, and 1080p. */
 export const TV_SIZES = [{ width: 1280, height: 610 }, { width: 3840, height: 2160 }, { width: 1920, height: 1080 }]
 

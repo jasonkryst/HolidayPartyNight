@@ -10,7 +10,8 @@ public sealed record GameInfo(
     int MinPlayers = 1,
     int ApproxMinutes = 4,
     bool UsesContent = true,
-    bool NeedsGuest = false)
+    bool NeedsGuest = false,
+    bool NeedsFacts = false)
 {
     /// <summary>
     /// What the game is, without any edition's theme ("Trivia quiz"), for admin pages that span

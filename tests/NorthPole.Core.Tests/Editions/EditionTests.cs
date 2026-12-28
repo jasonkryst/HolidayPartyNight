@@ -247,7 +247,7 @@ public class RoomEditionTests
         var room = NewRoom(Party);
         var bo = room.Join("Bo", null).Player!;
         Assert.Contains(bo.Avatar, Party.Avatars);
-        Assert.Equal(Party.Games.Where(g => g != "know-the-guest"), room.Playlist); // that one needs a guest of honor
+        Assert.Equal(Party.Games.Where(g => g is not ("know-the-guest" or "family-tree")), room.Playlist); // those need a guest of honor or family facts
         var host = View(room.HostView());
         Assert.Equal("party-night", host.GetProperty("edition").GetString());
         Assert.Contains("arrived at the party", host.GetProperty("news")[0].GetProperty("text").GetString());
@@ -262,7 +262,7 @@ public class RoomEditionTests
         room.Join("Bo", null);
         Assert.Equal("🎄 Bo just hung their ornament on the tree!", View(room.HostView()).GetProperty("news")[0].GetProperty("text").GetString());
         // The original fifteen; games added later (Hot Take, Would You Rather) are in the picker, not the default party.
-        string[] later = [NorthPole.Core.Games.HotTake.HotTakeGame.GameId, NorthPole.Core.Games.WouldYouRather.WouldYouRatherGame.GameId, NorthPole.Core.Games.CountdownFreeze.CountdownFreezeGame.GameId, NorthPole.Core.Games.KnowTheGuest.KnowTheGuestGame.GameId, NorthPole.Core.Games.CharadesRelay.CharadesRelayGame.GameId];
+        string[] later = [NorthPole.Core.Games.HotTake.HotTakeGame.GameId, NorthPole.Core.Games.WouldYouRather.WouldYouRatherGame.GameId, NorthPole.Core.Games.CountdownFreeze.CountdownFreezeGame.GameId, NorthPole.Core.Games.KnowTheGuest.KnowTheGuestGame.GameId, NorthPole.Core.Games.CharadesRelay.CharadesRelayGame.GameId, NorthPole.Core.Games.FamilyTree.FamilyTreeGame.GameId];
         Assert.Equal(GameCatalog.CreateDefault().All.Select(g => g.Id).Except(later), room.Playlist);
         var catalog = View(room.PlayerView(room.Players[0].Id)).GetProperty("catalog").EnumerateArray().ToList();
         var hot = catalog.Single(g => g.GetProperty("id").GetString() == "hot-take");
@@ -294,7 +294,7 @@ public class RoomEditionTests
         Assert.NotNull(room.ChooseEdition(guest.Id, "party-night"));
         Assert.Null(room.ChooseEdition(host.Id, "party-night"));
         Assert.Equal("party-night", room.Edition.Id);
-        Assert.Equal(Party.Games.Where(g => g != "know-the-guest"), room.Playlist); // that one needs a guest of honor
+        Assert.Equal(Party.Games.Where(g => g is not ("know-the-guest" or "family-tree")), room.Playlist); // those need a guest of honor or family facts
         Assert.All(room.Players, p => Assert.Contains(p.Avatar, Party.Avatars));
         Assert.Equal(2, room.Players.Select(p => p.Avatar).Distinct().Count());
         var choice = View(room.PlayerView(host.Id)).GetProperty("editionChoice");

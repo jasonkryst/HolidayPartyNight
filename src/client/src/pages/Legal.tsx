@@ -95,7 +95,7 @@ export function PrivacyPage() {
       <h3>When you play</h3>
       <ul>
         <li><strong>The name and avatar you choose.</strong> Please use a first name or nickname, not your full name.</li>
-        <li><strong>What you do in the game</strong>: answers, drawings, votes, bets, reactions and notes you send to other players. These are kept in memory for the party, plus a saved copy so a server restart doesn't end it. That copy is deleted when the party ends, or after {hours} hours without activity.</li>
+        <li><strong>What you do in the game</strong>: answers, drawings, votes, bets, reactions, notes you send to other players, and any family facts you write for a quiz. These are kept in memory for the party, plus a saved copy so a server restart doesn't end it. That copy is deleted when the party ends, or after {hours} hours without activity.</li>
         <li><strong>Results</strong>: when a game is played, your name, avatar, scores and placing are saved to the game history and shown on the public Hall of Fame.</li>
         <li><strong>A random profile ID</strong> stored on your phone, so your results from different parties count as the same player. It isn't linked to an account, email or anything else about you.</li>
       </ul>
@@ -116,6 +116,7 @@ export function PrivacyPage() {
           <thead><tr><th>Name</th><th>What it's for</th><th>How long</th></tr></thead>
           <tbody>
             <tr><td><code>np.profile</code>, <code>np.profileId</code></td><td>Remembers your nickname, avatar and random profile ID for next time (local storage)</td><td>Until you clear it</td></tr>
+            <tr><td><code>np.familyFacts</code></td><td>If you write family facts for a Reunion party, a copy so you can use them again (local storage)</td><td>Until you delete the facts or clear it</td></tr>
             <tr><td><code>np.music</code>, <code>np.sfx</code></td><td>Your sound settings (local storage)</td><td>Until you clear it</td></tr>
             <tr><td><code>np.host</code></td><td>Lets the TV reconnect to its party (session storage)</td><td>Until the tab closes</td></tr>
             <tr><td><code>np.analytics</code></td><td>Remembers that you turned analytics off (local storage)</td><td>Until you clear it</td></tr>
