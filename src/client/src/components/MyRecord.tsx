@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { ApiError } from '../lib/api'
 import { useWords } from '../lib/edition'
-import { usePlayerRecord, type PlayerRecord } from '../lib/record'
+import { deletePlayerRecord, usePlayerRecord, type PlayerRecord } from '../lib/record'
+import { onProfileForgotten } from '../lib/storage'
 
 /** "Your North Pole record": this phone's results across every finished party, with the whole story a tap away. */
 export function MyRecord({ justFinished = false }: { justFinished?: boolean }) {
   const record = usePlayerRecord({ justFinished })
   const w = useWords()
-  if (!record) return null
+  const deleted = useDeleted()
+  if (!record) return deleted
   return (
     <aside className="record" aria-label={w('recordTitle')}>
       <h2 className="record__title">{w('recordTitle')}</h2>
@@ -20,7 +23,15 @@ export function MyRecord({ justFinished = false }: { justFinished?: boolean }) {
 /** Just the way in, for places without room for the card. Nothing for a phone that hasn't finished a party. */
 export function MyRecordLink() {
   const record = usePlayerRecord()
-  return record && <RecordButton record={record} />
+  const deleted = useDeleted()
+  return record ? <RecordButton record={record} /> : deleted
+}
+
+/** What takes the record's place once it's deleted. */
+function useDeleted() {
+  const [deleted, setDeleted] = useState(false)
+  useEffect(() => onProfileForgotten(() => setDeleted(true)), [])
+  return deleted ? <p className="muted" role="status">Your record is deleted. 👋</p> : null
 }
 
 const n = (x: number) => x.toLocaleString()
@@ -96,9 +107,38 @@ function RecordButton({ record }: { record: PlayerRecord }) {
               </li>
             ))}
           </Section>
+          <DeleteRecord parties={record.parties} />
         </dialog>
       )}
     </>
+  )
+}
+
+function DeleteRecord({ parties }: { parties: number }) {
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  if (!asking) return <button type="button" className="linkish recordpage__delete" onClick={() => setAsking(true)}>Delete my record</button>
+  const remove = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await deletePlayerRecord() // on success the record, and this page with it, goes away
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'This phone couldn’t reach the server, so nothing was deleted. Try again in a moment.')
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="recordpage__confirm">
+      <h3>Delete your record?</h3>
+      <p>This removes your results from {count(parties, 'party', 'parties')} and takes your name off the Hall of Fame. This phone forgets your nickname too. It can’t be undone.</p>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="row">
+        <button type="button" className="key key--ghost key--small" autoFocus disabled={busy} onClick={() => setAsking(false)}>Keep it</button>
+        <button type="button" className="key key--small" disabled={busy} onClick={() => void remove()}>Delete it</button>
+      </div>
+    </section>
   )
 }
 

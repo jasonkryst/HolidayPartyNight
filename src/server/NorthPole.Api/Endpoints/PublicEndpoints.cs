@@ -162,12 +162,13 @@ public static class PublicEndpoints
                 })
                 .ToListAsync(ct);
             var best = await db.GamePlayers.AsNoTracking()
+                .Where(p => p.Avatar != NorthPole.Api.Persistence.PlayerErasure.Avatar)
                 .Join(finished, p => p.GameId, g => g.Id, (p, g) => new { p.Name, p.Avatar, p.Score, g.EndedAt })
                 .OrderByDescending(x => x.Score)
                 .Take(10)
                 .ToListAsync(ct);
             var champions = await db.GamePlayers.AsNoTracking()
-                .Where(p => p.Rank == 1 && (only == null || finished.Any(g => g.Id == p.GameId)))
+                .Where(p => p.Rank == 1 && p.Avatar != NorthPole.Api.Persistence.PlayerErasure.Avatar && (only == null || finished.Any(g => g.Id == p.GameId)))
                 .GroupBy(p => p.Name)
                 .Select(g => new { name = g.Key, wins = g.Count() })
                 .OrderByDescending(x => x.wins)
@@ -212,6 +213,23 @@ public static class PublicEndpoints
             http.Response.Headers.CacheControl = "no-store";
             if (!Guid.TryParseExact(profile, "D", out var id)) return Results.BadRequest(new { error = "No player record was asked for." });
             return Results.Ok(await NorthPole.Api.Persistence.PlayerRecord.LoadAsync(db, id, catalog, ct));
+        }).RequireRateLimiting("records");
+
+        // "Delete my record". Knowing the id is the permission, as for reading. The custom header also means no other site can send this.
+        api.MapDelete("/stats/me", async ([FromHeader(Name = "X-Profile-Id")] string? profile, RoomManager rooms, NorthPole.Api.Persistence.DbWriteQueue queue, ILoggerFactory loggers, CancellationToken ct) =>
+        {
+            if (!Guid.TryParseExact(profile, "D", out var id)) return Results.BadRequest(new { error = "No player record was asked for." });
+            var log = loggers.CreateLogger(NorthPole.Api.Logging.LogCategories.Games);
+            try
+            {
+                if (await NorthPole.Api.Persistence.PlayerErasure.RunAsync(id, rooms, queue, ct) > 0) log.LogInformation("A player deleted their own record");
+                return Results.NoContent();
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.LogWarning(ex, "Could not delete a player's record");
+                return Results.Json(new { error = "Your record couldn't be deleted right now. Try again in a minute." }, statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
         }).RequireRateLimiting("records");
     }
 }

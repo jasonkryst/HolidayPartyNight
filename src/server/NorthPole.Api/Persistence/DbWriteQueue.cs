@@ -14,6 +14,18 @@ public sealed class DbWriteQueue(IServiceScopeFactory scopes, ILogger<DbWriteQue
 
     public void Enqueue(Func<AppDbContext, Task> work) => _channel.Writer.TryWrite(work);
 
+    /// <summary>Runs in turn, after every write already waiting, and waits for the result.</summary>
+    public async Task<T> RunAsync<T>(Func<AppDbContext, Task<T>> work, TimeSpan timeout, CancellationToken ct)
+    {
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Enqueue(async db =>
+        {
+            try { done.TrySetResult(await work(db)); }
+            catch (Exception ex) { done.TrySetException(ex); throw; }
+        });
+        return await done.Task.WaitAsync(timeout, ct);
+    }
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await foreach (var work in _channel.Reader.ReadAllAsync(stoppingToken))

@@ -55,6 +55,8 @@ Keep your record on a new phone or after clearing the browser. No email, no pass
 Admin → Players: a list of profiles by name with their last party. Merge two (Grandma on her phone and on the tablet) into one; history and badges combine. Rename a profile. Delete a profile and all its stats (on request).
 
 ### 7. Privacy and data controls (S)
+**Shipped.** Deleting replaces the name with "Former player" in past parties, so other players' results stay right.
+
 - Profiles hold only the display names a player typed, and their game results.
 - A player can **delete their own record** from their phone (with confirmation).
 - Stats endpoints only answer for a profile id the caller already knows, apart from the public Hall of Fame (names and scores only, as today).

@@ -11,7 +11,7 @@ import { PlayerController } from '../player/PlayerController'
 import { api, ApiError } from '../lib/api'
 import { useRoomHub, type JoinReply } from '../lib/hub'
 import { buzz } from '../lib/sound'
-import { forgetPlayer, lastProfile, profileId, savedPlayer, savePlayer, saveProfile } from '../lib/storage'
+import { forgetPlayer, lastProfile, onProfileForgotten, profileId, savedPlayer, savePlayer, saveProfile } from '../lib/storage'
 import type { PlayerView } from '../lib/types'
 import { setEdition, useEdition, useWords, type Edition } from '../lib/edition'
 import { SiteFooter } from '../components/SiteFooter'
@@ -163,6 +163,8 @@ function Playing({ code, profile, onKicked, onLeave, onFailed }: {
   }, [code, profile.name, profile.avatar])
 
   const { view, status, invoke, send } = useRoomHub<PlayerView>({ enabled: true, key: code, join, onKicked })
+  // Deleted their record mid-party: they play on as a new player.
+  useEffect(() => onProfileForgotten(() => send('SetProfile', profileId())), [send])
   const edition = useEdition(view?.edition)
   const w = useWords()
   const act = useCallback((action: string, data?: unknown) => send('Act', action, data ?? {}), [send])

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
-import { existingProfileId } from './storage'
+import { existingProfileId, forgetProfile, onProfileForgotten } from './storage'
 
 export interface GameLine {
   id: string; name: string; icon: string; plays: number; average: number; best: number
@@ -27,6 +27,14 @@ function load(id: string) {
   return p
 }
 
+/** Deletes it on the server, then makes this phone forget it. Throws, having changed nothing here, if the server couldn't. */
+export async function deletePlayerRecord() {
+  const id = existingProfileId()
+  if (id) await api<void>('/api/stats/me', { method: 'DELETE', headers: { 'X-Profile-Id': id } })
+  cached = null
+  forgetProfile()
+}
+
 /** This phone's results across every finished party; null until there are any. */
 export function usePlayerRecord({ justFinished = false } = {}): PlayerRecord | null {
   const [record, setRecord] = useState<PlayerRecord | null>(null)
@@ -40,5 +48,6 @@ export function usePlayerRecord({ justFinished = false } = {}): PlayerRecord | n
     const t = setTimeout(show, justFinished ? 2500 : 0)
     return () => { live = false; clearTimeout(t) }
   }, [justFinished])
+  useEffect(() => onProfileForgotten(() => setRecord(null)), [])
   return record && record.parties > 0 ? record : null
 }

@@ -112,3 +112,117 @@ test('My record: a new phone asks for nothing, and a bad id is refused', async (
   expect((await unknown.json()).parties).toBe(0)
   expect(unknown.headers()['cache-control']).toContain('no-store')
 })
+
+const seatsOf = (id: string) => sql(`SELECT count(*) FROM game_players WHERE "ProfileId" = '${id}'`)
+const named = (name: string) => sql(`SELECT count(*) FROM game_players WHERE "Name" = '${name}'`)
+
+test('Delete my record: the person goes, the parties and everyone else stay', async ({ browser, request }) => {
+  test.skip(!APP || !DB, 'needs the containers from scripts/e2e.sh')
+  const [zed, hal] = [randomUUID(), randomUUID()]
+  for (const day of [5, 6, 7]) pastParty(day, [{ profile: zed, name: 'Zebedee', points: 900_000 }, { profile: hal, name: 'Halina', points: 800_000 }])
+  const record = async (id: string) => (await request.get('/api/stats/me', { headers: { 'X-Profile-Id': id } })).json()
+  const remove = (headers?: Record<string, string>) => request.delete('/api/stats/me', { headers })
+  const fame = async () => (await request.get('/api/hall-of-fame')).json()
+  const before = await record(hal)
+  expect(JSON.stringify((await fame()).best)).toContain('Zebedee')
+
+  // Nobody can delete by guessing, or by leaving the id out.
+  expect((await remove()).status()).toBe(400)
+  expect((await remove({ 'X-Profile-Id': 'nonsense' })).status()).toBe(400)
+  expect((await remove({ 'X-Profile-Id': randomUUID() })).status()).toBe(204)
+  expect(named('Zebedee')).toBe('3')
+
+  const ctx = await browser.newContext(SMALL_PHONE)
+  try {
+    const phone = await ctx.newPage()
+    await phone.goto('/')
+    await phone.evaluate((id) => {
+      localStorage.setItem('np.profileId', id)
+      localStorage.setItem('np.profile', JSON.stringify({ name: 'Zebedee', avatar: 'balloon' }))
+      localStorage.setItem('np.player.PAST', JSON.stringify({ token: 'x', name: 'Zebedee', avatar: 'balloon' }))
+    }, zed)
+    await phone.reload()
+    await open(phone)
+    const page = phone.getByRole('dialog')
+    await page.getByRole('button', { name: 'Delete my record' }).click()
+    await expect(page).toContainText('your results from 3 parties')
+    await page.getByRole('button', { name: 'Keep it' }).click()
+    expect(named('Zebedee')).toBe('3')
+
+    // No connection: it says so, and nothing is forgotten.
+    await phone.route('**/api/stats/me', (r) => r.abort())
+    await page.getByRole('button', { name: 'Delete my record' }).click()
+    await page.getByRole('button', { name: 'Delete it' }).click()
+    await expect(page.getByRole('alert')).toContainText('nothing was deleted')
+    expect(await profile(phone)).toBe(zed)
+    await phone.unroute('**/api/stats/me')
+
+    await page.getByRole('button', { name: 'Delete it' }).click()
+    await expect(phone.getByRole('status')).toContainText('Your record is deleted')
+    await expect(page).toHaveCount(0)
+    expect(await phone.evaluate(() => Object.keys(localStorage).filter((k) => /profile|player/.test(k)))).toEqual([])
+    await phone.reload()
+    await expect(phone.getByRole('button', { name: 'Join the party' })).toBeVisible()
+    await expect(phone.getByRole('button', { name: /See my record/ })).toHaveCount(0)
+  } finally {
+    await ctx.close()
+  }
+  expect([seatsOf(zed), named('Zebedee')]).toEqual(['0', '0'])
+  expect((await record(zed)).parties).toBe(0)
+  const after = await fame()
+  expect(JSON.stringify(after)).not.toContain('Zebedee')
+  expect(JSON.stringify([after.best, after.champions, after.legends])).not.toContain('Former player')
+  expect(JSON.stringify(after.best)).toContain('Halina')
+  // Second place is still second place.
+  const now = await record(hal)
+  expect([now.parties, now.wins, now.podiums, now.points, now.recent]).toEqual([before.parties, before.wins, before.podiums, before.points, before.recent])
+  expect(docker('logs', APP!)).not.toContain(zed)
+})
+
+test('Delete my record during a party: they play on as a new player', async ({ browser }) => {
+  test.skip(!APP || !DB, 'needs the containers from scripts/e2e.sh')
+  test.setTimeout(120_000)
+  const party = await startParty(browser)
+  try {
+    const host = await joinPhone(browser, party, 'Hal', SMALL_PHONE)
+    host.on('dialog', (d) => d.accept())
+    const bo = await joinPhone(browser, party, 'Quentin', SMALL_PHONE)
+    const old = await profile(bo)
+    pastParty(8, [{ profile: old, name: 'Quentin', points: 5 }])
+    await bo.reload()
+    const erase = async () => {
+      await open(bo)
+      await bo.getByRole('button', { name: 'Delete my record' }).click()
+      await bo.getByRole('button', { name: 'Delete it' }).click()
+      await expect(bo.getByText('Your record is deleted')).toBeVisible()
+    }
+
+    // In the lobby: the past goes, the seat stays, and a reload still finds it.
+    await erase()
+    const fresh = await profile(bo)
+    expect(fresh).not.toBe(old)
+    expect([seatsOf(old), named('Quentin')]).toEqual(['0', '0'])
+    await bo.reload()
+    await expect(bo.getByRole('banner')).toContainText('Quentin')
+
+    await host.getByRole('radio', { name: /Party Night/ }).click()
+    await playOnly(host, 'Countdown Freeze')
+    await host.getByRole('button', { name: /Start the party/ }).click()
+    await host.getByRole('button', { name: 'Next', exact: true }).click()
+    await expect(bo.getByRole('button', { name: 'START' })).toBeVisible()
+    await host.getByRole('button', { name: 'End party' }).click()
+    await expect(bo.getByRole('button', { name: /See my record/ })).toBeVisible({ timeout: 20_000 })
+    expect([seatsOf(fresh), named('Quentin')]).toEqual(['1', '1']) // this party is the new record
+
+    // On the end screen: this party is in the past too, and the next id doesn't pick it up again.
+    await erase()
+    await bo.reload()
+    await expect(bo.getByRole('banner')).toContainText('Quentin')
+    const last = await profile(bo)
+    expect(last).not.toBe(fresh)
+    await bo.waitForTimeout(1000)
+    expect([seatsOf(fresh), seatsOf(last), named('Quentin')]).toEqual(['0', '0', '0'])
+  } finally {
+    for (const c of party.contexts) await c.close()
+  }
+})

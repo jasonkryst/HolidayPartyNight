@@ -228,3 +228,6 @@
 .recordpage__main { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
 .recordpage__main small, .recordpage__place small { opacity: 0.8; font-weight: 400; }
 .recordpage__place { font-weight: 800; white-space: nowrap; }
+.recordpage__delete { min-height: 44px; }
+.recordpage__confirm { padding: 0.9rem; border-radius: var(--radius-m); background: rgb(0 0 0 / 0.25); }
+.recordpage__confirm .row { margin-top: 0.9rem; }
