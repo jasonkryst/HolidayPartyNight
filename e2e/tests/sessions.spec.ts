@@ -59,3 +59,41 @@ test('guessing the current password is limited', async ({ browser }) => {
   expect(tries.filter((r) => r.status() === 429).length).toBe(3) // 10 a minute, one used by the login
   await c.close()
 })
+
+test('wrong passwords are limited per username, and cannot lock out a browser that has signed in before', async ({ browser }) => {
+  const [owner, laptop, stranger] = await Promise.all([51, 52, 53].map((n) => device(browser, address(n))))
+  const name = `locked-${Date.now()}`
+  expect(await login(owner, USER, PASSWORD)).toBe(200)
+  const { id } = await (await owner.request.post('/api/admin/users', { data: { username: name, password: FIRST } })).json()
+  try {
+    expect(await login(laptop, name, FIRST)).toBe(200)
+    expect((await laptop.request.post('/api/admin/logout')).status()).toBe(204)
+
+    // Twelve guesses at once, each from its own address: the same answers for a real name and a made-up one.
+    const guess = async (username: string, from: number) => (await Promise.all(Array.from({ length: 12 }, async (_, i) => {
+      const r = await stranger.request.post('/api/admin/login', { data: { username, password: 'wrong' }, headers: { 'X-Forwarded-For': address(from + i) } })
+      return `${r.status()} ${await r.text()}`
+    }))).sort()
+    const real = await guess(name, 100)
+    expect(real.map((r) => r.slice(0, 3))).toEqual([...Array(10).fill('401'), '429', '429'])
+    expect(await guess(`nobody-${Date.now()}`, 120)).toEqual(real)
+
+    // Even the right password is refused there now, and the login page says what to do.
+    const page = await stranger.newPage()
+    await page.goto('/admin')
+    await page.getByLabel('Username').fill(name)
+    await page.getByLabel('Password').fill(FIRST)
+    await page.getByRole('button', { name: 'Log in' }).click()
+    await expect(page.getByRole('alert')).toContainText("use a browser you've signed in with before")
+
+    // The admin's own laptop isn't affected, and signing in there doesn't let the stranger back in.
+    expect(await login(laptop, name, 'a typo')).toBe(401)
+    expect(await login(laptop, name, FIRST)).toBe(200)
+    expect(await login(stranger, name, FIRST)).toBe(429)
+    // Nor is anyone else's account.
+    expect(await login(owner, USER, PASSWORD)).toBe(200)
+  } finally {
+    await owner.request.delete(`/api/admin/users/${id}`)
+    await Promise.all([owner, laptop, stranger].map((c) => c.close()))
+  }
+})

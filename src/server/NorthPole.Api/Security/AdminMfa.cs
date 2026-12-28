@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.DataProtection;
@@ -107,29 +106,8 @@ public sealed class AdminMfa(AppDbContext db, IDataProtectionProvider protection
 /// Limits wrong codes per account, whatever address they come from. Only someone who already has the
 /// password gets as far as trying a code.
 /// </summary>
-public sealed class MfaAttempts(TimeProvider time)
+public sealed class MfaAttempts(TimeProvider time) : AttemptLimiter<Guid>(time, Max, Window)
 {
     public const int Max = 5;
     public static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
-
-    private readonly ConcurrentDictionary<Guid, (int Count, DateTimeOffset Start)> _tries = new();
-
-    /// <summary>Counts a try before the code is checked, so tries sent all at once can't slip past. False = refuse.</summary>
-    public bool TryStart(Guid userId)
-    {
-        var now = time.GetUtcNow();
-        var allowed = false;
-        _tries.AddOrUpdate(userId,
-            _ => { allowed = true; return (1, now); },
-            (_, t) =>
-            {
-                if (now - t.Start >= Window) { allowed = true; return (1, now); }
-                allowed = t.Count < Max;
-                return allowed ? (t.Count + 1, t.Start) : t;
-            });
-        return allowed;
-    }
-
-    /// <summary>A code worked: start counting afresh.</summary>
-    public void Clear(Guid userId) => _tries.TryRemove(userId, out _);
 }

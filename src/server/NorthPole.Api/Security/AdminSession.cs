@@ -21,9 +21,12 @@ public static class AdminSession
     public static readonly TimeSpan PendingFor = TimeSpan.FromMinutes(5);
     private const string StampClaim = "stamp";
 
-    public static Task SignInAsync(HttpContext http, AdminUser user) =>
-        http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, Principal(user, CookieAuthenticationDefaults.AuthenticationScheme),
+    public static Task SignInAsync(HttpContext http, AdminUser user)
+    {
+        http.RequestServices.GetRequiredService<AdminDevices>().Remember(http, user.Id);
+        return http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, Principal(user, CookieAuthenticationDefaults.AuthenticationScheme),
             new AuthenticationProperties { IsPersistent = true, ExpiresUtc = DateTimeOffset.UtcNow.AddDays(14) });
+    }
 
     public static Task StartPendingAsync(HttpContext http, AdminUser user) =>
         http.SignInAsync(PendingScheme, Principal(user, PendingScheme));

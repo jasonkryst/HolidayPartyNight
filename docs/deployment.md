@@ -44,7 +44,7 @@ Add a **Proxy Host**:
 | Forward Port | `8080` (or your `APP_PORT`) |
 | **Websockets Support** | **ON**. This is required, because the game runs over SignalR WebSockets. |
 | Block Common Exploits | On |
-| SSL tab | Request a new Let's Encrypt certificate, then turn on **Force SSL** and **HTTP/2 Support** |
+| SSL tab | Request a new Let's Encrypt certificate, then turn on **Force SSL** and **HTTP/2 Support**. Leave **HSTS Enabled** off: the app sends that header itself. |
 
 Optional, under **Advanced → Custom Nginx Configuration**, which helps phones keep long-lived sockets open:
 
@@ -54,6 +54,12 @@ proxy_send_timeout 3600s;
 ```
 
 The app trusts `X-Forwarded-For` and `X-Forwarded-Proto` from the proxy, so rate limits see real client IPs and links use `https`.
+
+On HTTPS the app tells browsers to use only HTTPS for this address for the next 2 years (HSTS). To check that it's sent once, and not by the proxy too, run this and expect a single line:
+
+```bash
+curl -sI https://party.yourdomain.com | grep -i strict-transport-security
+```
 
 ## 4. Before the party
 
@@ -99,6 +105,7 @@ Keep the keys private, and away from the database backup: anyone with both could
 | TV is silent | Browsers block audio until a click. Click anywhere on the TV page once; a hint is shown until you do. Check "Music on/off" in the footer. |
 | "That's not the right host PIN" | An admin can change or remove the PIN in /admin → Settings. |
 | An admin lost their phone and recovery codes | Another admin can reset it in /admin → Admins. For a sole admin: `docker compose exec app dotnet NorthPole.Api.dll reset-mfa USERNAME`. |
+| "Too many wrong passwords" when signing in | Someone has tried 10 wrong passwords for that username. Use a browser you've signed in with before, or wait 15 minutes. Restarting the app also clears it. |
 | Authenticator codes stopped working after moving servers | The `keys` volume wasn't moved with the database. Sign in with a recovery code, then turn two-step sign-in off and on again. |
 | Admin keeps getting logged out after updates | The `keys` volume must persist. Don't `docker compose down -v`. |
 | Something went wrong at the party | Open /admin → Logs, or run `docker compose logs app`. See [logging.md](logging.md). |

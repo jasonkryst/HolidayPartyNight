@@ -4,7 +4,7 @@ import { SiteFooter } from '../components/SiteFooter'
 import { analyticsBlockedBy, setAnalyticsOptOut } from '../lib/analytics'
 
 /** When these pages last changed in substance. Update it (and tell people) when they do. */
-export const LEGAL_UPDATED = '26 December 2026'
+export const LEGAL_UPDATED = '28 December 2026'
 const REPO = 'https://github.com/jasonkryst/HolidayPartyNight'
 
 interface LegalInfo {
@@ -121,6 +121,7 @@ export function PrivacyPage() {
             <tr><td><code>np.host</code></td><td>Lets the TV reconnect to its party (session storage)</td><td>Until the tab closes</td></tr>
             <tr><td><code>np.analytics</code></td><td>Remembers that you turned analytics off (local storage)</td><td>Until you clear it</td></tr>
             <tr><td><code>northpole.admin</code></td><td>Keeps admins signed in (a cookie, for admins only)</td><td>Up to 14 days</td></tr>
+            <tr><td><code>northpole.device.*</code></td><td>Remembers that an admin has signed in on this browser, so someone else's wrong passwords can't lock them out (a cookie, for admins only)</td><td>Up to a year</td></tr>
             <tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google Analytics cookies that count visits (only if analytics is on and you haven't opted out)</td><td>Up to 2 years</td></tr>
           </tbody>
         </table>

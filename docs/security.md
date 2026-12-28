@@ -65,7 +65,7 @@ Run with the new `Security scan` CI job and `scripts/local-ci.sh`:
 | Trivy filesystem (vulnerabilities, secrets, misconfiguration) | Clean at MEDIUM and above | None |
 | gitleaks, full history (79 commits) | No leaks | None |
 
-Noted, not changed: the site sends **two HSTS headers**, one from the app (30 days) and one from Nginx Proxy Manager (2 years, `includeSubDomains; preload`). Browsers use the first, so the effective policy is 30 days. Harmless, but if you want the longer policy, turn off HSTS in the app or in NPM so only one is sent.
+Noted, not changed: the site sends **two HSTS headers**, one from the app (30 days) and one from Nginx Proxy Manager (2 years, `includeSubDomains; preload`). Browsers use the first, so the effective policy is 30 days. **Since fixed:** see [One HSTS header](#one-hsts-header-2026-12-28-197).
 
 ## Rate limits per address (2026-12-27, #89)
 
@@ -98,3 +98,15 @@ Optional per admin: TOTP codes (RFC 6238, using Otp.NET) with 10 single-use reco
 - **The QR code is drawn in the browser.** The secret goes to no other service.
 
 Also fixed: refusing an unknown username was faster than refusing a wrong password, so timing could reveal which admin names exist. Both now do the same work.
+
+## Wrong admin passwords (2026-12-28, #199)
+
+Passwords were limited to 10 tries a minute per address, so someone with many addresses could guess faster. Now there's also a limit per username: 10 wrong passwords in 15 minutes, wherever they come from.
+
+- **It can't be used to lock an admin out.** A browser that has signed in to the account before carries an encrypted cookie, and has its own 10 tries. The cookie never signs anyone in or skips the two-step code.
+- **It doesn't say which usernames exist.** Made-up ones are counted and refused the same way, before any password is checked.
+- **What's left:** during an attack, a browser that has never signed in to the account has to wait. Counts are in memory, so restarting the app clears them.
+
+## One HSTS header (2026-12-28, #197)
+
+The app sends `Strict-Transport-Security: max-age=63072000` (2 years) on HTTPS, so every host has it whatever proxy is in front. **Turn off HSTS in Nginx Proxy Manager**, or browsers get two headers. It leaves out `includeSubDomains`, which would force HTTPS on a host's unrelated subdomains.

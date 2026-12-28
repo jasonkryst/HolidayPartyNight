@@ -38,7 +38,13 @@ public static class AdminEndpoints
         });
 
         var admin = app.MapGroup("/api/admin").RequireAuthorization().WithAuditLog();
-        admin.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(new { username = user.Identity!.Name }));
+        admin.MapGet("/me", (ClaimsPrincipal user, HttpContext http, AdminDevices devices) =>
+        {
+            // Whoever was already signed in before devices were remembered.
+            var id = Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            if (devices.Known(http, id) is null) devices.Remember(http, id);
+            return Results.Ok(new { username = user.Identity!.Name });
+        });
 
         // ---- two-step sign-in
         admin.MapMfaEndpoints();
@@ -289,12 +295,20 @@ public static class AdminEndpoints
         };
     }
 
-    private static async Task<IResult> Login(LoginRequest req, HttpContext http, AppDbContext db, PasswordService passwords, ILoggerFactory loggers, CancellationToken ct)
+    private static async Task<IResult> Login(LoginRequest req, HttpContext http, AppDbContext db, PasswordService passwords, PasswordAttempts attempts, AdminDevices devices, ILoggerFactory loggers, CancellationToken ct)
     {
         var audit = loggers.CreateLogger(NorthPole.Api.Logging.LogCategories.Audit);
         var ip = http.Connection.RemoteIpAddress?.ToString();
         var username = PasswordService.NormalizeUsername(req.Username);
         var user = await db.AdminUsers.FirstOrDefaultAsync(u => u.Username == username, ct);
+        var attempt = PasswordAttempts.Key(username, user is null ? null : devices.Known(http, user.Id));
+        if (!attempts.TryStart(attempt))
+        {
+            // The same answer, just as fast, whether or not the account exists or the password was right.
+            if (user is null) audit.LogWarning("Refused admin login for an unknown username from {Ip}: too many wrong passwords", ip);
+            else audit.LogWarning("Refused admin login for {Admin} from {Ip}: too many wrong passwords", user.Username, ip);
+            return Results.Json(new { error = "Too many wrong passwords. Wait 15 minutes, or use a browser you've signed in with before." }, statusCode: StatusCodes.Status429TooManyRequests);
+        }
         // An unknown username takes as long to refuse as a wrong password, so the timing doesn't say which names exist.
         var passwordOk = passwords.Verify(user?.PasswordHash ?? passwords.Decoy, req.Password ?? "");
         if (user is null || !passwordOk)
@@ -304,6 +318,7 @@ public static class AdminEndpoints
             else audit.LogWarning("Failed admin login for {Admin} (wrong password) from {Ip}", user.Username, ip);
             return Results.Json(new { error = "Wrong username or password." }, statusCode: 401);
         }
+        attempts.Clear(attempt);
         if (user.MfaEnabledAt is not null)
         {
             await AdminSession.StartPendingAsync(http, user);
