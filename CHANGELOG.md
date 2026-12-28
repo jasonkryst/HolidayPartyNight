@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.21.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.20.0...v1.21.0) (2026-12-28)
+
+
+### Features
+
+* **records:** a full "My record" page on the phone ([#179](https://github.com/jasonkryst/HolidayPartyNight/issues/179)) ([9c87f10](https://github.com/jasonkryst/HolidayPartyNight/commit/9c87f10bf167c1a193302ca98fdef151e9f0204f))
+
 ## [1.20.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.19.0...v1.20.0) (2026-12-28)
 
 
