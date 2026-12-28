@@ -65,7 +65,7 @@ Modules only ever touch a `RoundContext` (players, clock, RNG, `Award`, `Cue`, `
 - Room codes are 4 letters from a 24-letter alphabet (no I or O), about 330k combinations. Wrong codes are limited to 60 a minute per address (right ones don't count, so ten phones on one Wi-Fi can join), and to 20 failed joins a minute. Room creation and logins are limited to 10 a minute. Themes and ticker items (300), and the Hall of Fame and player records (60), have their own budgets, listed in `Program.cs`. An IPv6 home network (/64) counts as one address. The code is only shown on the TV, which is the "you're in the room" check.
 - An optional host PIN stops strangers on the public URL from creating rooms.
 - Player tokens (128-bit random) let a phone reclaim its seat and are compared in constant time.
-- Admin cookies are HttpOnly and SameSite=Strict. Data-protection keys persist on a volume so logins survive restarts.
+- Admin cookies are HttpOnly and SameSite=Strict. Data-protection keys persist on a volume so logins survive restarts. Each cookie carries the account's security stamp, which is checked against the database on every request, so removing an admin or changing a password ends those sessions at once (`AdminSession`).
 - `ForwardedHeaders` trusts X-Forwarded-For/Proto from the reverse proxy, so rate limits see real client IPs.
 - Player-typed text is rendered by React (escaped); it is never inserted as HTML.
 

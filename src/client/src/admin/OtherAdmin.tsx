@@ -68,8 +68,9 @@ export function UsersAdmin({ me }: { me: string }) {
         <div className="field"><label htmlFor="np">Password (8+ characters)</label><input id="np" className="input" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
         <button className="key key--gilt key--small">Add admin</button>
       </form>
-      <form className="admin__form" onSubmit={(e) => { e.preventDefault(); void attempt(() => api('/api/admin/users/me/password', { method: 'POST', json: { currentPassword: current, newPassword: next } }), 'Password changed.').then(() => { setCurrent(''); setNext('') }) }}>
+      <form className="admin__form" onSubmit={(e) => { e.preventDefault(); void attempt(() => api('/api/admin/users/me/password', { method: 'POST', json: { currentPassword: current, newPassword: next } }), 'Password changed. Your other devices are signed out.').then(() => { setCurrent(''); setNext('') }) }}>
         <h2>Change your password</h2>
+        <p className="muted">This signs you out on your other devices.</p>
         <div className="field"><label htmlFor="cp">Current password</label><input id="cp" className="input" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} /></div>
         <div className="field"><label htmlFor="xp">New password</label><input id="xp" className="input" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} /></div>
         <button className="key key--gilt key--small">Change password</button>

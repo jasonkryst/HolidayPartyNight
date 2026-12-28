@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { api, ApiError } from '../lib/api'
+import { ADMIN_SIGNED_OUT, api, ApiError } from '../lib/api'
 import { ContentAdmin } from './ContentAdmin'
 import { EditionsAdmin } from './EditionsAdmin'
 import { GameRulesAdmin } from './GameRulesAdmin'
@@ -23,6 +23,10 @@ export default function AdminApp() {
   const [me, setMe] = useState<string | null | undefined>(undefined)
   useEffect(() => {
     api<{ username: string }>('/api/admin/me').then((r) => setMe(r.username)).catch(() => setMe(null))
+    // Removed, or the password changed on another device: back to the sign-in page.
+    const out = () => setMe(null)
+    window.addEventListener(ADMIN_SIGNED_OUT, out)
+    return () => window.removeEventListener(ADMIN_SIGNED_OUT, out)
   }, [])
 
   const { pathname } = useLocation()
