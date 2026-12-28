@@ -2,6 +2,14 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.19.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.18.0...v1.19.0) (2026-12-28)
+
+
+### Features
+
+* **games:** Charades Relay, act it out while everyone guesses ([#118](https://github.com/jasonkryst/HolidayPartyNight/issues/118)) ([d7a8bc0](https://github.com/jasonkryst/HolidayPartyNight/commit/d7a8bc0af0cb8d232e697358741856ecbaa07382))
+* **reunion:** family facts and the Family Tree quiz ([#120](https://github.com/jasonkryst/HolidayPartyNight/issues/120)) ([6f16dcf](https://github.com/jasonkryst/HolidayPartyNight/commit/6f16dcf9dc35831edc87580454279074469c625e))
+
 ## [1.18.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.17.2...v1.18.0) (2026-12-28)
 
 
