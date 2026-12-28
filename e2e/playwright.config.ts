@@ -7,7 +7,7 @@ const baseURL = process.env.BASE_URL ?? 'http://127.0.0.1:18080'
 export default defineConfig({
   testDir: './tests',
   // One worker: every browser shares one IP, like a family on one Wi-Fi, and the app's real rate
-  // limits (10 new parties or logins a minute, 60 lookups) apply. Keep the suite inside them.
+  // limits (10 new parties or logins a minute, 60 wrong room codes) apply. Keep the suite inside them.
   workers: 1,
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,

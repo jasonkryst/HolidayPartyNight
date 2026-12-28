@@ -15,7 +15,7 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
 
     private const string TooManyTries = "Too many tries. Wait a minute and try again.";
 
-    private string Ip => Context.GetHttpContext()?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    private string Ip => NorthPole.Api.Security.ClientAddress.Key(Context.GetHttpContext());
 
     public async Task<object> JoinAsHost(string code, string hostToken)
     {

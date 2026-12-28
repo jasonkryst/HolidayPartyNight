@@ -80,11 +80,11 @@ public static class PublicEndpoints
             if (NorthPole.Core.Editions.EditionCatalog.Shared.Find(id) is not { } e) return Results.NotFound();
             http.Response.Headers.CacheControl = "public, max-age=300";
             return Results.Ok(e.ClientView());
-        }).RequireRateLimiting("lookup");
+        }).RequireRateLimiting("content");
 
         // How often each game has been played here, for the host's "most popular" sort. Counts only.
         api.MapGet("/game-popularity", async (NorthPole.Api.Persistence.GamePopularity popularity, CancellationToken ct) =>
-            Results.Ok(await popularity.GetAsync(ct))).RequireRateLimiting("lookup");
+            Results.Ok(await popularity.GetAsync(ct))).RequireRateLimiting("records");
 
         // Facts for the TV's news ticker (admin-editable, falls back to the built-in set), for the party's edition.
         api.MapGet("/ticker-facts", (string? edition, NorthPole.Api.Persistence.ContentCache cache) =>
@@ -93,7 +93,7 @@ public static class PublicEndpoints
             var items = cache.GetItems(GameCatalog.TickerFacts.Id).Where(i => i.In(ed)).ToList();
             if (items.Count == 0) items = NorthPole.Core.Content.SeedContent.For(GameCatalog.TickerFacts.Id).Where(i => i.In(ed)).ToList();
             return Results.Ok(items.Select(i => i.Prompt).OrderBy(_ => Random.Shared.Next()).Take(40));
-        }).RequireRateLimiting("lookup");
+        }).RequireRateLimiting("content");
 
         // "On the scene" interviews for the ticker: quote, who said it, and where they're from.
         api.MapGet("/ticker-interviews", (string? edition, NorthPole.Api.Persistence.ContentCache cache) =>
@@ -105,7 +105,7 @@ public static class PublicEndpoints
                 .Where(i => !string.IsNullOrWhiteSpace(i.Answer))
                 .Select(i => new { quote = i.Prompt, who = i.Answer, from = i.Note })
                 .OrderBy(_ => Random.Shared.Next()).Take(40));
-        }).RequireRateLimiting("lookup");
+        }).RequireRateLimiting("content");
 
         api.MapPost("/rooms", (CreateRoomRequest req, RoomManager rooms, HostPinService pin, NorthPole.Api.Persistence.EditionService editions, ILoggerFactory loggers, HttpContext http) =>
         {
@@ -120,10 +120,13 @@ public static class PublicEndpoints
             return Results.Ok(new { code = room.Code, hostToken = room.HostToken });
         }).RequireRateLimiting("strict");
 
-        api.MapGet("/rooms/{code}", (string code, RoomManager rooms) =>
+        api.MapGet("/rooms/{code}", (string code, RoomManager rooms, RoomCodeGuard guard, HttpContext http) =>
         {
+            var client = ClientAddress.Key(http);
+            if (!guard.TryLookup(client)) return Results.StatusCode(StatusCodes.Status429TooManyRequests);
             var room = rooms.Find(code);
             if (room is null) return Results.NotFound(new { error = "No party with that code. Check the TV!" });
+            guard.WasRight(client);
             var players = room.Players;
             return Results.Ok(new
             {
@@ -135,7 +138,7 @@ public static class PublicEndpoints
                 takenAvatars = room.TakenAvatars(),
                 edition = room.Edition.ClientView(),
             });
-        }).RequireRateLimiting("lookup");
+        }).RequireRateLimiting("rooms");
 
         // Public "Hall of Fame": recent finished games and best single-game scores. Names only.
         api.MapGet("/hall-of-fame", async (string? edition, AppDbContext db, CancellationToken ct) =>
@@ -199,7 +202,7 @@ public static class PublicEndpoints
                 .ToList();
             var parties = recent.Select(g => new { g.id, g.roomCode, g.endedAt, g.playlist, g.players, occasion = OccasionLabel(g.Edition, g.Occasion) });
             return Results.Ok(new { recent = parties, best, champions, legends, editions, edition = only });
-        });
+        }).RequireRateLimiting("records");
 
         // One phone's record across every finished party. The id is a random value only that phone knows.
         api.MapGet("/stats/profile/{profileId:guid}", async (Guid profileId, AppDbContext db, GameCatalog catalog, CancellationToken ct) =>
@@ -225,6 +228,6 @@ public static class PublicEndpoints
                 bestScore = rows.Max(r => r.Score),
                 bestGame = best is null ? null : new { id = best.gameType, name = catalog.Info(best.gameType).Name, icon = catalog.Info(best.gameType).Icon, average = (int)Math.Round((double)best.points / best.plays) },
             });
-        }).RequireRateLimiting("lookup");
+        }).RequireRateLimiting("records");
     }
 }

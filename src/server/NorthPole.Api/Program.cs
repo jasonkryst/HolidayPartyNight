@@ -79,6 +79,7 @@ builder.Services.AddSingleton<RoomSaver>();
 builder.Services.AddSingleton<ConnectionRegistry>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<HubGuard>();
+builder.Services.AddSingleton<RoomCodeGuard>();
 builder.Services.AddHostedService<RoomTicker>();
 builder.Services.AddSignalR(o =>
 {
@@ -112,13 +113,14 @@ if (!string.IsNullOrWhiteSpace(keysPath)) dataProtection.PersistKeysToFileSystem
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = 429;
-    static string Ip(HttpContext c) => c.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-    // Logins and room creation: slow brute force right down.
-    o.AddPolicy("strict", c => RateLimitPartition.GetFixedWindowLimiter(Ip(c), _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
-    // Room-code lookups: generous for a family sharing one Wi-Fi IP, but no code scanning.
-    // Phones reporting errors: generous enough for a bad moment, small enough that nobody can flood the log.
-    o.AddPolicy("client-log", c => RateLimitPartition.GetFixedWindowLimiter(Ip(c), _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
-    o.AddPolicy("lookup", c => RateLimitPartition.GetFixedWindowLimiter(Ip(c), _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
+    void PerMinute(string policy, int limit) => o.AddPolicy(policy, c =>
+        RateLimitPartition.GetFixedWindowLimiter(ClientAddress.Key(c), _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1) }));
+    // Ten phones and a TV can share one address, so each kind of request has its own budget.
+    PerMinute("strict", 10);      // logins and room creation: slow brute force right down
+    PerMinute("client-log", 30);  // phones reporting errors: enough for a bad moment, too few to flood the log
+    PerMinute("records", 60);     // Hall of Fame and player records: database queries
+    PerMinute("content", 300);    // themes and ticker items: public, and served from memory
+    PerMinute("rooms", 300);      // the join page's checks; wrong codes have their own limit (RoomCodeGuard)
 });
 
 // Behind Nginx Proxy Manager: trust X-Forwarded-* so rate limits see real client IPs and HTTPS is detected.

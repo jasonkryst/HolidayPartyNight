@@ -34,7 +34,7 @@ const GAMES: { game: string; act: (p: Page) => Promise<void>; then: RegExp }[] =
   { game: 'Doodle Telephone', act: async () => {}, then: /Pass it on/ },
 ]
 
-// One party for every game: each extra party costs lookups, and the app's rate limits are real.
+// One party for every game: starting a party is slow, and limited to 10 a minute.
 test('320×568: no game hides its controls behind the bottom bar', async ({ browser }) => {
   test.setTimeout(180_000)
   const party = await startParty(browser)
@@ -81,8 +81,7 @@ test('320×568: no game hides its controls behind the bottom bar', async ({ brow
         await expect(host.locator('.phone--lobby')).toBeVisible()
       })
     }
-    // Several phones on one IP can use up the shared lookup limit (issue #89): not what this test is about.
-    expect(party.errors.filter((e) => !e.includes('status of 429'))).toEqual([])
+    expect(party.errors).toEqual([])
   } finally {
     for (const c of party.contexts) await c.close()
   }
