@@ -2,7 +2,9 @@
 # One image: the .NET API serves the built React app. Postgres runs as its own container.
 
 # ---------- client: build the React app
-FROM node:26-alpine AS client
+# The result is plain HTML, JS and CSS, the same for every CPU, so build it once on the build machine.
+# Under ARM emulation it was slow, and npm could skip an optional package and break a release.
+FROM --platform=$BUILDPLATFORM node:26-alpine AS client
 WORKDIR /client
 COPY src/client/package.json src/client/package-lock.json ./
 RUN npm ci --no-audit --no-fund
