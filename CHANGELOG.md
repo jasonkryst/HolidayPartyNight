@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.22.1](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.22.0...v1.22.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **security:** limit wrong admin passwords per username, and send one HSTS header ([#214](https://github.com/jasonkryst/HolidayPartyNight/issues/214)) ([20b32bf](https://github.com/jasonkryst/HolidayPartyNight/commit/20b32bf266c3b592cd6df776dee2a4a7a68b2d8c))
+
 ## [1.22.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.21.0...v1.22.0) (2026-12-28)
 
 
