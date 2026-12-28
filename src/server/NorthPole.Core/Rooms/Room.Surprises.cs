@@ -211,7 +211,7 @@ public sealed partial class Room
         }
     }
 
-    private bool BetsOpen => Surprises && Stage == RoomStage.RoundResults && _roundIndex + 1 < _playlist.Count && _players.Count(p => p.Connected) >= 3;
+    private bool BetsOpen => Surprises && !_ending && Stage == RoomStage.RoundResults && _roundIndex + 1 < _playlist.Count && _players.Count(p => p.Connected) >= 3;
 
     private object SurprisesPlayerView(Player p, bool isHeadElf)
     {

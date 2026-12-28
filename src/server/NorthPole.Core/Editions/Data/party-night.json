@@ -35,7 +35,8 @@
     { "id": "birthday", "label": "Birthday", "emoji": "🎂", "blurb": "Cake, candles and presents, and the birthday song at the end.",
       "finaleSong": { "title": "Happy Birthday to You", "bpm": 112, "notes": "G4:0.75 G4:0.25 A4:1 G4:1 C5:1 B4:2 G4:0.75 G4:0.25 A4:1 G4:1 D5:1 C5:2 G4:0.75 G4:0.25 G5:1 E5:1 C5:1 B4:1 A4:2 F5:0.75 F5:0.25 E5:1 C5:1 D5:1 C5:3" } },
     { "id": "reunion", "label": "Reunion", "emoji": "👨‍👩‍👧‍👦", "blurb": "Family stories, old photos and cousins. Add your own family facts for a Family Tree quiz.", "familyFacts": true },
-    { "id": "watch-party", "label": "Watch Party", "emoji": "🏈", "blurb": "Sports and snacks, whichever team you're for." },
+    { "id": "watch-party", "label": "Watch Party", "emoji": "🏈", "blurb": "Sports and snacks, whichever team you're for. Pause for the big game, and predict the final score at halftime.",
+      "pauseTitle": "The big game is on!", "predictions": true },
     { "id": "snow-day", "label": "Snow Day / Kids", "emoji": "❄️", "blurb": "Pictures, easy words and longer timers.", "relaxed": true,
       "games": ["shelf-shuffle", "snowball-showdown", "reindeer-quiz", "sketchy-santa", "chimney-drop", "would-you-rather", "cookie-jar", "naughty-or-nice", "hot-take", "sleigh-sort", "countdown-freeze", "elf-telephone"] }
   ],
@@ -141,6 +142,8 @@
     "notesIcon": "📣",
     "anonName": "A Secret Admirer",
     "joining": "Squeezing into the party…",
+    "pauseTitle": "Back in a bit!",
+    "pauseText": "The party is paused. Everything picks up right where you left it.",
     "tvLoading": "Blowing up the balloons…",
     "pickAvatar": "Pick your look",
     "lede": "A party game for the whole family. One TV, everyone's phones.",

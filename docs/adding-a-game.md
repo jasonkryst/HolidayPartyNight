@@ -54,6 +54,7 @@ Rules of thumb:
 - Call `EndPhaseEarly()` once every *connected* player has acted.
 - Award points with `Ctx.Award`. It updates totals, the round tally and the score history.
 - If the game draws content, override `ContentNeeded` to say how much. Occasions use it to check they have enough questions, and a test checks it matches.
+- Take the time from `Ctx.Now`, never the system clock, or your game won't stop when the host pauses the party.
 - If timing matters, have the phone send `serverTime()` as `at` and read it with `TapTime(data)`, so slow Wi-Fi is fair and made-up times gain little.
 - A game about the guest of honor sets `NeedsGuest: true`. It's only offered while there is one; use `Ctx.Guest`, and pick a stand-in if they're gone (see Know the Guest). One about the host's family facts sets `NeedsFacts: true` and reads `Ctx.FamilyFacts` (see Family Tree).
 

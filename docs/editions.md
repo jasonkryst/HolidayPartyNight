@@ -46,7 +46,7 @@ An edition can list **occasions**: what the party is for. Party Night has Game N
 ```
 
 - **Content:** an item tagged `occasion:birthday` is used first at a Birthday party and never at any other. Items without an occasion tag fill the rest. An item can have several occasion tags.
-- **Optional extras:** `games` (its own line-up, from the edition's games), `relaxed` (longer timers), `finaleSong` (played once at the podium) and `familyFacts` (below).
+- **Optional extras:** `games` (its own line-up, from the edition's games), `relaxed` (longer timers), `finaleSong` (played once at the podium), `familyFacts` and `predictions` (both below), and `pauseTitle` (what the pause screen says, instead of the edition's own `pauseTitle`).
 - **Enough content:** an occasion can be picked only if it has questions of its own and could fill 10 different games for a full room without repeating. Otherwise the button is off and says so. Turning items off in the admin counts.
 
 **Family facts** (`"familyFacts": true`, used by Reunion). The host's lobby gets a form for up to 12 facts: a question, the right answer and two wrong ones. With 3 or more, the **Family Tree** quiz joins the line-up.
@@ -56,6 +56,12 @@ An edition can list **occasions**: what the party is for. Party Night has Game N
 - **The author is the quizmaster.** They know the answers, so they don't play; they earn up to 200 points a question, by the share of people who got it right. If they've left, everyone else still plays.
 
 A game that needs them sets `NeedsFacts: true`, as one about the guest of honor sets `NeedsGuest`. New Year's Eve's Year in Review can use the same form.
+
+**Halftime predictions** (`"predictions": true`, used by Watch Party). While the party is paused, the host names the two teams and everyone predicts the final score.
+
+- Predictions can be changed until the host closes them or resumes the party. Until then other screens only show how many are in.
+- At the final whistle the host enters the real score: 200 points for the right winner, 200 for the closest total (ties share it), and 300 more for the exact score. These points aren't doubled by the finale and don't count towards side bets.
+- If the games finish first, the TV stays on the scores until the host enters the score or calls the predictions off. **End party** a second time also skips the wait.
 
 To add an occasion, add it to the edition's file and tag some items at the **end** of its packs in `Content/Seed/<edition>/`.
 

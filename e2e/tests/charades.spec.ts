@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { joinPhone, playOnly, startParty, TV_SIZES } from './support'
+import { joinPhone, playOnly, resizeTv, startParty, TV_SIZES } from './support'
 
 test('Charades Relay: a right guess scores for both, and the TV never shows a prompt', async ({ browser }) => {
   const party = await startParty(browser)
@@ -49,7 +49,7 @@ test('Charades Relay: a right guess scores for both, and the TV never shows a pr
     await expect(actor.getByRole('main')).toContainText('solved so far: 1')
 
     for (const size of TV_SIZES) {
-      await party.tv.setViewportSize(size)
+      await resizeTv(party.tv, size)
       await expect(party.tv.locator('.charades__counts')).toBeInViewport({ ratio: 0.99 })
     }
 

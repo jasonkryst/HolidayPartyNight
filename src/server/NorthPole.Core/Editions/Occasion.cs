@@ -9,9 +9,12 @@ namespace NorthPole.Core.Editions;
 /// <param name="Relaxed">Timers always run at the Relaxed pace (Snow Day: young players).</param>
 /// <param name="FinaleSong">A tune the TV plays at the podium.</param>
 /// <param name="FamilyFacts">The host can add family facts in the lobby, for the Family Tree quiz.</param>
+/// <param name="PauseTitle">What the pause screen says instead of the edition's "pauseTitle".</param>
+/// <param name="Predictions">While paused, the host can have everyone predict the big game's final score.</param>
 public sealed record Occasion(
     string Id, string Label, string Emoji, string Blurb,
-    IReadOnlyList<string>? Games = null, bool Relaxed = false, Song? FinaleSong = null, bool FamilyFacts = false)
+    IReadOnlyList<string>? Games = null, bool Relaxed = false, Song? FinaleSong = null, bool FamilyFacts = false,
+    string? PauseTitle = null, bool Predictions = false)
 {
     public const string TagPrefix = "occasion:";
 

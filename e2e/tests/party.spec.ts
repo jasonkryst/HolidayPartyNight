@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { joinPhone, lookOf, SMALL_PHONE, startParty } from './support'
+import { joinPhone, lookOf, SMALL_PHONE, resizeTv, startParty } from './support'
 
 // Christmas's palette defaults (src/client/src/styles/tokens.css) and Party Night's override
 // (Editions/Data/party-night.json). Switching must apply the override and clear it again.
@@ -51,9 +51,8 @@ test('a party: TV, three phones, a theme switch and the first game', async ({ br
     await host.setViewportSize(phoneSize)
 
     // The lobby fits the TV, including a 4K TV whose browser reports 1280 px.
-    await party.tv.evaluate(() => (document.fullscreenElement ? document.exitFullscreen() : undefined))
     for (const size of [{ width: 1280, height: 610 }, { width: 3840, height: 2160 }, { width: 1920, height: 1080 }]) {
-      await party.tv.setViewportSize(size)
+      await resizeTv(party.tv, size)
       await expect(onTv).toBeInViewport({ ratio: 0.99 })
       await expect(party.tv.locator('.lobby__playlist')).toBeInViewport({ ratio: 0.99 })
     }

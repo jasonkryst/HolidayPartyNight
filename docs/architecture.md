@@ -53,6 +53,14 @@ Each game is a subclass of `GameModule` (see [adding-a-game.md](adding-a-game.md
 
 Modules only ever touch a `RoundContext` (players, clock, RNG, `Award`, `Cue`, `DrawContent`), never the room itself, which keeps them unit-testable with a fake clock (`tests/.../Support/TestHarness.cs`).
 
+## Pausing
+
+The host can pause any party once it has started (`Room.Pause.cs`). Each room runs on its own `PausableClock`: games, phase timers and the `serverNow` in every snapshot all read it, so stopping it freezes the whole party and starting it again carries on with the same time left. Games need no code for this, as long as they use `Ctx.Now`.
+
+- Phones and the TV count by `serverNow` (`lib/clock.ts`), so their countdowns and animations stop too. The game's screen is hidden during a pause, not removed, so a half-finished drawing survives.
+- Anything about real time uses the real clock instead: idle-room cleanup, and the wait between notes and reactions.
+- A pause is saved with the room. After a restart the party is still paused, and an interrupted game starts again from its intro.
+
 ## Persistence
 
 - **Content** (questions and prompts): table `content`. It's seeded from `NorthPole.Core/Content/Seed/*.json` the first time each game type is seen; a `seeded:<game>` setting prevents re-seeding. `ContentCache` keeps enabled items in memory, because rooms read them synchronously under their lock. Admin edits reload the cache. If a game has no enabled content, it falls back to the built-in seed so it can never break.

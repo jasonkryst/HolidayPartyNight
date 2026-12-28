@@ -81,7 +81,7 @@ Chimney Drop, Secret Santa and Snowball Showdown.
 11. Graveyard Shuffle on the secret-timer pattern (S)
 12. Trick-or-Treat surprise variant (S)
 13. Content packs across three levels (M)
-14. **"Doorbell pause"**: the Head Ghoul's phone gets a 🔔 button that pauses the game with a "Back in a sec, trick-or-treaters!" screen and resumes it. It's the same feature as Thanksgiving's halftime mode, so build it once (S).
+14. **"Doorbell pause"**: the Head Ghoul's phone gets a 🔔 button that pauses the game with a "Back in a sec, trick-or-treaters!" screen and resumes it. It's the same feature as Thanksgiving's halftime mode, so build it once (S). **The pause is built** ([Pausing](../architecture.md#pausing)); what's left is this edition's `pauseTitle`.
 
 ## Acceptance
 - On 🍬 Sweet there are no sudden loud sounds, no dark art and no scary prompts. An automated check scans content tags and the cue pack.

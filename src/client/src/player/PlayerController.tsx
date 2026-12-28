@@ -12,6 +12,7 @@ import { HolidayNotes } from '../components/HolidayNotes'
 import { MyRecord } from '../components/MyRecord'
 import { RotateHint } from '../components/RotateHint'
 import { Bulletin } from '../components/Bulletin'
+import { Halftime, Paused } from './Halftime'
 import { BetPicker, JudgeCard, MissionCard } from './Surprises'
 
 interface Props {
@@ -53,6 +54,9 @@ export function PlayerController({ view, act, command, onLeave, react, sendNote 
 
       <main className="phone__main">
         {error && <p className="error" role="alert">{error}</p>}
+        {view.paused && <Paused view={view} command={command} />}
+        {/* Hidden, not removed, while paused: a drawing or a half-typed answer is still there after. */}
+        <div className="live" hidden={!!view.paused}>
         {view.stage !== 'lobby' && view.stage !== 'playing' && <MissionCard view={view} />}
         {view.stage !== 'lobby' && view.stage !== 'playing' && <JudgeCard view={view} run={run} />}
         {view.stage === 'lobby' && (view.you.isHeadElf
@@ -62,8 +66,9 @@ export function PlayerController({ view, act, command, onLeave, react, sendNote 
         {view.stage === 'playing' && (view.spectating
           ? <Spectating />
           : ui && <ui.Player view={view} round={view.round} act={act} />)}
-        {view.stage === 'roundresults' && <RoundDone view={view} run={run} />}
+        {view.stage === 'roundresults' && <RoundDone view={view} run={run} command={command} />}
         {view.stage === 'finished' && <Finished view={view} />}
+        </div>
       </main>
 
       {/* One docked bar instead of floating buttons, so nothing ever covers the page. */}
@@ -75,7 +80,12 @@ export function PlayerController({ view, act, command, onLeave, react, sendNote 
             ? <button className="key key--gilt key--small" onClick={() => run('playAgain')}>Play again</button>
             : <>
                 <button className="key key--ghost key--small" onClick={() => { if (confirm('End the party now and show the podium?')) void run('end') }}>End party</button>
-                <button className="key key--gilt key--small" onClick={() => run('advance')}>{view.stage === 'playing' ? 'Skip ahead' : 'Next'}</button>
+                {view.paused
+                  ? <button className="key key--gilt key--small" onClick={() => run('resume')}>▶ Resume</button>
+                  : <>
+                      <button className="key key--ghost key--small" aria-label="Pause the party" onClick={() => run('pause')}><span aria-hidden="true">❚❚</span></button>
+                      <button className="key key--gilt key--small" onClick={() => run('advance')}>{view.stage === 'playing' ? 'Skip ahead' : 'Next'}</button>
+                    </>}
               </>}
         </div>
       )}
@@ -129,12 +139,13 @@ function Spectating() {
   )
 }
 
-function RoundDone({ view, run }: { view: PlayerView; run: (cmd: string, data?: unknown) => Promise<void> }) {
+function RoundDone({ view, run, command }: { view: PlayerView; run: (cmd: string, data?: unknown) => Promise<void>; command: Props['command'] }) {
   return (
     <section className="stack center">
       <p className="muted">After {view.game?.name}</p>
       <div className={`bignum${view.surprises?.bet ? ' bignum--small' : ''}`}>#{view.you.rank}</div>
       <p className="phone__score">{view.you.score.toLocaleString()} points{view.you.roundPoints > 0 ? ` (+${view.you.roundPoints.toLocaleString()} this game)` : ''}</p>
+      <Halftime view={view} command={command} />
       {view.surprises?.bet ? <BetPicker view={view} run={run} /> : <><p className="muted">Check the TV for the scoreboard!</p><Bulletin /></>}
       {view.you.isHeadElf && <GuestPicker view={view} run={run} />}
     </section>
