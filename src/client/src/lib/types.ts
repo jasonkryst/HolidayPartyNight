@@ -49,6 +49,24 @@ interface CommonView {
   game: GameInfo | null
   phase: string | null
   phaseEndsAt: number
+  /** Set while the host has paused the party. */
+  paused: { title: string; text: string } | null
+  /** A Watch Party's halftime predictions, once started. */
+  predictions: Predictions | null
+}
+
+/** Scores are [first team, second team]. */
+export interface Predictions {
+  first: string
+  second: string
+  open: boolean
+  /** The games are over and the podium is waiting for the final whistle. */
+  waiting: boolean
+  count: number
+  mine: number[] | null
+  final: number[] | null
+  /** Everyone's, once locked. */
+  picks: { player: Who; pick: number[]; points: number }[] | null
 }
 
 export interface PartyAward { icon: string; title: string; why: string; player: Who }
@@ -100,6 +118,8 @@ export interface PlayerView extends CommonView {
   occasionChoice: OccasionChoice | null
   /** Host only, in a Reunion lobby. */
   familyFacts: FamilyFactsState | null
+  /** Host only: the halftime predictions can be started now. */
+  canPredict: boolean
   roundCount: number
   spectating: boolean
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

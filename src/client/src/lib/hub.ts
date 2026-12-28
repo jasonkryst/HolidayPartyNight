@@ -29,7 +29,7 @@ interface Options<V> {
  * refreshed: this reconnects forever and re-joins each time, and the server simply
  * sends the latest snapshot — so the UI is always a pure function of `view`.
  */
-export function useRoomHub<V extends { serverNow: number; version: number }>(opts: Options<V>) {
+export function useRoomHub<V extends { serverNow: number; version: number; paused: unknown }>(opts: Options<V>) {
   const [view, setView] = useState<V | null>(null)
   const [status, setStatus] = useState<ConnStatus>('connecting')
   const [error, setError] = useState<string | null>(null)
@@ -66,9 +66,9 @@ export function useRoomHub<V extends { serverNow: number; version: number }>(opt
     connRef.current = conn
 
     const apply = (v: V) => {
-      syncClock(v.serverNow)
       if (v.version < latest) return
       latest = v.version
+      syncClock(v.serverNow, !!v.paused)
       setView(v)
     }
 

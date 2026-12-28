@@ -73,7 +73,7 @@ public sealed partial class Room
             _spotlight.Add(new Shoutout(++_newsSeq, anonymous ? null : from!.Name, anonymous ? null : from!.Avatar, text!));
             if (_spotlight.Count > SpotlightKept) _spotlight.RemoveAt(0);
             Deliver(guest.Id, new Note(_newsSeq, Sender(from!, anonymous), text!, false));
-            _lastNote[fromId] = _clock.Now;
+            _lastNote[fromId] = _wall.Now;
             MarkDirty();
             Changed();
             return null;

@@ -14,7 +14,7 @@ public sealed class HubLogging(ConnectionRegistry registry, RoomManager rooms, I
     private readonly ILogger _games = loggers.CreateLogger(LogCategories.Games);
 
     /// <summary>Commands worth a line in the log when they succeed.</summary>
-    private static readonly HashSet<string> Notable = ["start", "end", "playAgain", "edition", "occasion", "kick"];
+    private static readonly HashSet<string> Notable = ["start", "end", "playAgain", "edition", "occasion", "kick", "pause", "resume", "finalScore"];
 
     public async ValueTask<object?> InvokeMethodAsync(HubInvocationContext ctx, Func<HubInvocationContext, ValueTask<object?>> next)
     {

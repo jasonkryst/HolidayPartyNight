@@ -25,7 +25,6 @@ public sealed partial class Room
     private readonly object _sync = new();
     private readonly List<Player> _players = [];
     private readonly GameCatalog _catalog;
-    private readonly IClock _clock;
     private readonly IContentSource _content;
     private readonly IRoomObserver _observer;
     private readonly Random _random;
@@ -54,7 +53,8 @@ public sealed partial class Room
         Code = code;
         HostToken = NewToken();
         _catalog = catalog;
-        _clock = clock;
+        _wall = clock;
+        _clock = new PausableClock(clock);
         _content = content;
         _observer = observer ?? NullRoomObserver.Instance;
         _random = random ?? new Random();
@@ -114,7 +114,7 @@ public sealed partial class Room
                 Name = UniqueName(clean),
                 Avatar = PickAvatar(avatar),
                 JoinOrder = ++_joinCounter,
-                JoinedAt = _clock.Now,
+                JoinedAt = _wall.Now,
             };
             _players.Add(player);
             Changed();
@@ -246,6 +246,8 @@ public sealed partial class Room
         {
             Touch();
             if (HeadElf()?.Id != byPlayer) return $"Only the {Host} can do that.";
+            if (_clock.Stopped) return "The party is paused.";
+            if (WaitingForWhistle) return "Enter the final score first, or call off the predictions.";
             AdvanceCore();
             return null;
         }
@@ -259,6 +261,7 @@ public sealed partial class Room
 
     private void AdvanceCore()
     {
+        if (_clock.Stopped) return; // the TV's own Next button
         switch (Stage)
         {
             case RoomStage.RoundIntro: StartModule(); break;
@@ -285,8 +288,11 @@ public sealed partial class Room
         {
             if (HeadElf()?.Id != byPlayer) return $"Only the {Host} can do that.";
             if (Stage is RoomStage.Lobby or RoomStage.Finished) return null;
+            if (_clock.Stopped) Resume();
+            // Ending it again while it waits for the final whistle means: don't wait.
+            if (WaitingForWhistle) { _pool = null; FinishGame(); return null; }
             if (Stage == RoomStage.Playing) EndRound();
-            FinishGame();
+            FinishOrWait();
             return null;
         }
     }
@@ -304,6 +310,8 @@ public sealed partial class Room
         _tally.Clear();
         ResetSurprises();
         _spotlight.Clear();
+        _pool = null;
+        _ending = false;
         GamesFollowParty(untouched: false); // the crown may have been taken away mid-party
         _awards = [];
         MarkDirty();
@@ -316,7 +324,7 @@ public sealed partial class Room
         {
             Touch();
             var p = _players.FirstOrDefault(x => x.Id == playerId);
-            if (p is null || Stage != RoomStage.Playing || _module is null || _ctx is null) return;
+            if (p is null || Stage != RoomStage.Playing || _clock.Stopped || _module is null || _ctx is null) return;
             if (!_ctx.IsParticipant(p)) return;
             _module.OnAction(p, action, data);
             AfterModuleChange();
@@ -459,7 +467,7 @@ public sealed partial class Room
                 if (to is null || to.Id == fromId) return "Pick someone else to send it to.";
                 Deliver(to.Id, new Note(++_newsSeq, sender, text!, false));
             }
-            _lastNote[fromId] = _clock.Now;
+            _lastNote[fromId] = _wall.Now;
             MarkDirty();
             return null;
         }
@@ -473,7 +481,7 @@ public sealed partial class Room
         text = (text ?? "").Trim();
         if (text.Length == 0) return "Write something first!";
         if (text.Length > MaxNoteLength) text = text[..MaxNoteLength];
-        return _lastNote.TryGetValue(fromId, out var last) && _clock.Now - last < NoteCooldown ? Edition.Word("noteSlow") : null;
+        return _lastNote.TryGetValue(fromId, out var last) && _wall.Now - last < NoteCooldown ? Edition.Word("noteSlow") : null;
     }
 
     private static object? Sender(Player from, bool anonymous) => anonymous ? null : new { id = from.Id, name = from.Name, avatar = from.Avatar };
@@ -498,7 +506,7 @@ public sealed partial class Room
             if (!Reactions.Contains(emoji)) return false;
             var p = _players.FirstOrDefault(x => x.Id == playerId);
             if (p is null) return false;
-            var now = _clock.Now;
+            var now = _wall.Now;
             if (_lastReaction.TryGetValue(p.Id, out var last) && now - last < ReactionCooldown) return false;
             _lastReaction[p.Id] = now;
             _pendingHostEvents.Add(new RoomEvent("react", new { emoji, avatar = p.Avatar, name = p.Name }));
@@ -510,6 +518,7 @@ public sealed partial class Room
     {
         lock (_sync)
         {
+            if (_clock.Stopped) return;
             var now = _clock.Now;
             switch (Stage)
             {
@@ -536,6 +545,11 @@ public sealed partial class Room
 
     private void BeginNextRound()
     {
+        if (_ending || _roundIndex + 1 >= _playlist.Count && Unsettled)
+        {
+            FinishOrWait();
+            return;
+        }
         _roundIndex++;
         if (_roundIndex >= _playlist.Count)
         {
@@ -607,6 +621,7 @@ public sealed partial class Room
     private void FinishGame()
     {
         Stage = RoomStage.Finished;
+        _ending = false;
         _stageEndsAt = null;
         _module = null;
         Cue("finale");
@@ -732,6 +747,8 @@ public sealed partial class Room
             awards = AwardsView(),
             guestId = Guest?.Id,
             spotlight = SpotlightView(),
+            paused = PausedView(),
+            predictions = PredictionsView(null),
             surprises = SurprisesHostView(),
         };
     }
@@ -773,7 +790,11 @@ public sealed partial class Room
             inbox = _inbox.TryGetValue(p.Id, out var inbox) ? inbox.Select(n => new { id = n.Id, from = n.From, text = n.Text, toAll = n.ToAll }) : null,
             awards = AwardsView(),
             guestId = Guest?.Id,
-            noteCooldownUntil = _lastNote.TryGetValue(p.Id, out var ln) ? (ln + NoteCooldown).ToUnixTimeMilliseconds() : 0,
+            paused = PausedView(),
+            predictions = PredictionsView(p),
+            canPredict = isHeadElf && _clock.Stopped && _pool is null && Occasion is { Predictions: true },
+            // Phones count by the party's clock, which stands still in a pause; the server checks real time anyway.
+            noteCooldownUntil = !_clock.Stopped && _lastNote.TryGetValue(p.Id, out var ln) ? (_clock.Now + (ln + NoteCooldown - _wall.Now)).ToUnixTimeMilliseconds() : 0,
             surprises = SurprisesPlayerView(p, isHeadElf),
         };
     }
@@ -815,6 +836,9 @@ public sealed partial class Room
                 Guest = Guest?.Id,
                 FamilyFacts = _facts.ToList(),
                 FactsAuthor = _factsAuthor,
+                Paused = _clock.Stopped,
+                Ending = _ending,
+                Predictions = ExportPredictions(),
                 Spotlight = _spotlight.Select(s => new ShoutoutState(s.Id, s.From, s.Avatar, s.Text)).ToList(),
             };
         }
@@ -847,6 +871,7 @@ public sealed partial class Room
             room._guestId = state.Guest;
             room._facts = state.FamilyFacts.Take(MaxFacts).ToList();
             room._factsAuthor = state.FactsAuthor;
+            room.RestorePredictions(state.Predictions);
             foreach (var s in state.Spotlight) room._spotlight.Add(new Shoutout(s.Id, s.From, s.Avatar, s.Text));
             foreach (var n in state.News) room._news.Add(new NewsItem(n.Id, n.Kind, n.Text, n.Avatar));
             room._newsSeq = state.NewsSeq;
@@ -868,7 +893,8 @@ public sealed partial class Room
                     break;
                 case RoomStage.RoundResults when room._roundIndex >= 0:
                     room.Stage = RoomStage.RoundResults;
-                    room._stageEndsAt = now + ResultsDuration + TimeSpan.FromSeconds(20);
+                    room._ending = state.Ending;
+                    room._stageEndsAt = room.WaitingForWhistle ? null : now + ResultsDuration + TimeSpan.FromSeconds(20);
                     break;
                 case RoomStage.Finished:
                     room.Stage = RoomStage.Finished;
@@ -881,6 +907,7 @@ public sealed partial class Room
             }
             if (room.Stage != RoomStage.Lobby && room.Stage != RoomStage.Finished)
                 room.AddNews("restored", room.Edition.Word("news.restored"), null);
+            if (state.Paused && room.Stage is RoomStage.RoundIntro or RoomStage.RoundResults) room._clock.Stop();
             room.LastActivity = now;
             room._stateVersion = 0;
             room.MarkDirty();
@@ -896,7 +923,7 @@ public sealed partial class Room
 
     private void Changed() => _stateVersion++;
 
-    private void Touch() => LastActivity = _clock.Now;
+    private void Touch() => LastActivity = _wall.Now;
 
     private static string CleanName(string? name)
     {

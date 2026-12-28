@@ -36,6 +36,10 @@ public sealed record RoomState
     /// <summary>The Reunion host's family facts, and who wrote them.</summary>
     public List<Games.FamilyTree.FamilyFact> FamilyFacts { get; init; } = [];
     public Guid? FactsAuthor { get; init; }
+    public bool Paused { get; init; }
+    /// <summary>The games are over and the podium is waiting for the final whistle.</summary>
+    public bool Ending { get; init; }
+    public PredictionState? Predictions { get; init; }
 }
 
 public sealed record PlayerState(Guid Id, string Token, string Name, string Avatar, int JoinOrder, int Score, DateTimeOffset JoinedAt, Guid? ProfileId = null);
@@ -43,5 +47,9 @@ public sealed record PlayerState(Guid Id, string Token, string Name, string Avat
 public sealed record NewsState(long Id, string Kind, string Text, string? Avatar);
 
 public sealed record ShoutoutState(long Id, string? From, string? Avatar, string Text);
+
+public sealed record PredictionState(string First, string Second, bool Open, List<PickState> Picks, int? FinalFirst, int? FinalSecond);
+
+public sealed record PickState(Guid PlayerId, int First, int Second);
 
 public sealed record TallyState(Guid PlayerId, string Reason, int Count, int Points);

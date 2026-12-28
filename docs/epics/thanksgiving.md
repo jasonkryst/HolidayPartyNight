@@ -57,7 +57,7 @@ Chimney Drop, Secret Santa and Snowball Showdown.
 8. Table Talk interlude: a new "no score" game type, with Room support for interludes (S)
 9. Food Coma Freeze, with motion permission and a fallback for desktop browsers (M)
 10. Content packs for the re-skinned games (M)
-11. "Halftime mode": a pause so the party can stop for the game on TV and resume later (S). Room persistence already exists; this is a host button plus a nice paused screen.
+11. "Halftime mode": a pause so the party can stop for the game on TV and resume later (S). **Built** for Party Night, for every edition: see [Pausing](../architecture.md#pausing). This edition only needs its own `pauseTitle`. Halftime predictions exist too.
 
 ## Acceptance
 - No Christmas words or assets appear in a Thanksgiving party (the same automated check as Easter).

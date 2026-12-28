@@ -101,7 +101,7 @@ Secret Santa as itself (it becomes Resolution Roulette), Snowball Showdown, and 
 6. Prediction Pool game (M)
 7. Open the Capsule game, plus the first-year "seal the capsule" moment (M)
 8. Long-night mode: rolling playlist, night leaderboard, "midnight in…" clock, late-joiner score (S)
-9. Shared pause feature, if Thanksgiving or Halloween hasn't built it already (S)
+9. Shared pause feature (S). **Built**: see [Pausing](../architecture.md#pausing). The midnight countdown must run on real time, not the party's clock.
 10. Re-skins: Ball Drop, Champagne Pop, Resolution Roulette, Two Truths and a Resolution, Draw Your Year (M across all)
 11. Year in Review: the MC's family-fact form and quiz builder (M). The form and a quiz exist: see Reunion's [family facts](../editions.md#occasions).
 12. Countdown Freeze: the midnight skin only, the game exists (XS)

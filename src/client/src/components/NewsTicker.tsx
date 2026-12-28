@@ -8,7 +8,7 @@ interface Slot { key: string; kind: string; text: string; breaking: boolean; int
 
 /** Ticker shows between questions only, so it never competes with something people must read. */
 export function tickerVisible(view: HostView) {
-  if (view.stage !== 'playing') return true
+  if (view.stage !== 'playing' || view.paused) return true
   return /reveal|result|unmask/.test(view.phase ?? '')
 }
 

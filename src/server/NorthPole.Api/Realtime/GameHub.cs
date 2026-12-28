@@ -126,6 +126,13 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
                 return room.SetGuest(id, crowned);
             case "familyFacts":
                 return ReadFacts(data) is { } facts ? room.SetFamilyFacts(id, facts) : "Those facts didn't come through. Try again.";
+            case "pause": return room.SetPaused(id, true);
+            case "resume": return room.SetPaused(id, false);
+            case "openPredictions": return room.OpenPredictions(id, ReadText(data, "first"), ReadText(data, "second"));
+            case "predict": return ReadScore(data) is { } guess ? room.Predict(id, guess.First, guess.Second) : "Enter both scores.";
+            case "lockPredictions": return room.ClosePredictions(id);
+            case "finalScore": return ReadScore(data) is { } final ? room.SettlePredictions(id, final.First, final.Second) : "Enter both scores.";
+            case "cancelPredictions": return room.CancelPredictions(id);
             case "bet":
                 var pick = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("playerId", out var bp) && Guid.TryParse(bp.GetString(), out var bg) ? bg : Guid.Empty;
                 return room.PlaceBet(id, pick);
@@ -140,14 +147,23 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
         }
     }
 
+    /// <summary>A string property, or "" for anything else.</summary>
+    private static string ReadText(JsonElement data, string name) =>
+        data.ValueKind == JsonValueKind.Object && data.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
+
+    /// <summary>{ first, second } as whole numbers, or null.</summary>
+    private static Room.TeamScore? ReadScore(JsonElement data)
+    {
+        static int? Number(JsonElement d, string name) => d.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) ? n : null;
+        return data.ValueKind == JsonValueKind.Object && Number(data, "first") is { } a && Number(data, "second") is { } b ? new Room.TeamScore(a, b) : null;
+    }
+
     /// <summary>{ facts: [{ question, answer, wrong1, wrong2 }] }, or null if it isn't that. Reads one more than allowed, so the room can refuse it.</summary>
     private static List<NorthPole.Core.Games.FamilyTree.FamilyFact>? ReadFacts(JsonElement data)
     {
         if (data.ValueKind != JsonValueKind.Object || !data.TryGetProperty("facts", out var list) || list.ValueKind != JsonValueKind.Array) return null;
-        static string Text(JsonElement f, string name) =>
-            f.ValueKind == JsonValueKind.Object && f.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
         return list.EnumerateArray().Take(Room.MaxFacts + 1)
-            .Select(f => new NorthPole.Core.Games.FamilyTree.FamilyFact(Text(f, "question"), Text(f, "answer"), Text(f, "wrong1"), Text(f, "wrong2"))).ToList();
+            .Select(f => new NorthPole.Core.Games.FamilyTree.FamilyFact(ReadText(f, "question"), ReadText(f, "answer"), ReadText(f, "wrong1"), ReadText(f, "wrong2"))).ToList();
     }
 
     /// <summary>The TV's own "next" button (keyboard/remote).</summary>

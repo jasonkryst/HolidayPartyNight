@@ -270,3 +270,17 @@
 /* Fit a round's content to the space above the ticker (see FitBox). */
 .fitbox { min-height: 0; overflow: hidden; display: grid; }
 .fitbox__inner { display: grid; min-height: 0; height: 100%; transform-origin: top center; }
+
+/* Paused, and the big game's predictions */
+.paused { display: grid; align-content: center; justify-items: center; gap: 0.8em; height: 100%; text-align: center; }
+.paused__icon { font-size: 6em; line-height: 1; }
+.paused__title { font-size: 4em; }
+.paused__call { padding: 0.8em 1.6em; border-radius: var(--radius-m); background: rgb(0 0 0 / 0.25); font-size: 1.5em; }
+.paused__call p { margin: 0.2em 0; }
+.paused__call strong, .picks__head strong { color: var(--gilt); }
+.picks { display: grid; justify-items: center; gap: 0.5em; }
+.picks__head { margin: 0; font-size: 1.5em; }
+.picks__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5em; max-width: 64em; }
+.picks__list li { display: flex; align-items: center; gap: 0.5em; padding: 0.3em 0.9em; border-radius: 999px; background: rgb(0 0 0 / 0.25); font-size: 1.15em; }
+.picks__name { max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picks__pts { color: var(--leaf); font-weight: 800; }

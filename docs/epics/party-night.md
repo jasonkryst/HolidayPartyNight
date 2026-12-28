@@ -3,7 +3,7 @@
 **Depends on:** [Epic 0: Seasons foundation](00-seasons-foundation.md), where it's story 1c: the **fallback edition** used on any date outside a holiday window.
 **Target:** ships *with* Epic 0 (January–February 2027), because the resolver needs a fallback from day one. It's the first non-Christmas edition, so it also proves the seasons foundation works, before Easter.
 
-**Status (December 2026):** stories 1–3 shipped with Epic 0. All 15 games now have Party Night versions: the four action games draw their own scenes (balloons, a hoop, a piggy bank, a shelf of party things) using the skin's `art` and the edition's words ([editions.md](../editions.md#game-art)). Hot Take and Would You Rather (7, 8) are built, with 60 prompts each for Party Night and Christmas versions (Fireside Hot Takes, Jingle Dilemmas; 30 each) that are in the Christmas picker but not its default line-up. The content top-up (9) roughly doubled every pack (60 quiz questions, 40 Most Likely To, 59 drawing words, 30 each of bluffs, Mind Meld, estimates and odd-one-out pairs, 20 ordering sets, 40 ticker facts) and added 25 Party Line interviews with original characters; new seed items now reach databases seeded by earlier versions. Next: guest of honor and Know the Guest (5, 6).
+**Status (December 2026):** stories 1–3 shipped with Epic 0. All 15 games now have Party Night versions: the four action games draw their own scenes (balloons, a hoop, a piggy bank, a shelf of party things) using the skin's `art` and the edition's words ([editions.md](../editions.md#game-art)). Hot Take and Would You Rather (7, 8) are built, with 60 prompts each for Party Night and Christmas versions (Fireside Hot Takes, Jingle Dilemmas; 30 each) that are in the Christmas picker but not its default line-up. The content top-up (9) roughly doubled every pack (60 quiz questions, 40 Most Likely To, 59 drawing words, 30 each of bluffs, Mind Meld, estimates and odd-one-out pairs, 20 ordering sets, 40 ticker facts) and added 25 Party Line interviews with original characters; new seed items now reach databases seeded by earlier versions. **Every story below has now shipped.** What's left is content: the packs are smaller than the targets under [Content to write](#content-to-write-about-2-days-because-general-content-has-to-be-broad).
 
 **Goal:** a theme-neutral edition that makes Holiday Party Night worth opening on *any* night: birthdays, game nights, family reunions, a friend's visit, a snow day. It should feel festive without being about any holiday, and work for every age.
 
@@ -28,7 +28,7 @@ The same layout, fonts and accessibility rules as every edition. Only the season
 
 ## Occasions: one edition, tuned to the night (M)
 
-**Status: shipped** (picker, tagged questions, "enough content" check, Snow Day's line-up and longer timers, the birthday song). The Reunion extra has shipped too: the family facts form and the Family Tree quiz (`family-tree`). Still to come: the Watch Party extras. How it works: [editions.md](../editions.md#occasions).
+**Status: shipped**, extras included (picker, tagged questions, "enough content" check, Snow Day's line-up and longer timers, the birthday song). The Reunion extra has shipped too: the family facts form and the Family Tree quiz (`family-tree`). So has Watch Party's: the pause (any party can use it) and halftime predictions. How it works: [editions.md](../editions.md#occasions).
 
 When Party Night is the active edition, the Party Captain's lobby shows an **Occasion** picker. It sets the content mix, the wording and a few extras. There's no new theme per occasion: it's a content filter plus small extras.
 
@@ -106,7 +106,7 @@ None. Every Christmas game has a neutral version above. Holiday-specific variant
 9. Re-skin content packs for the 15 games (M–L, mostly writing)
 10. No repeats across a player's recent parties, using profile history (S)
 11. Charades Relay with fuzzy answer matching (M). **Shipped** (`charades-relay`).
-12. Occasion extras: the Reunion fact form (shared with New Year's Eve; **shipped**), the Watch Party pause and halftime predictions (shared pause screen) (S each)
+12. Occasion extras: the Reunion fact form (shared with New Year's Eve), the Watch Party pause and halftime predictions (shared pause screen) (S each). **Shipped.**
 
 ## Acceptance
 - On any date outside every holiday window, a new party opens as Party Night with Game Night selected. The admin's Editions page shows *"Fallback: Party Night"*.

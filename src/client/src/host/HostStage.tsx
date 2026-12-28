@@ -1,3 +1,4 @@
+import { FinalWhistle, PauseScreen } from './PauseScreen'
 import { NewsTicker, tickerVisible } from '../components/NewsTicker'
 import { track } from '../lib/analytics'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -52,11 +53,12 @@ const SPOTLIGHT_PER_BREAK = 4
 export function HostStage({ view, query, onNext, onLeave }: Props) {
   const ui = view.game ? GAMES[view.game.id] : undefined
 
+  const paused = !!view.paused
   const finaleSong = useEdition()?.finaleSongs?.[view.occasion?.id ?? '']
 
   useEffect(() => {
-    setMusicLevel(view.stage === 'playing' ? ui?.music ?? 0.5 : view.stage === 'finished' && finaleSong ? 0 : 1)
-  }, [view.stage, ui, finaleSong])
+    setMusicLevel(paused ? 0 : view.stage === 'playing' ? ui?.music ?? 0.5 : view.stage === 'finished' && finaleSong ? 0 : 1)
+  }, [view.stage, ui, finaleSong, paused])
 
   // The occasion's song at the podium (Birthday), after the finale fanfare.
   useEffect(() => {
@@ -88,6 +90,9 @@ export function HostStage({ view, query, onNext, onLeave }: Props) {
     <div ref={root} className={`tv tv--${view.stage}`}>
       <Garland players={view.players} active={answered} showScores={view.stage !== 'lobby'} guestId={view.guestId} />
       <main className="tv__main">
+        {paused && <FitBox min={0.5}><PauseScreen view={view} /></FitBox>}
+        {/* Hidden, not removed, while paused: a game's screen keeps what it had (a half-finished drawing). */}
+        <div className="live" hidden={paused}>
         {/* Every screen shrinks to fit: a browser window with toolbars, or 10 players, never slides under the ticker. */}
         {view.stage === 'lobby' && <FitBox min={0.5}><Lobby view={view} /></FitBox>}
         {view.stage === 'roundintro' && <FitBox min={0.5}><Intro view={view} /></FitBox>}
@@ -102,6 +107,7 @@ export function HostStage({ view, query, onNext, onLeave }: Props) {
         )}
         {view.stage === 'roundresults' && <FitBox min={0.5}><Results view={view} /></FitBox>}
         {view.stage === 'finished' && <FitBox min={0.5}><Podium view={view} /></FitBox>}
+        </div>
       </main>
       <NewsTicker view={view} hidden={!tickerVisible(view)} />
       <TvFooter view={view} onLeave={onLeave} />
@@ -187,9 +193,10 @@ function Results({ view }: { view: HostView }) {
     <section className="results">
       <h1 className="results__title">After {view.game?.name}</h1>
       <Scoreboard players={ranked} guestId={view.guestId} />
+      <FinalWhistle view={view} />
       {view.spotlight && <Spotlight view={view} wall={view.spotlight} />}
       <div className="results__foot">
-        <p className="results__next">{next ? <>Up next: <strong>{next.icon} {next.name}</strong></> : 'Next: crowning the champion! 👑'}</p>
+        <p className="results__next">{view.predictions?.waiting ? 'The podium is waiting for the final whistle… 🏁' : next ? <>Up next: <strong>{next.icon} {next.name}</strong></> : 'Next: crowning the champion! 👑'}</p>
         {view.surprises?.betsOpen && (
           <p className="results__bets">🎯 Side bets are open on your phones: who wins {next?.name}? <strong>{view.surprises.betCount}</strong> {view.surprises.betCount === 1 ? 'bet' : 'bets'} in</p>
         )}
