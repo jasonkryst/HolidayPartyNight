@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.17.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.16.0...v1.17.0) (2026-12-28)
+
+
+### Features
+
+* **games:** Know the Guest, how well do you know the guest of honor? ([#110](https://github.com/jasonkryst/HolidayPartyNight/issues/110)) ([0d42fc2](https://github.com/jasonkryst/HolidayPartyNight/commit/0d42fc25c4b8df4d93646307a9027072e46f1d9a))
+
 ## [1.16.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.15.0...v1.16.0) (2026-12-27)
 
 
