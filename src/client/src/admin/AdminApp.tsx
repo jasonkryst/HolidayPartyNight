@@ -6,6 +6,7 @@ import { EditionsAdmin } from './EditionsAdmin'
 import { GameRulesAdmin } from './GameRulesAdmin'
 import { GamesAdmin } from './GamesAdmin'
 import { LogsAdmin } from './LogsAdmin'
+import { CodeField } from './TwoStep'
 import { RoomsAdmin, SettingsAdmin, UsersAdmin } from './OtherAdmin'
 
 const NAV: [string, string, string][] = [
@@ -91,14 +92,17 @@ function Login({ onIn }: { onIn: (u: string) => void }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [step, setStep] = useState<'password' | 'code'>('password')
+  if (step === 'code') return <LoginCode onIn={onIn} onRestart={(why) => { setPassword(''); setError(why); setStep('password') }} />
   return (
     <div className="admin admin--login">
       <form className="admin__login" onSubmit={async (e) => {
         e.preventDefault()
         setError(null)
         try {
-          const r = await api<{ username: string }>('/api/admin/login', { method: 'POST', json: { username, password } })
-          onIn(r.username)
+          const r = await api<{ username: string; codeRequired?: boolean }>('/api/admin/login', { method: 'POST', json: { username, password } })
+          if (r.codeRequired) setStep('code')
+          else onIn(r.username)
         } catch (err) {
           setError(err instanceof ApiError ? err.message : 'Could not log in.')
         }
@@ -109,6 +113,36 @@ function Login({ onIn }: { onIn: (u: string) => void }) {
         {error && <p className="error" role="alert">{error}</p>}
         <button className="key key--gilt key--block">Log in</button>
         <Link to="/">Back to the party</Link>
+      </form>
+    </div>
+  )
+}
+
+/** The second step: a code from the authenticator app, or a recovery code. */
+function LoginCode({ onIn, onRestart }: { onIn: (u: string) => void; onRestart: (why: string | null) => void }) {
+  const [code, setCode] = useState('')
+  const [recovery, setRecovery] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  return (
+    <div className="admin admin--login">
+      <form className="admin__login" onSubmit={async (e) => {
+        e.preventDefault()
+        setError(null)
+        try {
+          onIn((await api<{ username: string }>('/api/admin/login/code', { method: 'POST', json: { code } })).username)
+        } catch (err) {
+          if (err instanceof ApiError && err.status === 410) return onRestart(err.message)
+          setError(err instanceof ApiError ? err.message : 'Could not log in.')
+          setCode('')
+        }
+      }}>
+        <h1>Enter your code</h1>
+        <p>{recovery ? 'Type one of the recovery codes you saved. It works once.' : 'Open your authenticator app and type the 6-digit code.'}</p>
+        <CodeField key={String(recovery)} id="code" label={recovery ? 'Recovery code' : 'Code'} recovery={recovery} value={code} onChange={setCode} autoFocus />
+        {error && <p className="error" role="alert">{error}</p>}
+        <button className="key key--gilt key--block" disabled={!code.trim()}>Log in</button>
+        <button type="button" className="key key--ghost key--block" onClick={() => { setRecovery(!recovery); setCode(''); setError(null) }}>{recovery ? 'Use the app instead' : 'Use a recovery code'}</button>
+        <button type="button" className="key key--ghost key--block" onClick={() => onRestart(null)}>Start over</button>
       </form>
     </div>
   )

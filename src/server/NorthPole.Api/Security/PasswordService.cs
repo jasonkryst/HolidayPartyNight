@@ -9,6 +9,9 @@ public sealed class PasswordService
     private readonly PasswordHasher<object> _hasher = new();
     private static readonly object Subject = new();
 
+    /// <summary>The hash of a password nobody knows, to check against when there's no such account.</summary>
+    public string Decoy { get; } = new PasswordHasher<object>().HashPassword(Subject, Guid.NewGuid().ToString());
+
     public string Hash(string password) => _hasher.HashPassword(Subject, password);
 
     public bool Verify(string hash, string password) =>

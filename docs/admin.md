@@ -79,6 +79,22 @@ See [logging.md](logging.md).
 
 Add or remove admins and change your own password (8+ characters). Removing an admin signs them out right away, and changing your password signs you out on your other devices. You can't delete yourself or the last admin.
 
+### Two-step sign-in
+
+Ask for a 6-digit code from your phone after your password. It's optional, and each admin turns it on for their own account:
+
+1. Under **Two-step sign-in**, enter your password and choose **Set it up**.
+2. Scan the QR code with any authenticator app, then type the code it shows.
+3. Save the 10 recovery codes. Each signs you in once if you don't have your phone, and they're only shown this one time.
+
+Turning it on or off signs you out on your other devices. Turning it off, or making new recovery codes, needs your password and a code. After 5 wrong codes, wait 15 minutes.
+
+**Lost your phone and your recovery codes?** Another admin can choose **Reset two-step** next to your name. If you're the only admin, run this on the server:
+
+```sh
+docker compose exec app dotnet NorthPole.Api.dll reset-mfa USERNAME
+```
+
 ## Settings: host PIN
 
 When a PIN is set, starting a party on a TV asks for it. Players never need it. Remove it to let anyone host.

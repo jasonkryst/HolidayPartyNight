@@ -6,6 +6,7 @@ namespace NorthPole.Data;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
+    public DbSet<AdminRecoveryCode> AdminRecoveryCodes => Set<AdminRecoveryCode>();
     public DbSet<AppSetting> Settings => Set<AppSetting>();
     public DbSet<ContentEntry> Content => Set<ContentEntry>();
     public DbSet<GameRecord> Games => Set<GameRecord>();
@@ -23,6 +24,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.HasIndex(x => x.Username).IsUnique();
             e.Property(x => x.Username).HasMaxLength(64);
             e.Property(x => x.SecurityStamp).HasDefaultValueSql("gen_random_uuid()"); // admins from before stamps
+            e.Property(x => x.MfaSecret).HasMaxLength(1000);
+        });
+
+        b.Entity<AdminRecoveryCode>(e =>
+        {
+            e.ToTable("admin_recovery_codes");
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.CodeHash).HasMaxLength(64);
+            e.HasIndex(x => new { x.AdminUserId, x.CodeHash }).IsUnique();
+            e.HasOne<AdminUser>().WithMany().HasForeignKey(x => x.AdminUserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<AppSetting>(e =>

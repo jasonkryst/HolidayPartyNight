@@ -57,7 +57,7 @@ Modules only ever touch a `RoundContext` (players, clock, RNG, `Award`, `Cue`, `
 
 - **Content** (questions and prompts): table `content`. It's seeded from `NorthPole.Core/Content/Seed/*.json` the first time each game type is seen; a `seeded:<game>` setting prevents re-seeding. `ContentCache` keeps enabled items in memory, because rooms read them synchronously under their lock. Admin edits reload the cache. If a game has no enabled content, it falls back to the built-in seed so it can never break.
 - **History**: `games`, `game_players`, `game_rounds`, `score_events`. `GameRecorder` (an `IRoomObserver`) enqueues writes onto `DbWriteQueue`, a single-reader channel, so the game loop never waits on the database. If the database is down, the party continues and the error is logged.
-- **Admins and settings**: `admin_users` (PBKDF2 hashes via ASP.NET Core's `PasswordHasher`) and `settings` (the host PIN hash, seed markers).
+- **Admins and settings**: `admin_users` (PBKDF2 hashes via ASP.NET Core's `PasswordHasher`; two-step secrets encrypted with the Data Protection keys), `admin_recovery_codes` (hashed) and `settings` (the host PIN hash, seed markers).
 - **Migrations** run on startup, retrying while Postgres boots. Games left `playing` by a restart are marked `abandoned`.
 
 ## Security notes
@@ -66,6 +66,7 @@ Modules only ever touch a `RoundContext` (players, clock, RNG, `Award`, `Cue`, `
 - An optional host PIN stops strangers on the public URL from creating rooms.
 - Player tokens (128-bit random) let a phone reclaim its seat and are compared in constant time.
 - Admin cookies are HttpOnly and SameSite=Strict. Data-protection keys persist on a volume so logins survive restarts. Each cookie carries the account's security stamp, which is checked against the database on every request, so removing an admin or changing a password ends those sessions at once (`AdminSession`).
+- Two-step sign-in is optional (`AdminMfa`, using Otp.NET). A correct password then only gives a 5-minute cookie that is good for the code step and nothing else.
 - `ForwardedHeaders` trusts X-Forwarded-For/Proto from the reverse proxy, so rate limits see real client IPs.
 - Player-typed text is rendered by React (escaped); it is never inserted as HTML.
 
