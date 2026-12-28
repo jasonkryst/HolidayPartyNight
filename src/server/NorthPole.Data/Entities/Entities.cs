@@ -7,6 +7,8 @@ public sealed class AdminUser
     /// <summary>Stored lower-case; unique.</summary>
     public required string Username { get; set; }
     public required string PasswordHash { get; set; }
+    /// <summary>Copied into sign-in cookies. Changing it signs the admin out everywhere.</summary>
+    public Guid SecurityStamp { get; set; } = Guid.NewGuid();
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? LastLoginAt { get; set; }
 }

@@ -22,6 +22,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.ToTable("admin_users");
             e.HasIndex(x => x.Username).IsUnique();
             e.Property(x => x.Username).HasMaxLength(64);
+            e.Property(x => x.SecurityStamp).HasDefaultValueSql("gen_random_uuid()"); // admins from before stamps
         });
 
         b.Entity<AppSetting>(e =>

@@ -76,3 +76,12 @@ One shared limit covered room codes and public content, so ten phones on one Wi-
 | Room codes shared a budget with public content | Only wrong codes count now, still 60 a minute per address. Once it's used up, right codes are refused too, so the answer gives nothing away. |
 | The Hall of Fame, the heaviest public database query, had **no limit** | Fixed: 60 a minute per address, shared with player records |
 | Limits counted single IPv6 addresses, and one home has billions | Fixed: every limit, including logins and joins, counts an IPv6 /64 as one address |
+
+## Admin sessions (2026-12-27)
+
+| Finding | Action |
+|---|---|
+| Sign-in cookies were never checked against the database. A **removed admin kept access** for up to 14 days (longer while active), and changing a password didn't end sessions on other devices. | Fixed: a security stamp per account, checked on every request that carries the cookie. |
+| Changing a password had no limit on wrong guesses of the current one | Fixed: shares the login limit (10 a minute per address) |
+
+Everyone has to sign in once more after this update, because older cookies carry no stamp.

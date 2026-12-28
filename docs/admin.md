@@ -77,7 +77,7 @@ See [logging.md](logging.md).
 
 ## Admins
 
-Add or remove admins and change your own password (8+ characters). You can't delete yourself or the last admin.
+Add or remove admins and change your own password (8+ characters). Removing an admin signs them out right away, and changing your password signs you out on your other devices. You can't delete yourself or the last admin.
 
 ## Settings: host PIN
 

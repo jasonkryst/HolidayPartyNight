@@ -232,16 +232,18 @@ public static class AdminEndpoints
             return await db.AdminUsers.Where(u => u.Id == id).ExecuteDeleteAsync(ct) == 0 ? Results.NotFound() : Results.NoContent();
         });
 
-        admin.MapPost("/users/me/password", async (ChangePasswordRequest req, ClaimsPrincipal me, AppDbContext db, PasswordService passwords, CancellationToken ct) =>
+        admin.MapPost("/users/me/password", async (ChangePasswordRequest req, HttpContext http, ClaimsPrincipal me, AppDbContext db, PasswordService passwords, CancellationToken ct) =>
         {
             var id = Guid.Parse(me.FindFirstValue(ClaimTypes.NameIdentifier)!);
             var user = await db.AdminUsers.FirstOrDefaultAsync(u => u.Id == id, ct);
             if (user is null || !passwords.Verify(user.PasswordHash, req.CurrentPassword ?? "")) return Results.BadRequest(new { error = "Current password is wrong." });
             if (PasswordService.ValidatePassword(req.NewPassword) is { } pwError) return Results.BadRequest(new { error = pwError });
             user.PasswordHash = passwords.Hash(req.NewPassword!);
+            user.SecurityStamp = Guid.NewGuid(); // signs out their other devices
             await db.SaveChangesAsync(ct);
+            await AdminSession.SignInAsync(http, user); // but not this one
             return Results.NoContent();
-        });
+        }).RequireRateLimiting("strict");
 
         // ---- settings
         admin.MapGet("/settings", (HostPinService pin) => Results.Ok(new { hostPinRequired = pin.IsRequired }));
@@ -300,11 +302,7 @@ public static class AdminEndpoints
 
         user.LastLoginAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
-        var identity = new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim(ClaimTypes.Name, user.Username), new Claim(ClaimTypes.Role, "admin")],
-            CookieAuthenticationDefaults.AuthenticationScheme);
-        await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity),
-            new AuthenticationProperties { IsPersistent = true, ExpiresUtc = DateTimeOffset.UtcNow.AddDays(14) });
+        await AdminSession.SignInAsync(http, user);
         return Results.Ok(new { username = user.Username });
     }
 
