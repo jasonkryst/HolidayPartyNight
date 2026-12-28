@@ -30,7 +30,7 @@ public sealed partial class Room
             if (target == Guest?.Id) return null;
             var untouched = _playlist.SequenceEqual(LineUp());
             _guestId = target;
-            GamesFollowGuest(untouched);
+            GamesFollowParty(untouched);
             _spotlight.Clear(); // it was written to someone else
             if (Guest is { } g) AddNews("guest", $"👑 {g.Name} is the guest of honor!", g.Avatar);
             MarkDirty();
@@ -39,14 +39,19 @@ public sealed partial class Room
         }
     }
 
-    /// <summary>A game about the guest is only offered while there is one.</summary>
-    private bool Offered(string gameId) => Guest is not null || !_catalog.Contains(gameId) || !_catalog.Info(gameId).NeedsGuest;
+    /// <summary>A game about the guest, or the family, is only offered while the party has what it needs.</summary>
+    private bool Offered(string gameId)
+    {
+        if (!_catalog.Contains(gameId)) return true;
+        var info = _catalog.Info(gameId);
+        return (!info.NeedsGuest || Guest is not null) && (!info.NeedsFacts || (Occasion is { FamilyFacts: true } && _facts.Count >= MinFacts));
+    }
 
     /// <summary>
-    /// In the lobby, a line-up the host hasn't touched gains and loses the guest's games with the crown.
-    /// One they arranged only loses them. Mid-party the games stay put, and someone steps in as guest.
+    /// In the lobby, a line-up the host hasn't touched gains and loses games with what they need (the crown,
+    /// family facts). One they arranged only loses them. Mid-party the games stay put, and someone steps in as guest.
     /// </summary>
-    private void GamesFollowGuest(bool untouched)
+    private void GamesFollowParty(bool untouched)
     {
         if (Stage != RoomStage.Lobby) return;
         var left = _playlist.Where(Offered).ToList();

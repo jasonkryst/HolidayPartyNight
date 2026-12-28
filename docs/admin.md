@@ -37,7 +37,7 @@ Inside a party, content isn't repeated until a game runs out of unseen items, an
 | TV Ticker Facts | A fun fact for the TV ticker | | | | |
 | TV Ticker Interviews | What the character told our reporter | Who is being interviewed (required) | | Film or song (optional) | |
 
-Snowball Showdown, Chimney Drop and Countdown Freeze don't use questions, so they aren't listed.
+Snowball Showdown, Chimney Drop and Countdown Freeze don't use questions, so they aren't listed. Neither is Family Tree: its questions are typed by a Reunion's host and stay in that party.
 
 Typed answers are matched forgivingly: case, accents, punctuation, a leading "the", plurals and small typos are all ignored.
 

@@ -12,8 +12,8 @@ namespace NorthPole.Core.Tests.Rooms;
 public class OccasionTests
 {
     private static Edition Party => EditionCatalog.Shared.Get("party-night");
-    /// <summary>What a new party starts with: everything but the game that needs a guest of honor.</summary>
-    private static IEnumerable<string> LineUp => Party.Games.Where(g => g != "know-the-guest");
+    /// <summary>What a new party starts with: everything but the games that need a guest of honor or family facts.</summary>
+    private static IEnumerable<string> LineUp => Party.Games.Where(g => g is not ("know-the-guest" or "family-tree"));
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     private static Room NewRoom(IContentSource? content = null, string edition = "party-night", IGameSettingsSource? settings = null, FakeClock? clock = null, int players = 3)
@@ -103,7 +103,7 @@ public class OccasionTests
     public void Game_night_and_christmas_never_see_occasion_questions()
     {
         foreach (var edition in new[] { "party-night", "christmas" })
-            foreach (var game in Party.Games.Where(GameCatalog.CreateDefault().Contains))
+            foreach (var game in Party.Games.Where(g => !GameCatalog.CreateDefault().Info(g).NeedsFacts))
                 Assert.DoesNotContain(Drawn(NewRoom(edition: edition), game), i => i.Tags.Any(Occasion.IsTag));
     }
 
@@ -194,7 +194,7 @@ public class OccasionTests
     {
         var catalog = GameCatalog.CreateDefault();
         foreach (var players in new[] { 4, 10 })
-            foreach (var game in Party.Games)
+            foreach (var game in Party.Games.Where(g => !catalog.Info(g).NeedsFacts)) // draws none: see FamilyTreeTests
             {
                 var room = NewRoom(players: players);
                 Drawn(room, game);

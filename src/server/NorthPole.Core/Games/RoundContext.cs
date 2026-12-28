@@ -32,9 +32,13 @@ public sealed class RoundContext
         Func<string, int, IReadOnlyList<ContentItem>> drawContent,
         IReadOnlyDictionary<string, int>? settings = null,
         Func<string, string>? word = null,
-        Player? guest = null)
+        Player? guest = null,
+        IReadOnlyList<FamilyTree.FamilyFact>? familyFacts = null,
+        Player? factsAuthor = null)
     {
         Guest = guest;
+        FamilyFacts = familyFacts ?? [];
+        FactsAuthor = factsAuthor;
         _word = word ?? (k => Editions.EditionCatalog.Shared.Default.Word(k));
         _settings = settings ?? new Dictionary<string, int>();
         Players = players;
@@ -52,6 +56,10 @@ public sealed class RoundContext
 
     /// <summary>The guest of honor when the round started, if there is one. They may not be connected.</summary>
     public Player? Guest { get; }
+
+    /// <summary>This party's own family facts (Reunion), and who wrote them. The author may not be connected.</summary>
+    public IReadOnlyList<FamilyTree.FamilyFact> FamilyFacts { get; }
+    public Player? FactsAuthor { get; }
 
     public IEnumerable<Player> ConnectedPlayers => Players.Where(p => p.Connected);
 

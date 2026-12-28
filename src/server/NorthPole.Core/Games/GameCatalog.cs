@@ -42,6 +42,7 @@ public sealed class GameCatalog
         ["countdown-freeze"] = new("Count in your head", "⏱️"),
         ["know-the-guest"] = new("Know the guest", "👑"),
         ["charades-relay"] = new("Act it out", "🎭"),
+        ["family-tree"] = new("Family quiz", "🌳"),
     };
 
     /// <summary>
@@ -117,5 +118,6 @@ public sealed class GameCatalog
         .Register<WouldYouRather.WouldYouRatherGame>()
         .Register<CountdownFreeze.CountdownFreezeGame>()
         .Register<KnowTheGuest.KnowTheGuestGame>()
-        .Register<CharadesRelay.CharadesRelayGame>();
+        .Register<CharadesRelay.CharadesRelayGame>()
+        .Register<FamilyTree.FamilyTreeGame>();
 }

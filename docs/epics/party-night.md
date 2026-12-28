@@ -28,7 +28,7 @@ The same layout, fonts and accessibility rules as every edition. Only the season
 
 ## Occasions: one edition, tuned to the night (M)
 
-**Status: shipped** (picker, tagged questions, "enough content" check, Snow Day's line-up and longer timers, the birthday song). Still to come: the Reunion and Watch Party extras. How it works: [editions.md](../editions.md#occasions).
+**Status: shipped** (picker, tagged questions, "enough content" check, Snow Day's line-up and longer timers, the birthday song). The Reunion extra has shipped too: the family facts form and the Family Tree quiz (`family-tree`). Still to come: the Watch Party extras. How it works: [editions.md](../editions.md#occasions).
 
 When Party Night is the active edition, the Party Captain's lobby shows an **Occasion** picker. It sets the content mix, the wording and a few extras. There's no new theme per occasion: it's a content filter plus small extras.
 
@@ -106,7 +106,7 @@ None. Every Christmas game has a neutral version above. Holiday-specific variant
 9. Re-skin content packs for the 15 games (M–L, mostly writing)
 10. No repeats across a player's recent parties, using profile history (S)
 11. Charades Relay with fuzzy answer matching (M). **Shipped** (`charades-relay`).
-12. Occasion extras: the Reunion fact form (shared with New Year's Eve), the Watch Party pause and halftime predictions (shared pause screen) (S each)
+12. Occasion extras: the Reunion fact form (shared with New Year's Eve; **shipped**), the Watch Party pause and halftime predictions (shared pause screen) (S each)
 
 ## Acceptance
 - On any date outside every holiday window, a new party opens as Party Night with Game Night selected. The admin's Editions page shows *"Fallback: Party Night"*.

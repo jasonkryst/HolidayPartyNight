@@ -56,7 +56,7 @@ export function PlayerController({ view, act, command, onLeave, react, sendNote 
         {view.stage !== 'lobby' && view.stage !== 'playing' && <MissionCard view={view} />}
         {view.stage !== 'lobby' && view.stage !== 'playing' && <JudgeCard view={view} run={run} />}
         {view.stage === 'lobby' && (view.you.isHeadElf
-          ? <HeadElfLobby view={view} run={run} />
+          ? <HeadElfLobby view={view} run={run} command={command} />
           : <WaitingLobby view={view} onLeave={onLeave} />)}
         {view.stage === 'roundintro' && view.game && <IntroCard game={view.game} view={view} />}
         {view.stage === 'playing' && (view.spectating

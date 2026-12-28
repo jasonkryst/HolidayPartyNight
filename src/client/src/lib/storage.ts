@@ -1,3 +1,5 @@
+import type { FamilyFact } from './types'
+
 // Remember who you are per room, so a locked phone or refresh rejoins the same seat.
 
 const key = (code: string) => `np.player.${code.toUpperCase()}`
@@ -27,6 +29,23 @@ export const profileId = (): string => {
     localStorage.setItem('np.profileId', id)
   }
   return id
+}
+
+// Family facts typed for a Reunion, so they can be written days early and loaded into a later party.
+const FACTS = 'np.familyFacts'
+export const savedFacts = (): FamilyFact[] => {
+  try {
+    const list: unknown = JSON.parse(localStorage.getItem(FACTS) ?? '[]')
+    const isFact = (f: unknown): f is FamilyFact =>
+      typeof f === 'object' && f !== null && ['question', 'answer', 'wrong1', 'wrong2'].every((k) => typeof (f as Record<string, unknown>)[k] === 'string')
+    return Array.isArray(list) ? list.filter(isFact) : []
+  } catch { return [] }
+}
+export const saveFacts = (facts: FamilyFact[]) => {
+  try {
+    if (facts.length) localStorage.setItem(FACTS, JSON.stringify(facts))
+    else localStorage.removeItem(FACTS)
+  } catch { /* storage is full or off: the party still has them */ }
 }
 
 // The TV keeps its host token for the session (refreshing the TV keeps the party).

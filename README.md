@@ -43,6 +43,7 @@ The [seasons foundation](docs/epics/00-seasons-foundation.md) made the engine ho
 | 🌶️ | **Hot Take** (Fireside Hot Takes) | Rate it 😖 to 😍, then guess the room's average. |
 | ⚖️ | **Would You Rather** (Jingle Dilemmas) | Pick a side, then call which one most people picked. |
 | ⏱️ | **Countdown Freeze** | Count ten seconds in your head. Closest wins. |
+| 🌳 | **Family Tree** | A quiz about your own family. At a Reunion, the host types in the facts beforehand and is the quizmaster. |
 | 👑 | **Know the Guest** | How well do you know the guest of honor? Needs someone wearing the crown. |
 
 **Between and around the games:**

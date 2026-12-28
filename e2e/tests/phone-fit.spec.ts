@@ -1,16 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { joinPhone, playOnly, SMALL_PHONE, startParty } from './support'
-
-/** Controls in the main area whose bottom edge is under the dock (or off screen) before any scrolling. */
-function coveredControls(page: Page) {
-  return page.evaluate(() => {
-    window.scrollTo(0, 0)
-    const dockTop = document.querySelector('.phone__dock')!.getBoundingClientRect().top
-    return [...document.querySelectorAll('.phone__main :is(button, input, textarea, select)')]
-      .filter((e) => e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().bottom > dockTop + 1)
-      .map((e) => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim())
-  })
-}
+import { coveredControls, joinPhone, playOnly, SMALL_PHONE, startParty } from './support'
 
 /** The actor's phone has the prompt and a Pass button; the others type guesses. */
 async function actOrGuess(p: Page) {

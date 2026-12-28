@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { Avatar } from '../components/Avatar'
 import { api } from '../lib/api'
 import { useWords } from '../lib/edition'
+import { FamilyFacts } from './FamilyFacts'
 import { GuestPicker } from './GuestPicker'
 import type { LobbyGame, PlayerView } from '../lib/types'
 
 type Run = (cmd: string, data?: unknown) => Promise<void>
+type Command = (cmd: string, data?: unknown) => Promise<string | null | undefined>
 
 /** How often each game has been played here (for "most played"); fetched once per phone. */
 let popularity: Promise<Record<string, number>> | null = null
@@ -21,7 +23,7 @@ function usePopularity() {
 const QUICK_MINUTES = 20
 
 /** The host picks the theme, games and pace, then starts the party. */
-export function HeadElfLobby({ view, run }: { view: PlayerView; run: Run }) {
+export function HeadElfLobby({ view, run, command }: { view: PlayerView; run: Run; command: Command }) {
   const w = useWords()
   const catalog = view.catalog ?? []
   const [busy, setBusy] = useState(false)
@@ -119,6 +121,8 @@ export function HeadElfLobby({ view, run }: { view: PlayerView; run: Run }) {
           <p className="muted small theme-pick__why" role="status">{occasions.options.find((o) => o.id === occasions.current)?.blurb}</p>
         </fieldset>
       )}
+
+      {view.familyFacts && <FamilyFacts state={view.familyFacts} command={command} />}
 
       <GuestPicker view={view} run={run} />
 

@@ -34,12 +34,12 @@
     { "id": "game-night", "label": "Game Night", "emoji": "🎲", "blurb": "A bit of everything." },
     { "id": "birthday", "label": "Birthday", "emoji": "🎂", "blurb": "Cake, candles and presents, and the birthday song at the end.",
       "finaleSong": { "title": "Happy Birthday to You", "bpm": 112, "notes": "G4:0.75 G4:0.25 A4:1 G4:1 C5:1 B4:2 G4:0.75 G4:0.25 A4:1 G4:1 D5:1 C5:2 G4:0.75 G4:0.25 G5:1 E5:1 C5:1 B4:1 A4:2 F5:0.75 F5:0.25 E5:1 C5:1 D5:1 C5:3" } },
-    { "id": "reunion", "label": "Reunion", "emoji": "👨‍👩‍👧‍👦", "blurb": "Family stories, old photos and cousins." },
+    { "id": "reunion", "label": "Reunion", "emoji": "👨‍👩‍👧‍👦", "blurb": "Family stories, old photos and cousins. Add your own family facts for a Family Tree quiz.", "familyFacts": true },
     { "id": "watch-party", "label": "Watch Party", "emoji": "🏈", "blurb": "Sports and snacks, whichever team you're for." },
     { "id": "snow-day", "label": "Snow Day / Kids", "emoji": "❄️", "blurb": "Pictures, easy words and longer timers.", "relaxed": true,
       "games": ["shelf-shuffle", "snowball-showdown", "reindeer-quiz", "sketchy-santa", "chimney-drop", "would-you-rather", "cookie-jar", "naughty-or-nice", "hot-take", "sleigh-sort", "countdown-freeze", "elf-telephone"] }
   ],
-  "games": ["reindeer-quiz", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "hot-take", "sketchy-santa", "cocoa-estimates", "chimney-drop", "sleigh-sort", "would-you-rather", "secret-santa", "odd-elf-out", "shelf-shuffle", "gift-auction", "elf-telephone", "cookie-jar", "countdown-freeze", "charades-relay", "know-the-guest"],
+  "games": ["reindeer-quiz", "family-tree", "naughty-or-nice", "fibbing-elves", "snowball-showdown", "merry-minds", "hot-take", "sketchy-santa", "cocoa-estimates", "chimney-drop", "sleigh-sort", "would-you-rather", "secret-santa", "odd-elf-out", "shelf-shuffle", "gift-auction", "elf-telephone", "cookie-jar", "countdown-freeze", "charades-relay", "know-the-guest"],
   "skins": {
     "hot-take": { "name": "Hot Take", "icon": "🌶️", "tagline": "Rate it. Then guess the room.", "howTo": [
       "Rate each thing from 😖 to 😍. There are no wrong opinions!",
@@ -55,6 +55,11 @@
       "One player gets a secret prompt on their phone and acts it out. No words, no sounds!",
       "Everyone else types guesses. The first right one scores, and so does the actor.",
       "Then it's straight on to the next prompt, until time runs out."
+    ] },
+    "family-tree": { "name": "Family Tree", "icon": "🌳", "tagline": "How well do you know your own family?", "howTo": [
+      "Every question is about this family.",
+      "Pick the right answer on your phone. No rush: there are no points for speed.",
+      "Whoever wrote the questions is the quizmaster, and scores when you get them right."
     ] },
     "know-the-guest": { "name": "Know the Guest", "icon": "👑", "tagline": "How well do you really know them?", "howTo": [
       "The guest of honor answers quick questions about themselves in secret.",
