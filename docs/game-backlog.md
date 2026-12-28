@@ -1,6 +1,6 @@
 # Game backlog: Christmas edition ideas for 2027
 
-> **Tracking:** planned work lives in GitHub. An issue labelled [`epic`](https://github.com/jasonkryst/HolidayPartyNight/issues?q=label%3Aepic) is a feature set, with its stories as sub-issues; [milestones](https://github.com/jasonkryst/HolidayPartyNight/milestones) are the dated releases. This page is the pool of ideas not yet planned.
+> **Tracking:** planned work lives in GitHub. An issue labelled [`epic`](https://github.com/jasonkryst/HolidayPartyNight/issues?q=label%3Aepic) is a feature set, with its stories as sub-issues; [milestones](https://github.com/jasonkryst/HolidayPartyNight/milestones) are the dated releases. This page is the pool of ideas. One with an issue number is planned; the rest wait here until one is picked.
 
 Ideas for new mini-games for Holiday Party Night's Christmas edition, written on Christmas Day 2026 after watching the family play. Each fills a gap in what we already have:
 
@@ -29,13 +29,15 @@ Every idea below fits the existing engine (`GameModule`: phases, `OnAction`, sep
 
 ## Top picks
 
+Planned for Christmas 2027, under epic [#183](https://github.com/jasonkryst/HolidayPartyNight/issues/183).
+
 | # | Game | Mechanic | Effort | Ages | Why it's a good fit |
 |---|------|----------|--------|------|---------------------|
-| 1 | **Ornament Hunt** 🔍 | Find the thing hidden in a busy scene | M | 🧒 | The TV shows a crowded tree. Each phone has a different "find the blue owl" target, and the first to tap the matching spot on a grid wins. Everyone's looking at the TV at once. |
-| 2 | **Sleigh Team** 🦌 | Co-op, everyone together | M | 🧒🧑 | Everyone has one job (left reins, right reins, speed, jingle bells) and the sleigh only flies straight if everyone does their part on time. Shared score plus individual bonuses. We have no co-op game yet. |
-| 3 | **Who Wrote It?** ✍️ | Anonymous answers plus guessing the author | S | 🧑 | Answer a prompt ("Worst present you ever got"), then the TV shows the answers one at a time and everyone guesses who wrote each. Points for fooling people and for guessing right. Family stories come out. |
-| 4 | **Snow Angels** ❄️ | Moving your phone | M | 🧒 | Phones use the gyroscope: tilt to steer a snowflake through gates on the TV. Needs a motion-permission prompt on iOS (a tap to allow). Very physical and very silly. |
-| 5 | **Carol Karaoke Fill-in** 🎶 | Finish the lyric | S | 🧒🧑 | Uses public-domain carols only (Jingle Bells, Deck the Halls…). The TV shows a line with a gap, and phones pick the missing word from 4. Fast and familiar to every generation. |
+| 1 | **Ornament Hunt** 🔍 [#184](https://github.com/jasonkryst/HolidayPartyNight/issues/184) | Find the thing hidden in a busy scene | M | 🧒 | The TV shows a crowded tree. Each phone has a different "find the blue owl" target, and the first to tap the matching spot on a grid wins. Everyone's looking at the TV at once. |
+| 2 | **Sleigh Team** 🦌 [#185](https://github.com/jasonkryst/HolidayPartyNight/issues/185) | Co-op, everyone together | M | 🧒🧑 | Everyone has one job (left reins, right reins, speed, jingle bells) and the sleigh only flies straight if everyone does their part on time. Shared score plus individual bonuses. We have no co-op game yet. |
+| 3 | **Who Wrote It?** ✍️ [#186](https://github.com/jasonkryst/HolidayPartyNight/issues/186) | Anonymous answers plus guessing the author | S | 🧑 | Answer a prompt ("Worst present you ever got"), then the TV shows the answers one at a time and everyone guesses who wrote each. Points for fooling people and for guessing right. Family stories come out. |
+| 4 | **Snow Angels** ❄️ [#187](https://github.com/jasonkryst/HolidayPartyNight/issues/187) | Moving your phone | M | 🧒 | Phones use the gyroscope: tilt to steer a snowflake through gates on the TV. Needs a motion-permission prompt on iOS (a tap to allow). Very physical and very silly. |
+| 5 | **Carol Karaoke Fill-in** 🎶 [#188](https://github.com/jasonkryst/HolidayPartyNight/issues/188) | Finish the lyric | S | 🧒🧑 | Uses public-domain carols only (Jingle Bells, Deck the Halls…). The TV shows a line with a gap, and phones pick the missing word from 4. Fast and familiar to every generation. |
 
 ## More ideas
 
@@ -49,7 +51,7 @@ Every idea below fits the existing engine (`GameModule`: phases, `OnAction`, sep
 ### Medium (M)
 - **Gingerbread Builder** 🏠: everyone gets the same random pile of pieces and builds a house on their phone in 60 seconds, then the TV shows them all and everyone votes. Could reuse the Sketchy Santa canvas and voting.
 - **Polar Express Quiz Train** 🚂: trivia where a wrong answer drops you into the "caboose" and right answers move you up the train. The TV shows the train order changing. It's the same trivia content, staged so the race is visible.
-- **Snowball Fight Teams** ⚔️: two teams. Tap to make snowballs, then pick who to throw at, and the team with the most snowmen left standing wins. Introduces teams, which the engine doesn't have yet. Teams would help other games too.
+- **Snowball Fight Teams** ⚔️ ([#191](https://github.com/jasonkryst/HolidayPartyNight/issues/191)): two teams. Tap to make snowballs, then pick who to throw at, and the team with the most snowmen left standing wins. Introduces teams, which the engine doesn't have yet. Teams would help other games too.
 - **Mystery Ingredient** 🥧: each round, one player privately knows the secret word and gives clues one at a time on the TV. Others buzz in to guess, and the earlier the guess, the more points for both guesser and clue-giver.
 - **Present Wrapping Relay** 🎀: a rhythm game where you tap in time with the bells to wrap faster. The TV shows each gift getting wrapped layer by layer.
 - **Santa's Route** 🗺️: plan the fastest delivery route by tapping houses in order on a small map. The shortest route wins, and the TV replays every route at once.
@@ -60,11 +62,14 @@ Every idea below fits the existing engine (`GameModule`: phases, `OnAction`, sep
 - **Live Charades** 🎭 *(shipped as Charades Relay)*: one player acts out a phone prompt and the others type guesses, with the phone checking them. The TV shows a timer and who's guessed. Needs fuzzy text matching. It's the classic party game, made easy to run.
 
 ## Improvements to existing games and the platform
-- **Teams mode** for any game: split the room into two sides and add up the scores. Needs `Room` and `RoundContext` support for teams.
-- **Kids' mode**: easier trivia, more time, picture answers in place of text. It could be a per-player flag that games read.
-- **Instant replay** of the best moment of each game on the podium screen (fastest answer, biggest stash, funniest drawing).
-- **A themed night**: pick a theme (movies, music, family history) and every content game draws from that pack.
-- **Family question pack**: admins enter facts about the family in advance ("Who was born in Ohio?") for Reindeer Quiz and Who Wrote It.
+
+Planned under epic [#189](https://github.com/jasonkryst/HolidayPartyNight/issues/189), with no date yet.
+
+- **Teams mode** ([#190](https://github.com/jasonkryst/HolidayPartyNight/issues/190)) for any game: split the room into two sides and add up the scores. Needs `Room` and `RoundContext` support for teams.
+- **Kids' mode** ([#192](https://github.com/jasonkryst/HolidayPartyNight/issues/192)): easier trivia, more time, picture answers in place of text. It could be a per-player flag that games read.
+- **Instant replay** ([#193](https://github.com/jasonkryst/HolidayPartyNight/issues/193)) of the best moment of each game on the podium screen (fastest answer, biggest stash, funniest drawing).
+- **A themed night** ([#194](https://github.com/jasonkryst/HolidayPartyNight/issues/194)): pick a theme (movies, music, family history) and every content game draws from that pack.
+- **Family question pack** ([#195](https://github.com/jasonkryst/HolidayPartyNight/issues/195)): admins enter facts about the family in advance ("Who was born in Ohio?") for Reindeer Quiz and Who Wrote It.
 
 ## Notes for whoever builds these
 - Copyright: use public-domain carols and stories, short movie titles or one-liners, and original jokes. No posters, clips or modern lyrics.
