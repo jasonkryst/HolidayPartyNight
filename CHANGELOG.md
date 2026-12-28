@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.17.1](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.17.0...v1.17.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **phone:** ten phones on one Wi-Fi no longer lock each other out ([#112](https://github.com/jasonkryst/HolidayPartyNight/issues/112)) ([edaa77b](https://github.com/jasonkryst/HolidayPartyNight/commit/edaa77bdb58db6fad0c6f94b99ae3c973be90a1a))
+
 ## [1.17.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.16.0...v1.17.0) (2026-12-28)
 
 
