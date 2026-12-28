@@ -4,7 +4,7 @@ import { address, SMALL_PHONE, startParty } from './support'
 // Each test is its own household, so it can't use up another test's limits.
 const from = (ip: string) => ({ headers: { 'X-Forwarded-For': ip } })
 const statuses = async (request: APIRequestContext, ip: string, paths: string[]) =>
-  (await Promise.all(paths.map((p) => request.get(p, from(ip))))).map((r) => r.status())
+  (await Promise.all(paths.map((p) => request.get(p, { headers: { ...from(ip).headers, 'X-Profile-Id': '00000000-0000-4000-8000-000000000000' } })))).map((r) => r.status())
 const count = (all: number[], status: number) => all.filter((s) => s === status).length
 const wrongCodes = (n: number) => Array.from({ length: n }, (_, i) => `/api/rooms/00${String(i).padStart(2, '0')}`) // codes are letters only
 
@@ -14,7 +14,7 @@ test('ten phones on one Wi-Fi: a minute of joining and switching themes is never
     const phone = [
       ...Array(15).fill(`/api/rooms/${party.code}`), // the join page checks every 4 seconds
       ...['christmas', 'party-night'].flatMap((e) => [`/api/editions/${e}`, `/api/ticker-facts?edition=${e}`, `/api/ticker-interviews?edition=${e}`]),
-      '/api/stats/profile/00000000-0000-4000-8000-000000000000', '/api/game-popularity',
+      '/api/stats/me', '/api/game-popularity',
     ]
     const all = await statuses(request, address(10), Array(10).fill(phone).flat())
     expect(count(all, 200)).toBe(all.length)

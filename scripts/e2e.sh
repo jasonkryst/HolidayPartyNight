@@ -19,7 +19,7 @@ DB_PASSWORD="$(rand)"
 export ADMIN_USERNAME=e2e-admin
 export ADMIN_PASSWORD="$(rand)"
 export BASE_URL="http://127.0.0.1:$PORT"
-export E2E_APP="$APP" # lets a test run a command inside the app container
+export E2E_APP="$APP" E2E_DB="$DB" # lets a test run a command inside the containers
 
 cleanup() {
   if [ "${E2E_KEEP:-}" != 1 ]; then

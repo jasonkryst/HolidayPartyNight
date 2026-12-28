@@ -97,7 +97,7 @@ export function PrivacyPage() {
         <li><strong>The name and avatar you choose.</strong> Please use a first name or nickname, not your full name.</li>
         <li><strong>What you do in the game</strong>: answers, drawings, votes, bets, score predictions, reactions, notes you send to other players, and any family facts you write for a quiz. These are kept in memory for the party, plus a saved copy so a server restart doesn't end it. That copy is deleted when the party ends, or after {hours} hours without activity.</li>
         <li><strong>Results</strong>: when a game is played, your name, avatar, scores and placing are saved to the game history and shown on the public Hall of Fame.</li>
-        <li><strong>A random profile ID</strong> stored on your phone, so your results from different parties count as the same player. It isn't linked to an account, email or anything else about you.</li>
+        <li><strong>A random profile ID</strong> stored on your phone, so your results from different parties count as the same player. It isn't linked to an account, email or anything else about you. It's also how your phone shows your own record: your results, and how you compare with people you've been at a party with, without naming them.</li>
       </ul>
       <h3>When you host</h3>
       <p>Starting a party may need a host PIN. Your browser keeps the party's code and host key for that tab only, so the TV can reconnect.</p>

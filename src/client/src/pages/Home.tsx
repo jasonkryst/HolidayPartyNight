@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Backdrop } from '../components/Backdrop'
+import { MyRecordLink } from '../components/MyRecord'
 import { useTodayEdition, wordsOf } from '../lib/edition'
 import { SiteFooter } from '../components/SiteFooter'
 
@@ -35,6 +36,8 @@ export function Home() {
           <p>On the big screen?</p>
           <Link to="/host" className="key key--gilt">Host on this screen</Link>
         </div>
+
+        <div className="home__record"><MyRecordLink /></div>
 
         <SiteFooter version={version}>
           <Link to="/hall-of-fame">Hall of Fame</Link>

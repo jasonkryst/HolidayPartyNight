@@ -124,7 +124,7 @@ public sealed partial class Room
             {
                 if (_players.FirstOrDefault(p => p.Id == id) is not { } p) continue;
                 var points = pool.PointsFor(pick);
-                if (points > 0) AwardOutsideGames(p, points, "prediction");
+                if (points > 0) AwardOutsideGames(p, points, PredictionReason);
                 Whisper(p, points > 0 ? $"🏁 Final score {final.First}–{final.Second}. Your prediction earned +{points}!" : $"🏁 Final score {final.First}–{final.Second}. Not your day, fortune teller!");
             }
             AddNews("whistle", $"🏁 FINAL SCORE: {pool.First} {final.First}, {pool.Second} {final.Second}!", null);

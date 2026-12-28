@@ -168,7 +168,7 @@ function Finished({ view }: { view: PlayerView }) {
           <span className="award__why">{a.why}</span>
         </div>
       ))}
-      <MyRecord delayMs={2500} />
+      <MyRecord justFinished />
     </section>
   )
 }

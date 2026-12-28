@@ -79,3 +79,5 @@
   .legal__table td { border: 0; padding: 0.15rem 0.2rem; }
   .legal__table td:first-child { font-weight: 700; }
 }
+.home__record:empty { display: none; }
+.home__record { text-align: center; }

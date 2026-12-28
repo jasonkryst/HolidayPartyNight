@@ -18,9 +18,13 @@ export const lastProfile = (): { name: string; avatar: string } | null => {
 export const saveProfile = (name: string, avatar: string) => localStorage.setItem('np.profile', JSON.stringify({ name, avatar }))
 
 // A random id that stays on this phone across parties, so the Hall of Fame can show "your record".
+export const existingProfileId = (): string | null => {
+  const id = localStorage.getItem('np.profileId')
+  return id && /^[0-9a-f-]{36}$/i.test(id) ? id : null
+}
 export const profileId = (): string => {
-  let id = localStorage.getItem('np.profileId')
-  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) {
+  let id = existingProfileId()
+  if (!id) {
     const b = crypto.getRandomValues(new Uint8Array(16))
     b[6] = (b[6] & 0x0f) | 0x40
     b[8] = (b[8] & 0x3f) | 0x80
