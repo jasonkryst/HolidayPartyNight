@@ -78,6 +78,12 @@ export function coveredControls(page: Page) {
 /** The TV sizes we support: a 4K TV at 300% Windows scaling (short window), a real 4K one, and 1080p. */
 export const TV_SIZES = [{ width: 1280, height: 610 }, { width: 3840, height: 2160 }, { width: 1920, height: 1080 }]
 
+/** Resizes the TV. It goes full screen when a party starts, and a full-screen window can't be resized. */
+export async function resizeTv(tv: Page, size: { width: number; height: number }) {
+  await tv.evaluate(() => (document.fullscreenElement ? document.exitFullscreen() : undefined))
+  await tv.setViewportSize(size)
+}
+
 /** The edition-driven look currently applied to a page. */
 export function lookOf(page: Page) {
   return page.evaluate(() => {

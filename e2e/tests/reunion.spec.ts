@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { coveredControls, joinPhone, playOnly, SMALL_PHONE, startParty, TV_SIZES } from './support'
+import { coveredControls, joinPhone, playOnly, SMALL_PHONE, resizeTv, startParty, TV_SIZES } from './support'
 
 const FACTS = [1, 2, 3].map((n) => ({ question: `Family question ${n}?`, right: `Truth ${n}`, wrong: [`Fib ${n}a`, `Fib ${n}b`] }))
 
@@ -54,7 +54,7 @@ test('Reunion: family facts stay on the author\'s phone, then make a quiz', asyn
     expect(await coveredControls(bo)).toEqual([])
     await expect(party.tv.getByText('Quizmaster:')).toBeVisible()
     for (const size of TV_SIZES) {
-      await party.tv.setViewportSize(size)
+      await resizeTv(party.tv, size)
       for (const c of await party.tv.locator('.choice').all()) await expect(c).toBeInViewport({ ratio: 0.99 })
     }
 

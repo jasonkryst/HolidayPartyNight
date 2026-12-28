@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { coveredControls, joinPhone, playOnly, SMALL_PHONE, startParty, TV_SIZES } from './support'
+import { coveredControls, joinPhone, playOnly, SMALL_PHONE, resizeTv, startParty, TV_SIZES } from './support'
 
 const timer = (p: Page) => p.getByRole('timer')
 const seconds = async (p: Page) => Number((await timer(p).getAttribute('aria-label'))!.match(/\d+/)![0])
@@ -47,8 +47,9 @@ test('Watch Party: pause mid-game, predict at halftime, score at the final whist
     await host.getByRole('button', { name: /Close predictions/ }).click()
     await expect(party.tv.locator('.picks__list')).toContainText('24–17')
     for (const size of TV_SIZES) {
-      await party.tv.setViewportSize(size)
+      await resizeTv(party.tv, size)
       await expect(party.tv.locator('.picks__list')).toBeInViewport({ ratio: 0.99 })
+      await expect(party.tv.locator('.paused__icon')).toBeInViewport({ ratio: 0.99 })
     }
 
     // Back to the party: the same time left, and Bo's slider where they left it.
@@ -63,7 +64,7 @@ test('Watch Party: pause mid-game, predict at halftime, score at the final whist
     await host.getByRole('button', { name: 'End party' }).click()
     await expect(party.tv.getByText(/waiting for the final whistle/)).toBeVisible()
     for (const size of TV_SIZES) {
-      await party.tv.setViewportSize(size)
+      await resizeTv(party.tv, size)
       await expect(party.tv.locator('.picks')).toBeInViewport({ ratio: 0.99 })
     }
     await host.getByLabel('Final score: Reds').fill('24')
