@@ -35,6 +35,20 @@ export const profileId = (): string => {
   return id
 }
 
+const FORGOTTEN = 'np:profile-forgotten'
+
+/** After deleting the record: this phone forgets who it was. A party it's in now keeps its seat. */
+export function forgetProfile() {
+  const here = /^\/join\/([a-z]{4})\b/i.exec(window.location.pathname)?.[1]
+  const seats = Object.keys(localStorage).filter((k) => k.startsWith('np.player.') && k !== (here && key(here)))
+  for (const k of ['np.profileId', 'np.profile', ...seats]) localStorage.removeItem(k)
+  window.dispatchEvent(new Event(FORGOTTEN))
+}
+export const onProfileForgotten = (f: () => void) => {
+  window.addEventListener(FORGOTTEN, f)
+  return () => window.removeEventListener(FORGOTTEN, f)
+}
+
 // Family facts typed for a Reunion, so they can be written days early and loaded into a later party.
 const FACTS = 'np.familyFacts'
 export const savedFacts = (): FamilyFact[] => {

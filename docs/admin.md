@@ -63,6 +63,14 @@ Set how many rounds each game plays and how long players get, within sensible li
 
 Every party that started is listed with its room code, status (`playing`, `finished` or `abandoned` if the server restarted mid-party), players and final scores. **Details** shows each round and a points-by-round table. History also feeds the public **Hall of Fame** page.
 
+### What's stored about players
+
+Each party keeps the display names and avatars players chose, their points, and a random profile id per phone. There are no accounts, emails or real names.
+
+- **Players can delete their own record:** **See my record → Delete my record** on the phone they played with. Their name becomes "Former player" in every past party, and they leave the Hall of Fame's lists. The party and everyone else's scores and places stay. The log notes that a record was deleted, but not whose.
+- **If someone asks you to delete theirs** and no longer has that phone, delete the parties they were in from this page. That removes those parties for everyone.
+- **What deleting doesn't reach:** nicknames in [logs](logging.md) until they expire, and database backups made earlier. If you restore an old backup, deleted records come back.
+
 ## Live parties
 
 Shows the rooms currently open on the server: stage, whether the TV is connected, and who's in. It refreshes every 3 seconds.

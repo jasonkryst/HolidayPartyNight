@@ -164,7 +164,7 @@ export function PrivacyPage() {
       <h2>How long we keep it</h2>
       <ul>
         <li>In-game activity: until the party ends, or {hours} hours after the last activity.</li>
-        <li>Game results (Hall of Fame): until an admin deletes them, or you ask us to.</li>
+        <li>Game results (Hall of Fame): until you delete your record, an admin deletes them, or you ask us to.</li>
         <li>Server logs: {retentionText(info)}.</li>
         <li>Information on your device: until you clear your browser's storage for this site.</li>
       </ul>
@@ -172,8 +172,9 @@ export function PrivacyPage() {
       <h2>Your choices and rights</h2>
       <ul>
         <li>Use a nickname, and change it in the lobby.</li>
+        <li><strong>Delete your own record</strong>: open “See my record” on the phone you played with (on the home page, or in a party) and choose “Delete my record”. Your name is replaced with “Former player” in every past party, you leave the Hall of Fame's lists, and that phone forgets your nickname and profile ID. The other players' scores stay. Your nickname can remain in server logs for as long as we keep those, and in backups of the database until they're replaced.</li>
         <li>Ask us to see, correct or delete your results and other information, or to remove you from the Hall of Fame: contact <Contact info={info} />.</li>
-        <li>Clear this site's storage in your browser settings to forget your nickname and profile ID.</li>
+        <li>Clear this site's storage in your browser settings to forget your nickname and profile ID. This doesn't delete your results, and without the ID your phone can't delete them later, so delete your record first.</li>
         <li>Turn analytics off above. We also honour Global Privacy Control and Do Not Track.</li>
       </ul>
       <p>Depending on where you live (for example under the GDPR or UK GDPR, or in California under the CCPA), you may have rights to access, correct, delete or move your information, and to object to or restrict how it's used. You can also complain to your local data protection authority. We won't treat you differently for using these rights.</p>

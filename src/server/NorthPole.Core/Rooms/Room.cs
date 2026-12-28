@@ -125,7 +125,24 @@ public sealed partial class Room
         }
     }
 
-    /// <summary>Remembers which long-lived phone profile owns a seat (set once; later calls are ignored).</summary>
+    /// <summary>
+    /// Someone deleted their record: their seat here no longer belongs to that profile. They keep playing.
+    /// Returns the id of the game they're in the middle of, if any.
+    /// </summary>
+    public Guid? ForgetProfile(Guid profileId)
+    {
+        lock (_sync)
+        {
+            var seats = _players.Where(p => p.ProfileId == profileId).ToList();
+            if (seats.Count == 0) return null;
+            foreach (var p in seats) p.ProfileId = null;
+            MarkDirty();
+            Changed();
+            return Stage is RoomStage.Lobby or RoomStage.Finished ? null : GameId;
+        }
+    }
+
+    /// <summary>Remembers which long-lived phone profile owns a seat.</summary>
     public void SetProfile(Guid playerId, Guid profileId)
     {
         lock (_sync)
