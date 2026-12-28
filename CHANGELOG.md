@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.20.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.19.0...v1.20.0) (2026-12-28)
+
+
+### Features
+
+* **party:** pause any party, and predict the score at halftime ([#121](https://github.com/jasonkryst/HolidayPartyNight/issues/121)) ([7cd1d46](https://github.com/jasonkryst/HolidayPartyNight/commit/7cd1d46e126eecf33d7ff73b8ed40019e289de0f))
+
 ## [1.19.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.18.0...v1.19.0) (2026-12-28)
 
 
