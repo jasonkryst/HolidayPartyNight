@@ -8,7 +8,7 @@ import { ConnectionPill } from '../components/ConnectionPill'
 import { Backdrop } from '../components/Backdrop'
 import { SPOTLIGHT } from '../components/HolidayNotes'
 import { PlayerController } from '../player/PlayerController'
-import { api } from '../lib/api'
+import { api, ApiError } from '../lib/api'
 import { useRoomHub, type JoinReply } from '../lib/hub'
 import { buzz } from '../lib/sound'
 import { forgetPlayer, lastProfile, profileId, savedPlayer, savePlayer, saveProfile } from '../lib/storage'
@@ -63,7 +63,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 function JoinForm({ code, onJoin, onBack }: { code: string; onJoin: (p: { name: string; avatar: string }) => void; onBack: () => void }) {
   const profile = lastProfile()
   const [peek, setPeek] = useState<RoomPeek | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ message: string; noParty: boolean } | null>(null)
   const [name, setName] = useState(profile?.name ?? '')
   const [avatar, setAvatar] = useState(profile?.avatar ?? '')
   const w = useWords()
@@ -71,10 +71,22 @@ function JoinForm({ code, onJoin, onBack }: { code: string; onJoin: (p: { name: 
 
   useEffect(() => {
     let live = true
-    const load = () => api<RoomPeek>(`/api/rooms/${code}`).then((p) => { if (live) { setEdition(p.edition); setPeek(p); setError(null) } }).catch((e) => live && setError(e.message))
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const load = async () => {
+      let wait = 4000 // keep taken avatars fresh
+      try {
+        const p = await api<RoomPeek>(`/api/rooms/${code}`)
+        if (live) { setEdition(p.edition); setPeek(p); setError(null) }
+      } catch (e) {
+        const noParty = e instanceof ApiError && e.status === 404
+        // Wrong codes are limited per address: an old link left open mustn't use up everyone's tries.
+        if (noParty) wait = 30_000
+        if (live) setError({ message: e instanceof Error ? e.message : String(e), noParty })
+      }
+      if (live) timer = setTimeout(load, wait)
+    }
     void load()
-    const id = setInterval(load, 4000) // keep taken avatars fresh
-    return () => { live = false; clearInterval(id) }
+    return () => { live = false; clearTimeout(timer) }
   }, [code])
 
   useEffect(() => {
@@ -87,9 +99,9 @@ function JoinForm({ code, onJoin, onBack }: { code: string; onJoin: (p: { name: 
   if (error && !peek) {
     return (
       <Shell>
-        <h1>Hmm, no party here</h1>
-        <p className="error">{error}</p>
-        <p className="muted">Double-check the 4-letter code on the TV.</p>
+        <h1>{error.noParty ? 'Hmm, no party here' : 'Still trying…'}</h1>
+        <p className="error">{error.message}</p>
+        <p className="muted">{error.noParty ? 'Double-check the 4-letter code on the TV.' : "Keep this page open. It lets you in as soon as it can."}</p>
         <button className="key" onClick={onBack}>Try another code</button>
       </Shell>
     )

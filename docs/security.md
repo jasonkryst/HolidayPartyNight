@@ -66,3 +66,13 @@ Run with the new `Security scan` CI job and `scripts/local-ci.sh`:
 | gitleaks, full history (79 commits) | No leaks | None |
 
 Noted, not changed: the site sends **two HSTS headers**, one from the app (30 days) and one from Nginx Proxy Manager (2 years, `includeSubDomains; preload`). Browsers use the first, so the effective policy is 30 days. Harmless, but if you want the longer policy, turn off HSTS in the app or in NPM so only one is sent.
+
+## Rate limits per address (2026-12-27, #89)
+
+One shared limit covered room codes and public content, so ten phones on one Wi-Fi could lock themselves out. While splitting it:
+
+| Finding | Action |
+|---|---|
+| Room codes shared a budget with public content | Only wrong codes count now, still 60 a minute per address. Once it's used up, right codes are refused too, so the answer gives nothing away. |
+| The Hall of Fame, the heaviest public database query, had **no limit** | Fixed: 60 a minute per address, shared with player records |
+| Limits counted single IPv6 addresses, and one home has billions | Fixed: every limit, including logins and joins, counts an IPv6 /64 as one address |
