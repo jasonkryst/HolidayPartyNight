@@ -37,6 +37,11 @@ export const CONTENT_FIELDS: Record<string, ContentSpec> = {
   'know-the-guest': {
     prompt: { label: 'Topic about the guest', help: 'Short, and worded so it works for the guest and the guessers, e.g. "Favourite pizza topping". Pick things with a one or two word answer.' },
   },
+  'charades-relay': {
+    prompt: { label: 'Thing to act out', help: 'e.g. "Flying a kite". Something you can show without words.' },
+    alternates: { label: 'Other accepted guesses', help: 'One per line, e.g. "Kite". Small spelling mistakes are already forgiven.' },
+    tags: { label: 'Level', help: 'Type "easy" (100 points), "medium" (150) or "hard" (200).' },
+  },
   'would-you-rather': {
     prompt: { label: 'First choice', help: 'e.g. "Be able to fly".' },
     answer: { label: 'Second choice', help: 'e.g. "Be invisible". Keep both about the same length.' },

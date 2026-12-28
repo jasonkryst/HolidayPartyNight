@@ -1,3 +1,4 @@
+import { CharadesRelay } from './CharadesRelay'
 import { ChimneyDrop } from './ChimneyDrop'
 import { CocoaEstimates } from './CocoaEstimates'
 import { CookieJar } from './CookieJar'
@@ -40,4 +41,5 @@ export const GAMES: Record<string, GameUi> = {
   'would-you-rather': WouldYouRather,
   'countdown-freeze': CountdownFreeze,
   'know-the-guest': KnowTheGuest,
+  'charades-relay': CharadesRelay,
 }

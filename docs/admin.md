@@ -33,6 +33,7 @@ Inside a party, content isn't repeated until a game runs out of unseen items, an
 | Secret Santa | A personal question | | | | |
 | Odd Elf Out | Word A | Word B (similar but different) | | | |
 | Gift Auction | Hint on the wrapping | What's inside | | Points value (whole number; negative for duds) | |
+| Charades Relay | Thing to act out | | Other accepted guesses | | `easy`, `medium` or `hard` (100, 150 or 200 points) |
 | TV Ticker Facts | A fun fact for the TV ticker | | | | |
 | TV Ticker Interviews | What the character told our reporter | Who is being interviewed (required) | | Film or song (optional) | |
 
