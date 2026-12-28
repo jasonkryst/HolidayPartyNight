@@ -97,6 +97,8 @@ builder.Services.AddSignalR(o =>
 // ---------------------------------------------------------------- security
 builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddSingleton<MfaAttempts>();
+builder.Services.AddSingleton<PasswordAttempts>();
+builder.Services.AddSingleton<AdminDevices>();
 builder.Services.AddScoped<AdminMfa>();
 builder.Services.AddSingleton<HostPinService>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -127,6 +129,10 @@ var keysPath = builder.Configuration["DataProtection:KeysPath"];
 var dataProtection = builder.Services.AddDataProtection().SetApplicationName("NorthPole");
 // In Docker, keep keys on a volume so admin logins survive container restarts.
 if (!string.IsNullOrWhiteSpace(keysPath)) dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+
+// Sent on HTTPS only. The app sends it so every host has it, whatever proxy is in front; turn it off there, or
+// browsers get two. No includeSubDomains: on a bare domain it would force HTTPS on the owner's other sites.
+builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(730));
 
 builder.Services.AddRateLimiter(o =>
 {

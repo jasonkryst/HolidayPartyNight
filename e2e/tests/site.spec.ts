@@ -38,3 +38,10 @@ test('the Hall of Fame ignores an unknown edition filter', async ({ page, reques
   await page.goto('/hall-of-fame?edition=nope')
   await expect(page.getByRole('heading', { name: 'Hall of Fame' })).toBeVisible()
 })
+
+test('HTTPS pages carry one two-year HSTS header, and plain HTTP none', async ({ request }) => {
+  const hsts = async (proto: string) => (await request.get('/', { headers: { 'X-Forwarded-Proto': proto, 'X-Forwarded-Host': 'party.example.com' } }))
+    .headersArray().filter((h) => h.name.toLowerCase() === 'strict-transport-security').map((h) => h.value)
+  expect(await hsts('https')).toEqual(['max-age=63072000'])
+  expect(await hsts('http')).toEqual([])
+})

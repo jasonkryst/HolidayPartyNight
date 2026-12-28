@@ -88,6 +88,8 @@ See [logging.md](logging.md).
 
 Add or remove admins and change your own password (8+ characters). Removing an admin signs them out right away, and changing your password signs you out on your other devices. You can't delete yourself or the last admin.
 
+After 10 wrong passwords for a username, sign-in is refused for 15 minutes. A browser you've signed in with before has its own count, so nobody else's guesses can lock you out of it.
+
 ### Two-step sign-in
 
 Ask for a 6-digit code from your phone after your password. It's optional, and each admin turns it on for their own account:
