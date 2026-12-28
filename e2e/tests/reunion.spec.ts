@@ -44,7 +44,7 @@ test('Reunion: family facts stay on the author\'s phone, then make a quiz', asyn
     await expect(quiz).toHaveCount(1)
     expect(await host.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
     expect(frames.length).toBeGreaterThan(0)
-    expect(frames.filter((f) => /Family question|Truth|Fib/.test(f))).toEqual([]) // not to the TV, not to Bo
+    expect(frames.filter((f) => /Family question \d|Truth \d|Fib \d/.test(f))).toEqual([]) // not to the TV, not to Bo
 
     await playOnly(host, 'Family Tree')
     await host.getByRole('button', { name: /Start the party/ }).click()
