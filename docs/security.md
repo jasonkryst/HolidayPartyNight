@@ -21,7 +21,7 @@ A review of the whole app against the OWASP Top 10 (2021), plus a dependency aud
 - **A08 Software and Data Integrity Failures.** CI builds the image from the repository; there is no CDN code (no external scripts or fonts).
 - **A09 Security Logging and Monitoring Failures.** Joins, room lifecycle and failures are logged. Game history is kept in Postgres.
 - **A10 Server-Side Request Forgery.** The server makes no outbound requests.
-- **Container.** The image runs as the non-root `app` user. Postgres is not published to the host. Compose refuses to start without `POSTGRES_PASSWORD`.
+- **Container.** The image is the chiseled .NET runtime (no shell, package manager or root user) and runs as the non-root `app` user (UID 1654). See [Chiseled runtime image](#chiseled-runtime-image-2026-12-30-198). Postgres is not published to the host. Compose refuses to start without `POSTGRES_PASSWORD`.
 
 ## Google Analytics (optional, added 2026-12-25)
 
@@ -66,6 +66,21 @@ Run with the new `Security scan` CI job and `scripts/local-ci.sh`:
 | gitleaks, full history (79 commits) | No leaks | None |
 
 Noted, not changed: the site sends **two HSTS headers**, one from the app (30 days) and one from Nginx Proxy Manager (2 years, `includeSubDomains; preload`). Browsers use the first, so the effective policy is 30 days. **Since fixed:** see [One HSTS header](#one-hsts-header-2026-12-28-197).
+
+## Chiseled runtime image (2026-12-30, #198)
+
+The runtime image moved from `aspnet:10.0` (Ubuntu with a shell and apt) to `aspnet:10.0-noble-chiseled-extra`. "Extra" keeps ICU and tzdata, which the app needs: answer matching normalises accented text, and `TZ` decides which day it is for the edition calendar. The server logs a warning if `TZ` is set but the zone can't be loaded.
+
+Trivy, OS packages, same app build:
+
+| Image | Size | Findings | Packages flagged |
+|---|---|---|---|
+| `aspnet:10.0` (before) | 356 MB | 35 medium, 5 low | 15 |
+| `aspnet:10.0-noble-chiseled-extra` (now) | 253 MB | 27 medium | 7 (libc6, libgcc/libstdc++, openssl, libicu) |
+
+No high or critical findings in either. Three libc6 findings have an Ubuntu fix that Microsoft's base image hasn't picked up yet; the tag floats, so the next build after their rebuild takes it. The CI gate stays at high and critical with fixes available.
+
+With no shell, the container health check is the app itself (`dotnet NorthPole.Api.dll healthcheck`): it calls only `http://127.0.0.1:<port>/api/health`, takes no other input, times out after 3 seconds and exits 0 or 1. Key backups use `docker compose cp` instead of `tar` inside the container ([deployment.md](deployment.md#backups)). Checked for Intel and ARM: the base image is published for both, and the release workflow builds both.
 
 ## Rate limits per address (2026-12-27, #89)
 
