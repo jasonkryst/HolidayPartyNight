@@ -46,8 +46,10 @@ done
 
 cd "$ROOT/e2e"
 [ -d node_modules/@playwright/test ] || npm ci
-# Chromium (with its Linux system libraries in CI).
+# Chromium (with its Linux system libraries in CI, which come from the job's cache when it has them).
+started=$(date +%s)
 if [ -n "${CI:-}" ]; then npx playwright install --with-deps chromium; else npx playwright install chromium; fi
+echo "Browser setup took $(( $(date +%s) - started ))s (CI cache hit: ${PLAYWRIGHT_CACHE_HIT:-n/a})"
 
 status=0
 npx playwright test "$@" || status=$?
