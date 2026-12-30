@@ -6,6 +6,7 @@ import { GAMES } from '../games'
 import { buzz } from '../lib/sound'
 import type { GameInfo, PlayerView } from '../lib/types'
 import { useWords } from '../lib/edition'
+import { useWakeLock } from '../lib/wakeLock'
 import { GuestPicker } from './GuestPicker'
 import { HeadElfLobby } from './HeadElfLobby'
 import { ReactionStrip } from '../components/Reactions'
@@ -40,6 +41,9 @@ export function PlayerController({ view, act, command, onLeave, react, sendNote 
   const phaseKey = `${view.stage}:${view.roundIndex}:${view.phase}`
   const prev = useRef(phaseKey)
   useEffect(() => { if (prev.current !== phaseKey) { prev.current = phaseKey; buzz(20) } }, [phaseKey])
+
+  // Keep the phone awake from the first game to the podium; in the lobby it may sleep (#63).
+  useWakeLock(view.stage !== 'lobby')
 
   return (
     <div className={`phone phone--${view.stage}${view.you.isHeadElf && view.stage !== 'lobby' ? ' phone--elf' : ''}`}>

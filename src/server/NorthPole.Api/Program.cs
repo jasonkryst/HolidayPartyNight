@@ -186,9 +186,12 @@ app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx =>
     {
-        // Vite fingerprints /assets/*; cache them forever. Everything else revalidates.
+        // Vite fingerprints /assets/*; cache them forever. Everything else revalidates, so a new
+        // manifest or icon reaches installed apps on their next launch.
         if (ctx.Context.Request.Path.StartsWithSegments("/assets"))
             ctx.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        else
+            ctx.Context.Response.Headers.CacheControl = "no-cache";
     },
 });
 app.UseRateLimiter();
@@ -220,7 +223,7 @@ public partial class Program
         h["X-Content-Type-Options"] = "nosniff";
         h["X-Frame-Options"] = "SAMEORIGIN";
         h["Referrer-Policy"] = "same-origin";
-        h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+        h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), screen-wake-lock=(self)";
         h["Cross-Origin-Opener-Policy"] = "same-origin";
         // Google's documented GA4 CSP: the tag loads from googletagmanager.com and sends hits to
         // the (regional) google-analytics.com / analytics.google.com collectors.
@@ -235,7 +238,9 @@ public partial class Program
         h["Content-Security-Policy"] =
             $"default-src 'self'; script-src 'self'{gaScript}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:{gaImg}; " +
             $"font-src 'self' data:; connect-src 'self' {socket}{gaConnect}; media-src 'self' blob: data:; " +
-            "object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'self'";
+            "object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self'; frame-ancestors 'self'; " +
+            // The web-app manifest is our own file; the app runs no workers (no service worker yet, #63).
+            "manifest-src 'self'; worker-src 'none'";
         return next();
     }
 }

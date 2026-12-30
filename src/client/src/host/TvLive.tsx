@@ -10,6 +10,7 @@ import { playCue, unlockAudio } from '../lib/sound'
 import type { HostView, RoomEvent } from '../lib/types'
 import { useEdition, useWords } from '../lib/edition'
 import { useDaylight } from '../lib/daylight'
+import { useWakeLock } from '../lib/wakeLock'
 
 export type TvReply = JoinReply<HostView> & { strokes?: unknown; watchToken?: string }
 
@@ -44,6 +45,8 @@ export function TvLive({ code, join, readOnly = false, watchUrl, onLeave }: Prop
   const edition = useEdition(view?.edition)
   const w = useWords()
   const daylight = useDaylight()
+  // The TV (or watch screen) stays awake for as long as the party is open on it (#63).
+  useWakeLock(true)
   const query = useCallback(<T,>(what: string) => what === 'strokes' ? invoke<T>('GetStrokes') : Promise.resolve(undefined), [invoke])
 
   // After a refresh the browser blocks audio until someone clicks once.
