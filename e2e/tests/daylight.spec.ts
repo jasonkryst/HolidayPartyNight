@@ -154,8 +154,9 @@ for (const edition of ['Christmas', 'Party Night']) {
       const { tv } = party
       await setMode(tv, 'day')
       const host = await joinPhone(browser, party, 'Hal')
-      await joinPhone(browser, party, 'Bo')
-      await joinPhone(browser, party, 'Cy')
+      const others = [await joinPhone(browser, party, 'Bo'), await joinPhone(browser, party, 'Cy')]
+      // Every game ends with each phone's record card (an /api request): give the phones their own addresses too.
+      for (const phone of [host, ...others]) await ownAddress(phone)
       host.on('dialog', (d) => d.accept()) // "End the party now?"
       await host.getByRole('radio', { name: new RegExp(edition) }).click()
       if (edition === 'Party Night') await host.getByLabel(/Guest of honor/).selectOption({ label: 'Bo' })
