@@ -19,7 +19,9 @@
     {"id": "dinosaur", "emoji": "🦖", "label": "Dinosaur", "color": "#06D6A0"},
     {"id": "unicorn", "emoji": "🦄", "label": "Unicorn", "color": "#C77DFF"},
     {"id": "fox", "emoji": "🦊", "label": "Fox", "color": "#F08A24"},
-    {"id": "owl", "emoji": "🦉", "label": "Owl", "color": "#9B7653"}
+    {"id": "owl", "emoji": "🦉", "label": "Owl", "color": "#9B7653"},
+    {"id": "disco-ball", "emoji": "🪩", "label": "Disco ball", "color": "#B8C4D6"},
+    {"id": "panda", "emoji": "🐼", "label": "Panda", "color": "#4A4A4A"}
   ],
   "look": {
     "colors": {"pine": "#1b1f4a", "pine-deep": "#12153a", "pine-lit": "#2c3270", "cranberry": "#ff6b6b", "cranberry-deep": "#c74545", "gilt": "#ffd166", "gilt-deep": "#d9a636", "frost": "#fdf7ff", "ice": "#4cc9f0", "ice-deep": "#2a8fb3", "kraft": "#fff5e1", "kraft-deep": "#e8d3a8", "ink": "#1f1d36", "leaf": "#06d6a0", "leaf-deep": "#049b74"},

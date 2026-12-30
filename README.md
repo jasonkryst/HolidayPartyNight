@@ -1,6 +1,6 @@
 # 🎉 Holiday Party Night
 
-A party game for holiday get-togethers, for up to 10 people in the same room. The **TV is the stage** (prompts, timers, reveals, scoreboard and sound), and **everyone's phone is their controller**. Nothing to install: players scan a QR code on the TV and type their name.
+A party game for holiday get-togethers, for up to 16 people in the same room. The **TV is the stage** (prompts, timers, reveals, scoreboard and sound), and **everyone's phone is their controller**. Nothing to install: players scan a QR code on the TV and type their name.
 
 Each holiday gets its own **edition**, with its own look, sounds, words, avatars, questions and games, all running on one party engine:
 

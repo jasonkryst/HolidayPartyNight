@@ -58,6 +58,15 @@
   background: rgb(0 0 0 / 0.22);
   font-weight: 700;
 }
+/* Waiting screen: your face and the guest chips shrink with the screen (height and width) and with the
+   head count (--n, set inline), between a floor and today's sizes (120px face, 28px chips). */
+.phone__lobby-me { display: contents; }
+.phone__lobby-me .avatar { --size: clamp(3.5rem, min(calc(26dvh - var(--n, 1) * 0.9dvh), 34vw), 7.5rem) !important; justify-self: center; align-self: center; margin-inline: auto; }
+.phone__lobby .chips .avatar { --size: clamp(1.25rem, calc(4.6dvh - var(--n, 1) * 0.1dvh), 1.75rem) !important; }
+.phone__lobby--crowded { padding-top: 0.25rem; gap: 0.6rem; }
+.phone__lobby--crowded h1 { font-size: 1.6rem; }
+.phone__lobby--crowded .chips { gap: 0.3rem; }
+.phone__lobby--crowded .chips li { font-size: 0.85rem; padding: 0.1rem 0.55rem 0.1rem 0.2rem; }
 .chips__x { border: 0; background: none; color: var(--kraft); font-size: 1.3rem; line-height: 1; padding: 0 0.2rem; }
 
 /* Head Elf game picker */

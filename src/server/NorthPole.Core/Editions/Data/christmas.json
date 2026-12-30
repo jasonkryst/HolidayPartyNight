@@ -20,7 +20,9 @@
     {"id": "cookie", "emoji": "🥛", "label": "Milk", "color": "#F3E2C3"},
     {"id": "star", "emoji": "⭐", "label": "Star", "color": "#F2B53A"},
     {"id": "tree", "emoji": "🎄", "label": "Tree", "color": "#2E8B57"},
-    {"id": "present", "emoji": "🎁", "label": "Present", "color": "#B65FCF"}
+    {"id": "present", "emoji": "🎁", "label": "Present", "color": "#B65FCF"},
+    {"id": "bell", "emoji": "🔔", "label": "Bell", "color": "#E8C547"},
+    {"id": "mitten", "emoji": "🧤", "label": "Mitten", "color": "#5B8C5A"}
   ],
   "look": {"backdrop": "snow", "scoreRail": "ornaments", "sounds": "bells"},
   "music": [

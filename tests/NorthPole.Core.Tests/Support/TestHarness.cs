@@ -44,9 +44,9 @@ public sealed class Harness
     public RecordingObserver Observer { get; } = new();
     public List<Player> Players { get; } = [];
 
-    public Harness(IContentSource? content = null, int seed = 42, IGameSettingsSource? settings = null)
+    public Harness(IContentSource? content = null, int seed = 42, IGameSettingsSource? settings = null, NorthPole.Core.Editions.Edition? edition = null)
     {
-        Room = new Room("TEST", GameCatalog.CreateDefault(), Clock, content ?? new EmptyContent(), Observer, new Random(seed), settings);
+        Room = new Room("TEST", GameCatalog.CreateDefault(), Clock, content ?? new EmptyContent(), Observer, new Random(seed), settings, edition);
     }
 
     public Harness WithPlayers(params string[] names)

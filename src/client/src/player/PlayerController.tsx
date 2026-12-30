@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Avatar } from '../components/Avatar'
+import { DENSE_AFTER } from '../components/Garland'
 import { Crowned } from '../components/Crowned'
 import { GAMES } from '../games'
 import { buzz } from '../lib/sound'
@@ -100,9 +101,12 @@ export function PlayerController({ view, act, command, onLeave, react, sendNote 
 
 function WaitingLobby({ view, onLeave }: { view: PlayerView; onLeave: () => void }) {
   const w = useWords()
+  // The face and chips scale with the screen and the head count (phone.css reads --n), so the whole
+  // guest list fits above the dock on a small phone at 16 players; a big party also tightens the spacing.
+  const crowded = view.players.length > DENSE_AFTER
   return (
-    <section className="stack center phone__lobby">
-      <Avatar id={view.you.avatar} size={120} />
+    <section className={`stack center phone__lobby${crowded ? ' phone__lobby--crowded' : ''}`} style={{ '--n': view.players.length } as CSSProperties}>
+      <span className="phone__lobby-me"><Avatar id={view.you.avatar} size={120} /></span>
       <h1>You're in, {view.you.name}!</h1>
       <p className="muted">Look at the TV. <strong>{view.headElfName ?? `The ${w('host')}`}</strong> will start the party soon.</p>
       <ul className="chips" aria-label="Who's here">

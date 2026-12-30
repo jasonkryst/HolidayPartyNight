@@ -8,7 +8,7 @@ const statuses = async (request: APIRequestContext, ip: string, paths: string[])
 const count = (all: number[], status: number) => all.filter((s) => s === status).length
 const wrongCodes = (n: number) => Array.from({ length: n }, (_, i) => `/api/rooms/00${String(i).padStart(2, '0')}`) // codes are letters only
 
-test('ten phones on one Wi-Fi: a minute of joining and switching themes is never refused', async ({ browser, request }) => {
+test('a full party of sixteen phones on one Wi-Fi: a minute of joining and switching themes is never refused', async ({ browser, request }) => {
   const party = await startParty(browser)
   try {
     const phone = [
@@ -16,7 +16,7 @@ test('ten phones on one Wi-Fi: a minute of joining and switching themes is never
       ...['christmas', 'party-night'].flatMap((e) => [`/api/editions/${e}`, `/api/ticker-facts?edition=${e}`, `/api/ticker-interviews?edition=${e}`]),
       '/api/stats/me', '/api/game-popularity',
     ]
-    const all = await statuses(request, address(10), Array(10).fill(phone).flat())
+    const all = await statuses(request, address(10), Array(16).fill(phone).flat()) // Room.MaxPlayers
     expect(count(all, 200)).toBe(all.length)
   } finally {
     for (const c of party.contexts) await c.close()

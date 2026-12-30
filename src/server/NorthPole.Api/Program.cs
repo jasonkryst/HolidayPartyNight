@@ -139,7 +139,7 @@ builder.Services.AddRateLimiter(o =>
     o.RejectionStatusCode = 429;
     void PerMinute(string policy, int limit) => o.AddPolicy(policy, c =>
         RateLimitPartition.GetFixedWindowLimiter(ClientAddress.Key(c), _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1) }));
-    // Ten phones and a TV can share one address, so each kind of request has its own budget.
+    // Sixteen phones and a TV or two can share one address, so each kind of request has its own budget.
     PerMinute("strict", 10);      // logins and room creation: slow brute force right down
     PerMinute("client-log", 30);  // phones reporting errors: enough for a bad moment, too few to flood the log
     PerMinute("records", 60);     // Hall of Fame and player records: database queries

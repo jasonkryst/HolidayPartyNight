@@ -14,7 +14,8 @@ namespace NorthPole.Core.Rooms;
 /// </summary>
 public sealed partial class Room
 {
-    public const int MaxPlayers = 10;
+    /// <summary>Seats in one party. Every edition needs at least this many avatars; the TV goes dense past 10.</summary>
+    public const int MaxPlayers = 16;
     public const int MaxNameLength = 16;
     /// <summary>Longest playlist accepted. Must stay above the number of games: the default playlist is every game.</summary>
     public const int MaxRounds = 30;

@@ -7,12 +7,15 @@ import { useWords } from '../lib/edition'
 /**
  * The TV's signature element: every player hangs as an ornament on a garland.
  * Pass `active` ids (e.g. who has answered) and those ornaments swing and glow.
+ * Past DENSE_AFTER players (up to 16, issue #10) the ornaments shrink and share the width evenly.
  */
+export const DENSE_AFTER = 10
+
 export function Garland({ players, active = [], showScores = false, guestId }: { players: HostPlayer[]; active?: string[]; showScores?: boolean; guestId?: string | null }) {
   const activeSet = new Set(active)
   const n = Math.max(players.length, 1)
   return (
-    <div className="garland" aria-label="Players">
+    <div className={`garland${players.length > DENSE_AFTER ? ' garland--dense' : ''}`} aria-label="Players">
       <svg className="garland__rope" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 8 Q 250 58 500 30 T 1000 8" fill="none" stroke="var(--leaf-deep)" strokeWidth="10" strokeLinecap="round" />
         <path d="M0 8 Q 250 58 500 30 T 1000 8" fill="none" stroke="var(--leaf)" strokeWidth="4" strokeDasharray="2 14" strokeLinecap="round" />

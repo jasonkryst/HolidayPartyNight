@@ -51,6 +51,27 @@ public class EditionDataTests
         Assert.Equal(spring.Avatars.Count, view.GetProperty("avatarArt").GetArrayLength());
     }
 
+    [Theory]
+    [InlineData("christmas")]
+    [InlineData("party-night")]
+    public void A_full_party_gets_a_different_avatar_each(string editionId)
+    {
+        var edition = EditionCatalog.Shared.Get(editionId);
+        var room = new Room("TEST", GameCatalog.CreateDefault(), new FakeClock(), new EmptyContent(), edition: edition);
+        for (var i = 0; i < Room.MaxPlayers; i++) Assert.True(room.Join($"Elf{i}", null).Ok);
+        Assert.Equal(Room.MaxPlayers, room.Players.Select(p => p.Avatar).Distinct().Count());
+        Assert.All(room.Players, p => Assert.Contains(p.Avatar, edition.Avatars));
+    }
+
+    [Fact]
+    public void An_edition_with_fewer_avatars_than_seats_is_a_problem()
+    {
+        // Drop Party Night's last avatar: one seat short of a full party.
+        var short1 = Spring(j => j.Replace(",\n    {\"id\": \"panda\", \"emoji\": \"🐼\", \"label\": \"Panda\", \"color\": \"#4A4A4A\"}", ""));
+        Assert.Contains(Problems(short1), p => p.Contains($"needs at least {Room.MaxPlayers} avatars"));
+        Assert.DoesNotContain(Problems(Spring()), p => p.Contains("avatars"));
+    }
+
     [Fact]
     public void Built_in_looks_keep_todays_presentation()
     {

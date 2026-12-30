@@ -6,7 +6,7 @@ import { Avatar } from '../components/Avatar'
 import { Crowned } from '../components/Crowned'
 import { Confetti } from '../components/Confetti'
 import { FitBox } from '../components/FitBox'
-import { Garland } from '../components/Garland'
+import { DENSE_AFTER, Garland } from '../components/Garland'
 import { QrCode } from '../components/QrCode'
 import { Timer } from '../components/Timer'
 import { GAMES } from '../games'
@@ -93,7 +93,7 @@ export function HostStage({ view, query, onNext, onLeave }: Props) {
         {paused && <FitBox min={0.5}><PauseScreen view={view} /></FitBox>}
         {/* Hidden, not removed, while paused: a game's screen keeps what it had (a half-finished drawing). */}
         <div className="live" hidden={paused}>
-        {/* Every screen shrinks to fit: a browser window with toolbars, or 10 players, never slides under the ticker. */}
+        {/* Every screen shrinks to fit: a browser window with toolbars, or 16 players, never slides under the ticker. */}
         {view.stage === 'lobby' && <FitBox min={0.5}><Lobby view={view} /></FitBox>}
         {view.stage === 'roundintro' && <FitBox min={0.5}><Intro view={view} /></FitBox>}
         {view.stage === 'playing' && ui && (
@@ -229,8 +229,9 @@ function Spotlight({ view, wall }: { view: HostView; wall: Shoutout[] }) {
 export function Scoreboard({ players, guestId }: { players: HostPlayer[]; guestId?: string | null }) {
   const max = Math.max(1, ...players.map((p) => p.score))
   return (
-    // More than 6 players: two columns (1–5 left, 6–10 right) so everyone fits on the TV.
-    <ol className={`board${players.length > 6 ? ' board--two' : ''}`} style={players.length > 6 ? { gridTemplateRows: `repeat(${Math.ceil(players.length / 2)}, auto)` } : undefined}>
+    // More than 6 players: two columns (top half left, the rest right) so everyone fits on the TV;
+    // past 10 (up to 16) the rows get slimmer too.
+    <ol className={`board${players.length > 6 ? ' board--two' : ''}${players.length > DENSE_AFTER ? ' board--dense' : ''}`} style={players.length > 6 ? { gridTemplateRows: `repeat(${Math.ceil(players.length / 2)}, auto)` } : undefined}>
       {players.map((p, i) => (
         <li key={p.id} className="board__row" style={{ animationDelay: `${i * 70}ms` }}>
           <span className="board__place">{i + 1}</span>
