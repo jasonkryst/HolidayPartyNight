@@ -134,4 +134,20 @@ public class PlayerRecordTests
         var json = System.Text.Json.JsonSerializer.Serialize(r);
         foreach (var id in _seats.SelectMany(s => new[] { s.ProfileId, s.PlayerId, s.GameId }).Distinct()) Assert.DoesNotContain(id.ToString(), json);
     }
+
+    [Fact]
+    public void A_game_played_before_a_rename_shows_its_new_name()
+    {
+        // Rounds are saved by game id, so the renamed game (#203) keeps its history.
+        Add("christmas", ["fibbing-elves"], (_me, [500]), (_bo, [250]));
+        var line = Line("fibbing-elves");
+        Assert.Equal(("Tinsel Tales", 1, 500), (line.Name, line.Plays, line.Best));
+    }
+
+    [Fact]
+    public void A_saved_game_that_no_longer_exists_is_left_out_of_the_record()
+    {
+        Add("christmas", ["retired-game", Quiz], (_me, [500, 100]), (_bo, [250, 50]));
+        Assert.Equal([Quiz], Record().Games!.Select(g => g.Id));
+    }
 }

@@ -70,7 +70,7 @@ This reuses the Halloween Spooky Level dial with two settings. **Family** is the
 5. **Open the Capsule** 📦 *(reveal and vote, M)*: next year's reveal, as described above. In the first year it's replaced by a "seal the capsule" moment on the TV.
 6. **Year in Review** 📅 *(personal trivia, M)*: the MC's phone collects family facts before the party ("Who got a puppy this year?", "Where did we go in August?"). The quiz is built from those, plus a handful of safe, generic questions about the year. *Avoid news trivia*: it dates quickly, needs fact-checking and can turn divisive.
 7. **Countdown Freeze** ⏱️ *(internal clock, S)*: count 10 seconds in your head with the timer hidden, and stop closest to 10.0. A warm-up for midnight, taken from the game backlog. **The game is built** (`countdown-freeze`, played at Party Night), so this edition needs only a midnight skin: a name, tagline and how-to in its `skins`, and optionally a clock-face `art` style.
-8. **Two Truths and a Resolution** 🤔 *(bluffing, S)*: two real plans for next year and one fake one, and the room spots the fake. Re-skins Fibbing Elves.
+8. **Two Truths and a Resolution** 🤔 *(bluffing, S)*: two real plans for next year and one fake one, and the room spots the fake. Re-skins Tinsel Tales.
 
 ### Re-skinned (season content only)
 - **Reindeer Quiz → Midnight Quiz**: New Year traditions around the world (grapes in Spain, first-footing in Scotland, Hogmanay), with careful sourcing.

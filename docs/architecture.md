@@ -25,7 +25,7 @@
 
 **Snapshots, not deltas.** After any change a room is marked *dirty*. The `RoomTicker` (a hosted service on a 50 ms `PeriodicTimer`) calls `Room.Tick()` on every room, then `TakeSnapshot()`. If the room is dirty, it builds one **host view** and one **player view per player**, and SignalR pushes each to the right connections. With at most 16 players (`Room.MaxPlayers`) the payloads are small. In exchange, reconnecting is trivial: a phone that slept for a minute gets the full current state on its next message.
 
-**Per-recipient views keep secrets secret.** `GameModule.PlayerView(player)` decides what each phone may see. For example, only the artist's phone receives the word in Sketchy Santa, and in Fibbing Elves your own fib is filtered out of your options.
+**Per-recipient views keep secrets secret.** `GameModule.PlayerView(player)` decides what each phone may see. For example, only the artist's phone receives the word in Sketchy Santa, and in Tinsel Tales your own fib is filtered out of your options.
 
 **Ephemeral events for high-frequency data.** Drawing strokes and sound cues are not part of the snapshot. They go to the TV as `events` messages. The full drawing is still kept in the round state, and a TV that reconnects mid-drawing fetches it with `GetStrokes()`. The TV also re-fetches automatically if its stroke count disagrees with the snapshot's `strokeCount`.
 

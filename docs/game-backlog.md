@@ -6,7 +6,7 @@ Ideas for new mini-games for Holiday Party Night's Christmas edition, written on
 
 - **Trivia:** Reindeer Quiz
 - **Voting:** Naughty or Nice
-- **Bluffing:** Fibbing Elves
+- **Bluffing:** Tinsel Tales
 - **Tapping:** Snowball Showdown
 - **Mind-matching:** Merry Minds
 - **Drawing:** Sketchy Santa
