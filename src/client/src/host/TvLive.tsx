@@ -9,6 +9,7 @@ import { useRoomHub, type JoinReply } from '../lib/hub'
 import { playCue, unlockAudio } from '../lib/sound'
 import type { HostView, RoomEvent } from '../lib/types'
 import { useEdition, useWords } from '../lib/edition'
+import { useDaylight } from '../lib/daylight'
 
 export type TvReply = JoinReply<HostView> & { strokes?: unknown; watchToken?: string }
 
@@ -42,6 +43,7 @@ export function TvLive({ code, join, readOnly = false, watchUrl, onLeave }: Prop
   const { view, status, invoke, send } = useRoomHub<HostView>({ enabled: true, key: code, join: joinAndRestore, onEvents })
   const edition = useEdition(view?.edition)
   const w = useWords()
+  const daylight = useDaylight()
   const query = useCallback(<T,>(what: string) => what === 'strokes' ? invoke<T>('GetStrokes') : Promise.resolve(undefined), [invoke])
 
   // After a refresh the browser blocks audio until someone clicks once.
@@ -61,7 +63,7 @@ export function TvLive({ code, join, readOnly = false, watchUrl, onLeave }: Prop
     <>
       <Backdrop />
       {view && edition
-        ? <HostStage view={view} query={query} readOnly={readOnly} watchUrl={watchUrl} onNext={() => { if (!readOnly) send('HostAdvance') }} onLeave={onLeave ?? (() => {})} />
+        ? <HostStage view={view} query={query} readOnly={readOnly} watchUrl={watchUrl} daylight={daylight} onNext={() => { if (!readOnly) send('HostAdvance') }} onLeave={onLeave ?? (() => {})} />
         : <div className="hostgate"><div className="hostgate__card"><h1>{w('tvLoading')}</h1></div></div>}
       {needsTap && view && <div className="conn" style={{ background: 'var(--pine-deep)' }}>Click anywhere to turn on sound</div>}
       <ReactionLayer />

@@ -13,6 +13,7 @@ import './styles/games.css'
 import './styles/admin.css'
 import './styles/short-phone.css'
 import './styles/editions.css'
+import './styles/daylight.css'
 
 installClientLogging()
 

@@ -24,11 +24,12 @@ export const address = (n: number) => `198.18.${test.info().workerIndex % 256}.$
 
 export interface Party { tv: Page; code: string; contexts: BrowserContext[]; errors: string[] }
 
-/** The TV starts a party: returns its page and the room code. */
-export async function startParty(browser: Browser): Promise<Party> {
-  const ctx = await browser.newContext(TV)
+/** The TV starts a party: returns its page and the room code. `before` runs on the TV page before it opens (e.g. to set its clock). */
+export async function startParty(browser: Browser, before?: (tv: Page) => Promise<void>): Promise<Party> {
+  const ctx = await browser.newContext({ ...TV, timezoneId: 'America/Chicago' })
   const tv = await ctx.newPage()
   const errors = watchErrors(tv)
+  if (before) await before(tv)
   await tv.goto('/host')
   await tv.getByRole('button', { name: 'Start a party' }).click()
   const codeEl = tv.locator('.lobby__codevalue')
