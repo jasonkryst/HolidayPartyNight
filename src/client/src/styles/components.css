@@ -256,3 +256,8 @@
 .crash { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 0.8rem; padding: 2rem; text-align: center; }
 .crash__icon { font-size: 4rem; line-height: 1; margin: 0; }
 .crash h1 { font-size: var(--step-3); margin: 0; }
+
+/* ------------------------------------------------------------ defending champion (#240) */
+.trophied { position: relative; display: inline-grid; }
+.trophied__cup { position: absolute; right: -0.15em; bottom: -0.1em; font-size: 0.9em; line-height: 1; z-index: 2; pointer-events: none; filter: drop-shadow(0 0.05em 0.1em rgb(0 0 0 / 0.5)); }
+.champion-card { margin: 0 0 0.8rem; padding: 0.6rem 0.9rem; border-radius: 0.9rem; border: 2px solid var(--gilt); background: rgb(242 181 58 / 0.15); font-weight: 700; }

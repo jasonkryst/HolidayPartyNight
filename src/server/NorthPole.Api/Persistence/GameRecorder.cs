@@ -39,6 +39,8 @@ public sealed class GameRecorder(DbWriteQueue queue) : IRoomObserver
         var (gameId, playerId, profileId) = (room.GameId, player.Id, player.ProfileId);
         // Off the game loop, like every other query: until it's done, the room just doesn't know yet.
         if (profileId is { } id) queue.Enqueue(db => SeenContent.LoadAsync(db, room, playerId, id));
+        // A new phone in the lobby may make this the same family as a past party: look for its champion again.
+        if (profileId is not null && room.Stage == RoomStage.Lobby) queue.Enqueue(db => DefendingChampion.LoadAsync(db, room));
         // The phone sends its profile just after joining; patch the history row if the game already started. Not once
         // it's over: a phone that deleted its record on the end screen has a new profile, which wasn't at this party.
         if (room.Stage is RoomStage.Lobby or RoomStage.Finished) return;

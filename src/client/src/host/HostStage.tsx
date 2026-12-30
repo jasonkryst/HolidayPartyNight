@@ -100,7 +100,7 @@ export function HostStage({ view, query, onNext, onLeave, readOnly = false, watc
 
   return (
     <div ref={root} className={`tv tv--${view.stage}`}>
-      <Garland players={view.players} active={answered} showScores={view.stage !== 'lobby'} guestId={view.guestId} />
+      <Garland players={view.players} active={answered} showScores={view.stage !== 'lobby'} guestId={view.guestId} championId={view.champion?.id} />
       <main className="tv__main">
         {paused && <FitBox min={0.5}><PauseScreen view={view} /></FitBox>}
         {/* Hidden, not removed, while paused: a game's screen keeps what it had (a half-finished drawing). */}
@@ -146,6 +146,7 @@ function joinUrl(code: string) {
 function Lobby({ view }: { view: HostView }) {
   const w = useWords()
   const head = view.players.find((p) => p.isHeadElf)
+  const champion = view.players.find((p) => p.id === view.champion?.id)
   const url = joinUrl(view.roomCode)
   return (
     <section className="lobby">
@@ -167,6 +168,7 @@ function Lobby({ view }: { view: HostView }) {
           <>
             <p className="lobby__count">{view.players.length} of {view.maxPlayers} {w('players')} are here</p>
             <p className="lobby__waiting">{head ? <><strong>{head.name}</strong> is the {w('host')} and starts the party from their phone.</> : `Waiting for the ${w('host')} to reconnect…`}</p>
+            {champion && <p className="lobby__champion"><span aria-hidden="true">🏆</span> <strong>{champion.name}</strong> is back to defend the {view.champion!.since} title!</p>}
           </>
         )}
         <ol className="lobby__playlist" aria-label="Tonight's games">
@@ -183,9 +185,11 @@ function Lobby({ view }: { view: HostView }) {
 function Intro({ view }: { view: HostView }) {
   const g = view.game!
   const left = useCountdown(view.stageEndsAt)
+  const champion = view.roundIndex === 0 ? view.players.find((p) => p.id === view.champion?.id) : undefined
   return (
     <section className="intro">
       <p className="intro__round">Game {view.roundIndex + 1} of {view.playlist.length}</p>
+      {champion && <p className="intro__champion"><span aria-hidden="true">🏆</span> {champion.name} defends the {view.champion!.since} title. Can anyone stop them?</p>}
       {view.finale && <p className="finale-banner">🔥 Final game: DOUBLE POINTS! 🔥</p>}
       <div className="intro__icon" aria-hidden="true">{g.icon}</div>
       <h1 className="intro__name">{g.name}</h1>

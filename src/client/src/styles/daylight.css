@@ -51,7 +51,7 @@ html[data-daylight='on'] canvas.snow { filter: brightness(0.6) contrast(1.4); op
 
 /* Panels were a dark wash over the dark background; here they're a light card. */
 html[data-daylight='on'] :is(
-  .lobby__playlist li, .intro__steps li, .spotlight, .results__bets, .board__row, .paused__call, .picks__list li,
+  .lobby__playlist li, .lobby__champion, .intro__steps li, .spotlight, .results__bets, .board__row, .paused__call, .picks__list li,
   .tv__watching, .addscreen__url, .board__bar, .intro__bar,
   .tally__row, .tally__bar, .fib, .herd, .estimates li, .sketch__feed li, .sort-results li, .auction__wallets li,
   .shelf, .shelfgame__choices li

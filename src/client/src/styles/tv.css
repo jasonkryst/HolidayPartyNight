@@ -304,3 +304,8 @@
 .addscreen__card [role='img'] { width: 11em !important; height: 11em !important; }
 .addscreen__card svg { width: 100%; height: 100%; display: block; }
 .addscreen__url { max-width: 100%; overflow-wrap: anywhere; font-size: 0.8em; padding: 0.4em 0.7em; border-radius: 0.4em; background: rgb(0 0 0 / 0.3); }
+
+/* ------------------------------------------------------------ defending champion (#240) */
+.lobby__champion { font-size: 1.3em; padding: 0.3em 0.8em; border-radius: var(--radius-m); border: 2px solid var(--gilt); background: rgb(0 0 0 / 0.22); }
+.lobby__champion strong { color: var(--gilt); }
+.intro__champion { font-size: 1.25em; font-weight: 700; color: var(--gilt); }

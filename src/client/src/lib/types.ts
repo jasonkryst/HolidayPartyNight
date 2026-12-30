@@ -43,6 +43,8 @@ interface CommonView {
   awards: PartyAward[] | null
   /** The guest of honor's player id, if the host crowned someone. */
   guestId: string | null
+  /** Last time's winner, back to defend the title (#240): their player id and e.g. "Christmas 2025". */
+  champion: { id: string; since: string } | null
   /** This is the last game and it scores double. */
   finale: boolean
   roundIndex: number
