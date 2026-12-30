@@ -241,18 +241,18 @@
 /* ------------------------------------------------------------ North Pole News ticker */
 .tv { grid-template-rows: auto 1fr auto auto; }
 .ticker { display: flex; align-items: stretch; height: 2.6em; margin: 0 2em 0.3em; border-radius: 0.5em; overflow: hidden; background: var(--kraft); color: var(--pine-deep); box-shadow: 0 0.3em 1em rgb(0 0 0 / 0.35); animation: rise 0.5s backwards; }
-.ticker__tab { flex: none; display: flex; align-items: center; padding: 0 1em; background: var(--cranberry); color: var(--frost); font-family: var(--font-display); font-weight: 800; letter-spacing: 0.06em; font-size: 1.05em; }
+.ticker__tab { flex: none; display: flex; align-items: center; padding: 0 1em; background: var(--cranberry); color: var(--on-cranberry); font-family: var(--font-display); font-weight: 800; letter-spacing: 0.06em; font-size: 1.05em; }
 .ticker__tab--breaking { background: var(--gilt); color: var(--pine-deep); animation: breaking 0.8s ease-in-out 3; }
 @keyframes breaking { 50% { filter: brightness(1.25); transform: scale(1.04); } }
 .ticker__track { position: relative; flex: 1; overflow: hidden; }
 .ticker__item { position: absolute; top: 50%; left: 0; white-space: nowrap; font-size: 1.35em; font-weight: 700; transform: translate(100vw, -50%); animation: ticker-scroll linear forwards; }
-.ticker__item--note, .ticker__item--anon { color: var(--cranberry); }
+.ticker__item--note, .ticker__item--anon { color: var(--cranberry-on-paper); }
 .ticker__item--lead, .ticker__item--win { color: #8a5a00; }
 /* "On the scene" interviews: a LIVE tab with a blinking dot, speaker caption, then the quote. */
-.ticker__tab--live { background: #b3121f; gap: 0.45em; }
+.ticker__tab--live { background: #b3121f; color: #fff; gap: 0.45em; }
 .ticker__dot { width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--frost); animation: live-dot 1.2s ease-in-out infinite; }
 @keyframes live-dot { 50% { opacity: 0.25; } }
-.ticker__who { color: var(--cranberry); font-weight: 800; }
+.ticker__who { color: var(--cranberry-on-paper); font-weight: 800; }
 .ticker__item--interview { font-style: italic; }
 .ticker__item--interview .ticker__who { font-style: normal; }
 .ticker__from { font-style: normal; font-weight: 600; opacity: 0.7; }
@@ -271,7 +271,7 @@
   box-shadow: 0 0.5em 1.5em rgb(0 0 0 / 0.35); animation: award-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards;
 }
 .award__icon { font-size: 3em; line-height: 1; }
-.award__title { font-family: var(--font-display); font-weight: 800; font-size: 1.4em; color: var(--cranberry); }
+.award__title { font-family: var(--font-display); font-weight: 800; font-size: 1.4em; color: var(--cranberry-on-paper); }
 .award__who { display: flex; align-items: center; gap: 0.4em; font-weight: 800; font-size: 1.3em; }
 .award__why { font-size: 0.95em; opacity: 0.8; }
 @keyframes award-in { from { transform: translateY(1.5em) rotate(-3deg) scale(0.8); opacity: 0; } }

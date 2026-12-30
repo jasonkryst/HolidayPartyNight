@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { address, joinPhone, playOnly, resizeTv, startParty, TV_SIZES } from './support'
 
 // Daytime mode (#132): a light TV background whose text passes WCAG AA contrast.
+// The evening look is held to the same check on every screen (#270).
 
 /**
  * Freezes animations so axe measures the finished colours, not a fade-in. It also drops the body's
@@ -26,6 +27,17 @@ async function contrastProblems(page: Page): Promise<string[]> {
  */
 let nextAddress = 100
 const ownAddress = async (tv: Page) => tv.context().setExtraHTTPHeaders({ 'X-Forwarded-For': address(nextAddress++) })
+/** Contrast problems on the TV in both looks, flipping the page's look directly (the mode itself is tested above). */
+async function bothLooks(tv: Page): Promise<string[]> {
+  const problems: string[] = []
+  for (const day of [true, false]) {
+    await tv.evaluate((on) => { if (on) document.documentElement.dataset.daylight = 'on'; else delete document.documentElement.dataset.daylight }, day)
+    problems.push(...(await contrastProblems(tv)).map((p) => `${day ? 'day' : 'evening'}: ${p}`))
+  }
+  await tv.evaluate(() => { document.documentElement.dataset.daylight = 'on' })
+  return problems
+}
+
 const modeButton = (tv: Page) => tv.getByRole('button', { name: /Screen brightness/ })
 /** A time on the TV's own clock (its time zone is America/Chicago, see startParty). */
 const at = (hhmm: string) => new Date(`2026-12-30T${hhmm}:00-06:00`)
@@ -147,7 +159,7 @@ test('the contrast check catches light text on the daytime background', async ({
 })
 
 for (const edition of ['Christmas', 'Party Night']) {
-  test(`daytime ${edition}: every game's TV screen passes AA contrast`, async ({ browser }) => {
+  test(`${edition}: every game's TV screen passes AA contrast, by day and in the evening, and so do the phones`, async ({ browser }) => {
     test.setTimeout(300_000)
     const party = await startParty(browser, ownAddress)
     try {
@@ -164,7 +176,7 @@ for (const edition of ['Christmas', 'Party Night']) {
       // The lobby, at every TV size.
       for (const size of TV_SIZES) {
         await resizeTv(tv, size)
-        expect(await contrastProblems(tv), `lobby ${size.width}×${size.height}`).toEqual([])
+        expect(await bothLooks(tv), `lobby ${size.width}×${size.height}`).toEqual([])
       }
       await resizeTv(tv, TV_SIZES[2])
 
@@ -178,13 +190,15 @@ for (const edition of ['Christmas', 'Party Night']) {
           await playOnly(host, game)
           await host.getByRole('button', { name: /Start the party/ }).click()
           await expect(tv.locator('.intro')).toBeVisible()
-          expect.soft(await contrastProblems(tv), `${game} intro`).toEqual([])
+          expect.soft(await bothLooks(tv), `${game} intro`).toEqual([])
           await host.getByRole('button', { name: 'Next', exact: true }).click()
           await expect(tv.locator('.tv__round')).toBeVisible()
-          expect.soft(await contrastProblems(tv), `${game} round`).toEqual([])
+          expect.soft(await bothLooks(tv), `${game} round`).toEqual([])
+          // A player's phone (answer buttons and all); phones only have the one look.
+          expect.soft(await contrastProblems(others[0]), `${game} round, Bo's phone`).toEqual([])
           await host.getByRole('contentinfo').getByRole('button', { name: 'End party' }).click()
           await expect(tv.locator('.podium, .awards, .results').first()).toBeVisible()
-          expect.soft(await contrastProblems(tv), `${game} end`).toEqual([])
+          expect.soft(await bothLooks(tv), `${game} end`).toEqual([])
           await host.getByRole('button', { name: 'Play again' }).click()
           await expect(host.locator('.phone--lobby')).toBeVisible()
         })

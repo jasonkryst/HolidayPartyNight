@@ -64,6 +64,61 @@ function applyLook(e: Edition) {
     root.style.setProperty(`--${name}`, value)
     appliedColors.push(name)
   }
+  // Text on the answer colours and the ticker's tab: dark ink or white, whichever has more contrast on
+  // this edition's colour, so a light colour gets dark text (#270).
+  const css = getComputedStyle(root)
+  const ink = css.getPropertyValue('--ink').trim()
+  for (const [name, under] of TEXT_ON) {
+    const text = readableOn(css.getPropertyValue(`--${under}`).trim(), ink)
+    if (!text) continue
+    root.style.setProperty(`--${name}`, text)
+    appliedColors.push(name)
+  }
+  // Cranberry lettering on the kraft-paper cards (toasts, scrolls, letters, awards, the ticker).
+  const paperRed = redOnPaper(css.getPropertyValue('--cranberry').trim(), css.getPropertyValue('--cranberry-deep').trim(), css.getPropertyValue('--kraft').trim())
+  if (paperRed) {
+    root.style.setProperty('--cranberry-on-paper', paperRed)
+    appliedColors.push('cranberry-on-paper')
+  }
+}
+
+/** The edition's cranberry if it reads on its paper (AA, 4.5:1), else its deep shade, else that shade darkened until it does. */
+export function redOnPaper(red: string, deep: string, paper: string): string | null {
+  const bg = luminance(paper)
+  if (bg === null) return null
+  for (const c of [red, deep]) { const l = luminance(c); if (l !== null && contrast(l, bg) >= 4.5) return c }
+  let hex = luminance(deep) === null ? red : deep
+  for (let i = 0; i < 10 && luminance(hex) !== null && contrast(luminance(hex)!, bg) < 4.5; i++) hex = darker(hex)
+  return luminance(hex) === null ? null : hex
+}
+
+/** The colour 15% darker, as #rrggbb. */
+function darker(hex: string): string {
+  const full = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, (d) => d + d) : hex
+  return '#' + [1, 3, 5].map((i) => Math.round(parseInt(full.slice(i, i + 2), 16) * 0.85).toString(16).padStart(2, '0')).join('')
+}
+
+/** Text colours set from the colour they sit on: [text property, background property]. */
+const TEXT_ON = [['a0-ink', 'a0'], ['a1-ink', 'a1'], ['a2-ink', 'a2'], ['a3-ink', 'a3'], ['on-cranberry', 'cranberry']] as const
+
+/** Relative luminance of a #rgb or #rrggbb colour (WCAG 2), or null if it isn't one. */
+function luminance(hex: string): number | null {
+  if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) return null
+  const full = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, (d) => d + d) : hex
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(full.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+
+/** White or the edition's ink, whichever reads better on this background; null if it can't tell. */
+export function readableOn(background: string, ink: string): string | null {
+  const bg = luminance(background), dark = luminance(ink)
+  if (bg === null || dark === null) return null
+  return contrast(bg, dark) > contrast(bg, 1) ? ink : '#fff'
 }
 
 export function loadEdition(id: string): Promise<Edition> {
