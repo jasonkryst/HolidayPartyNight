@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { resizeTv, SMALL_PHONE, startParty, TV_SIZES, watchErrors, type Party } from './support'
 
@@ -62,6 +63,15 @@ test('the defending champion: shown only when they and their family are back', a
     await expect(host.locator('.champion-card')).toHaveCount(0)
     // Fits the smallest phone.
     expect(await champ.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+
+    // Readable in both looks (WCAG AA), whatever the test machine's clock says.
+    // A flat background (the gradient's worst case), or axe can't measure and skips the check.
+    await tv.addStyleTag({ content: 'body { background-image: none !important; }' })
+    for (const day of [false, true]) {
+      await tv.evaluate((on) => { if (on) document.documentElement.dataset.daylight = 'on'; else delete document.documentElement.dataset.daylight }, day)
+      const axe = await new AxeBuilder({ page: tv }).include('.lobby__champion').include('.ornament').withRules(['color-contrast']).analyze()
+      expect(axe.violations.flatMap((v) => v.nodes.map((n) => n.html)), day ? 'daytime' : 'evening').toEqual([])
+    }
 
     // The banner and ornaments stay on screen at every TV size.
     for (const size of TV_SIZES) {
