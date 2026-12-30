@@ -108,7 +108,7 @@ A new backdrop, score rail or sound pack is a code change (`components/Backdrop.
 
 Only files, no code changes:
 
-1. Copy `src/server/NorthPole.Core/Editions/Data/party-night.json` to `<id>.json` and fill it in. It must define **every word and award** Christmas does, a name for every game it includes (in `skins`), at least 10 avatars, missions, 4–10 reactions and at least one song; startup logs anything missing (and the tests fail).
+1. Copy `src/server/NorthPole.Core/Editions/Data/party-night.json` to `<id>.json` and fill it in. It must define **every word and award** Christmas does, a name for every game it includes (in `skins`), at least 16 avatars (one per seat, `Room.MaxPlayers`), missions, 4–10 reactions and at least one song; startup logs anything missing (and the tests fail).
 2. Add date rules for `calendar` (`12-25`, `easter-21d`, `nov-thu-4`, `nov-thu-4+1d`, `mon-dow-last`), or `null` for a year-round edition.
 3. Pick its `look` and `music` (above).
 4. Add starter packs as `src/server/NorthPole.Core/Content/Seed/<id>/<game>.json` (picked up automatically).

@@ -11,7 +11,7 @@ Calls made while building overnight (Dec 24–25, 2026) while the owner was asle
 
 ## Game engine
 - **Server-authoritative, snapshot-based.** Clients render whatever arrives last. This makes reconnects (phones locking mid-game) a non-event. See [architecture.md](architecture.md).
-- **20 Hz ticker.** Fast enough for the snowball race and live drawing, cheap for 10 players.
+- **20 Hz ticker.** Fast enough for the snowball race and live drawing, cheap for 16 players.
 - **Rooms in memory.** Restarting mid-party ends it, but all history is in Postgres. That's acceptable for a family event and keeps the engine simple.
 - **Head Elf = earliest-joined connected player.** The role passes automatically if their phone dies, so no one person's battery can stall the party. The TV can also advance with Enter or →.
 - **Late joiners spectate until the next game**, rather than joining a question half-way through.
@@ -76,6 +76,14 @@ Seven games were built, aiming for variety in *how* you play: speed (Reindeer Qu
 - **Content is tagged per edition** (empty = every edition). Existing Christmas starter items were tagged once by a startup upgrade; neutral ones are shared with Party Night.
 - **Phones: one docked bar** for reactions (one tap, per-edition set) and notes, with the host's controls above it, instead of floating corner buttons that covered page controls.
 
+## Bigger parties (Dec 29, 2026, issue #10)
+
+- **16 seats, fixed.** The owner chose a fixed 16 over an admin setting: every layout and game is tested at one size. `Room.MaxPlayers` is the single source; the join error, `/api/rooms` "full" flag and the edition avatar check all read it.
+- **Every edition needs 16 avatars**, so a full party never shares a face (the news ticker and "you're on the news" find players by avatar). Christmas gained Bell and Mitten; Party Night gained Disco ball and Panda.
+- **The TV goes dense past 10.** The garland shares the width evenly with smaller ornaments, and the scoreboard keeps two columns with slimmer rows. FitBox still shrinks whatever is left.
+- **Games already scale.** A test plays every game with 16 idle players to the end. Elf Telephone is the longest (about 8 minutes, one reveal per player); the turn-based games (Sketchy Santa, Charades Relay) cap their turns by setting, not by headcount.
+- **Team mode is separate** (its own backlog issue), because it changes every game's scoring.
+
 ## Out of scope for now
-Moderation of typed answers, more than 10 players, multiple app instances. These are filed as GitHub issues for later.
+Moderation of typed answers, multiple app instances. These are filed as GitHub issues for later.
 - **Elf whispers and surprises** live in `Room.Surprises.cs`. Whispers reuse the Holiday Notes inbox (sender "North Pole News"), so phones show them with the existing pop-up and buzz. Everything a player gets at the end of a round is batched into one message, because the pop-up only shows the newest. "You're on the news" finds the player by the headline's avatar (unique per room). The surprises that change scores sit behind one Head Elf toggle (saved in `RoomState`). Gift: 40% chance after each game, 100–300 points to a random connected player in the bottom half. Side bets: open on the scores screen with 3+ players. The bet wins if your pick scores the most in the next game (ties count). Missions: 35% chance at a game's intro (never on the finale, never the Head Elf), last through that game and the next, and are judged on the Head Elf's phone. Bets and missions aren't saved across restarts.

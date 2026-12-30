@@ -23,7 +23,7 @@
 
 **The server is the only source of truth.** Rooms live in memory in `NorthPole.Core`. Clients never compute scores or advance phases. They send intents (`Act("answer", {choice: 2})`) and render whatever the server last sent.
 
-**Snapshots, not deltas.** After any change a room is marked *dirty*. The `RoomTicker` (a hosted service on a 50 ms `PeriodicTimer`) calls `Room.Tick()` on every room, then `TakeSnapshot()`. If the room is dirty, it builds one **host view** and one **player view per player**, and SignalR pushes each to the right connections. With at most 10 players the payloads are small. In exchange, reconnecting is trivial: a phone that slept for a minute gets the full current state on its next message.
+**Snapshots, not deltas.** After any change a room is marked *dirty*. The `RoomTicker` (a hosted service on a 50 ms `PeriodicTimer`) calls `Room.Tick()` on every room, then `TakeSnapshot()`. If the room is dirty, it builds one **host view** and one **player view per player**, and SignalR pushes each to the right connections. With at most 16 players (`Room.MaxPlayers`) the payloads are small. In exchange, reconnecting is trivial: a phone that slept for a minute gets the full current state on its next message.
 
 **Per-recipient views keep secrets secret.** `GameModule.PlayerView(player)` decides what each phone may see. For example, only the artist's phone receives the word in Sketchy Santa, and in Fibbing Elves your own fib is filtered out of your options.
 
@@ -70,7 +70,7 @@ The host can pause any party once it has started (`Room.Pause.cs`). Each room ru
 
 ## Security notes
 
-- Room codes are 4 letters from a 24-letter alphabet (no I or O), about 330k combinations. Wrong codes are limited to 60 a minute per address (right ones don't count, so ten phones on one Wi-Fi can join), and to 20 failed joins a minute. Room creation and logins are limited to 10 a minute. Themes and ticker items (300), and the Hall of Fame and player records (60), have their own budgets, listed in `Program.cs`. An IPv6 home network (/64) counts as one address. The code is only shown on the TV, which is the "you're in the room" check.
+- Room codes are 4 letters from a 24-letter alphabet (no I or O), about 330k combinations. Wrong codes are limited to 60 a minute per address (right ones don't count, so a full party of sixteen phones on one Wi-Fi can join), and to 20 failed joins a minute. Room creation and logins are limited to 10 a minute. Themes and ticker items (300), and the Hall of Fame and player records (60), have their own budgets, listed in `Program.cs`. An IPv6 home network (/64) counts as one address. The code is only shown on the TV, which is the "you're in the room" check.
 - An optional host PIN stops strangers on the public URL from creating rooms.
 - Player tokens (128-bit random) let a phone reclaim its seat and are compared in constant time.
 - Admin cookies are HttpOnly and SameSite=Strict. Data-protection keys persist on a volume so logins survive restarts. Each cookie carries the account's security stamp, which is checked against the database on every request, so removing an admin or changing a password ends those sessions at once (`AdminSession`).

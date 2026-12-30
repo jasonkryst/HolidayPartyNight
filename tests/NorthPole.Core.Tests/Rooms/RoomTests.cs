@@ -10,9 +10,26 @@ public class RoomTests
     {
         var h = new Harness();
         for (var i = 0; i < Room.MaxPlayers; i++) Assert.True(h.Room.Join($"Elf{i}", null).Ok);
-        var eleventh = h.Room.Join("Late Larry", null);
-        Assert.False(eleventh.Ok);
-        Assert.Contains("full", eleventh.Error);
+        var oneTooMany = h.Room.Join("Late Larry", null);
+        Assert.False(oneTooMany.Ok);
+        Assert.Contains("full", oneTooMany.Error);
+        Assert.Contains($"{Room.MaxPlayers}", oneTooMany.Error);
+        Assert.Equal(Room.MaxPlayers, h.Room.Players.Count);
+    }
+
+    [Fact]
+    public void Room_MaxPlayers_IsSixteen() => Assert.Equal(16, Room.MaxPlayers); // issue #10: layouts and avatars are sized for it
+
+    [Fact]
+    public void Room_Join_RejoinWithTokenStillWorksWhenFull()
+    {
+        // A full party must not lock out a phone that dropped and comes back with its seat token.
+        var h = new Harness();
+        var first = h.Room.Join("Elf0", null).Player!;
+        for (var i = 1; i < Room.MaxPlayers; i++) Assert.True(h.Room.Join($"Elf{i}", null).Ok);
+        var back = h.Room.Join("Elf0", null, first.Token);
+        Assert.True(back.Ok);
+        Assert.Equal(first.Id, back.Player!.Id);
     }
 
     [Fact]

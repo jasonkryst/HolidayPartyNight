@@ -15,7 +15,7 @@ test('a party: TV, three phones, a theme switch and the first game', async ({ br
 
     // Everyone hangs on the TV's score rail.
     await expect(party.tv.locator('.ornament')).toHaveCount(3)
-    await expect(party.tv.getByText('3 of 10')).toBeVisible()
+    await expect(party.tv.getByText('3 of 16')).toBeVisible() // Room.MaxPlayers
 
     // The host switches theme; the TV and phones restyle from the edition files.
     // One phone's request for the new theme fails; it asks again by itself instead of waiting forever.

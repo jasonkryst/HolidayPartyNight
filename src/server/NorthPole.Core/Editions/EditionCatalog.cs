@@ -83,7 +83,7 @@ public sealed partial class EditionCatalog
             foreach (var key in reference.Words.Keys.Where(k => !e.Words.ContainsKey(k))) problems.Add($"{e.Id}: missing word '{key}'");
             foreach (var key in reference.Awards.Keys.Where(k => !e.Awards.ContainsKey(k))) problems.Add($"{e.Id}: missing award '{key}'");
             foreach (var g in e.Games.Concat(e.Skins.Keys).Where(g => !games.Contains(g))) problems.Add($"{e.Id}: unknown game '{g}'");
-            if (e.Avatars.Count < 10) problems.Add($"{e.Id}: needs at least 10 avatars (one per player)");
+            if (e.Avatars.Count < Rooms.Room.MaxPlayers) problems.Add($"{e.Id}: needs at least {Rooms.Room.MaxPlayers} avatars (one per player)");
             if (e.Avatars.Distinct().Count() != e.Avatars.Count) problems.Add($"{e.Id}: duplicate avatars");
             if (e.Missions.Count == 0) problems.Add($"{e.Id}: no missions");
             if (e.Reactions.Count is < 4 or > 10 || e.Reactions.Distinct().Count() != e.Reactions.Count) problems.Add($"{e.Id}: needs 4–10 distinct reactions");

@@ -53,6 +53,13 @@
 .ornament--lit .avatar { box-shadow: 0 0 0 0.18em var(--gilt), 0 0 1.4em 0.3em rgb(242 181 58 / 0.6); }
 .ornament--swing { animation: swing 1.3s cubic-bezier(.3,1.6,.5,1); }
 .ornament--away { opacity: 0.55; }
+/* 11–16 players: every ornament gets an equal share of the rope, smaller faces, shorter names. */
+.garland--dense { padding: 0 1em; }
+.garland--dense .ornament { flex: 1 1 0; }
+.garland--dense .ornament .avatar { --size: 2.6em !important; }
+.tv--playing .garland--dense .ornament .avatar { --size: 2.3em !important; }
+.garland--dense .ornament__name { font-size: 0.85em; max-width: 100%; }
+.garland--dense .ornament__score { font-size: 0.8em; }
 @keyframes swing {
   0% { transform: rotate(0); }
   20% { transform: rotate(14deg); }
@@ -183,6 +190,9 @@
 .board--two { grid-auto-flow: column; grid-template-columns: 1fr 1fr; column-gap: 1.2em; width: min(96em, 100%); }
 .board--two .board__row { grid-template-columns: 2em auto minmax(5em, 1fr) minmax(3em, 0.6fr) auto 4.5em; }
 .board__row .avatar { --size: 2.4em !important; }
+.board--dense { gap: 0.3em; }
+.board--dense .board__row { padding: 0.2em 0.8em; font-size: 1em; gap: 0.6em; }
+.board--dense .board__row .avatar { --size: 1.9em !important; }
 .board__place { font-family: var(--font-display); font-weight: 800; font-size: 1.4em; color: var(--gilt); text-align: center; }
 .board__name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board__bar { height: 0.6em; border-radius: 999px; background: rgb(0 0 0 / 0.25); overflow: hidden; }
