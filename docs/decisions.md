@@ -84,6 +84,13 @@ Seven games were built, aiming for variety in *how* you play: speed (Reindeer Qu
 - **Games already scale.** A test plays every game with 16 idle players to the end. Elf Telephone is the longest (about 8 minutes, one reveal per player); the turn-based games (Sketchy Santa, Charades Relay) cap their turns by setting, not by headcount.
 - **Team mode is separate** (its own backlog issue), because it changes every game's scoring.
 
+## Second TV (Dec 29, 2026, issue #10)
+
+- **Watch-only, by the owner's choice.** A second screen mirrors the TV but can't control the party, so a link that travels further than intended can't skip or end anything.
+- **A link behind a button, not on the lobby.** "Add a screen" opens a panel with a QR code and the link. Phones never need it, so it stays off the screen everyone sees.
+- **Up to 3 extra screens** per party: plenty for a home, and it bounds the fan-out.
+- **No sound tricks:** a watch screen plays the same cues and music as the TV (another room may want them); it has its own Music button.
+
 ## Out of scope for now
 Moderation of typed answers, multiple app instances. These are filed as GitHub issues for later.
 - **Elf whispers and surprises** live in `Room.Surprises.cs`. Whispers reuse the Holiday Notes inbox (sender "North Pole News"), so phones show them with the existing pop-up and buzz. Everything a player gets at the end of a round is batched into one message, because the pop-up only shows the newest. "You're on the news" finds the player by the headline's avatar (unique per room). The surprises that change scores sit behind one Head Elf toggle (saved in `RoomState`). Gift: 40% chance after each game, 100–300 points to a random connected player in the bottom half. Side bets: open on the scores screen with 3+ players. The bet wins if your pick scores the most in the next game (ties count). Missions: 35% chance at a game's intro (never on the finale, never the Head Elf), last through that game and the next, and are judged on the Head Elf's phone. Bets and missions aren't saved across restarts.

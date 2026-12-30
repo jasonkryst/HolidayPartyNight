@@ -294,3 +294,13 @@
 .picks__list li { display: flex; align-items: center; gap: 0.5em; padding: 0.3em 0.9em; border-radius: 999px; background: rgb(0 0 0 / 0.25); font-size: 1.15em; }
 .picks__name { max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .picks__pts { color: var(--leaf); font-weight: 800; }
+
+/* ------------------------------------------------------------ extra screens (issue #10) */
+.tv__watching { align-self: center; padding: 0.3em 0.9em; border-radius: 999px; background: rgb(0 0 0 / 0.3); font-weight: 700; font-size: 0.9em; }
+.addscreen { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgb(0 0 0 / 0.6); }
+.addscreen__card { display: grid; justify-items: center; gap: 0.8em; max-width: min(34em, 92vw); padding: 1.6em 2em; border-radius: var(--radius-m); background: var(--pine-deep); color: var(--frost); text-align: center; box-shadow: 0 1em 3em rgb(0 0 0 / 0.5); }
+.addscreen__card h2 { margin: 0; font-family: var(--font-display); color: var(--gilt); }
+.addscreen__card p { margin: 0; }
+.addscreen__card [role='img'] { width: 11em !important; height: 11em !important; }
+.addscreen__card svg { width: 100%; height: 100%; display: block; }
+.addscreen__url { max-width: 100%; overflow-wrap: anywhere; font-size: 0.8em; padding: 0.4em 0.7em; border-radius: 0.4em; background: rgb(0 0 0 / 0.3); }

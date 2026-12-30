@@ -29,6 +29,8 @@
 
 **Ephemeral events for high-frequency data.** Drawing strokes and sound cues are not part of the snapshot. They go to the TV as `events` messages. The full drawing is still kept in the round state, and a TV that reconnects mid-drawing fetches it with `GetStrokes()`. The TV also re-fetches automatically if its stroke count disagrees with the snapshot's `strokeCount`.
 
+**Extra screens watch, they don't control.** A room has two secrets: the host token (the TV) and a separate watch token for up to three extra screens (`/watch/CODE#token`, from the TV's "Add a screen" button). A watch screen joins with `JoinAsWatcher`, sits in the TV's SignalR group so it gets the same host view and cues, and has its own role (`ClientRole.Watcher`). Every command checks for a player or the host, so a watch screen can't skip, pause or end anything. The token travels in the URL fragment, which browsers never send to the server.
+
 **Time is server time.** Every snapshot includes `serverNow`. Clients keep a smoothed clock offset (`lib/clock.ts`) and render countdowns against `phaseEndsAt`, so a phone with a wrong clock still shows the right timer.
 
 ## Room lifecycle

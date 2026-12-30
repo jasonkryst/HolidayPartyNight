@@ -13,7 +13,7 @@ A review of the whole app against the OWASP Top 10 (2021), plus a dependency aud
 
 ## Reviewed and fine
 
-- **A01 Broken Access Control.** All `/api/admin/*` routes except login need the admin cookie. Head Elf actions check the caller is the Head Elf. A player can only act as their own seat (the hub maps connection → player). The TV needs its 128-bit host token. Phones rejoin with a 128-bit token compared in constant time.
+- **A01 Broken Access Control.** All `/api/admin/*` routes except login need the admin cookie. Head Elf actions check the caller is the Head Elf. A player can only act as their own seat (the hub maps connection → player). The TV needs its 128-bit host token. Extra watch-only screens need a separate 128-bit watch token and can't send commands (see "Watch-only screens" below). Phones rejoin with a 128-bit token compared in constant time.
 - **A02 Cryptographic Failures.** Admin passwords and the host PIN use ASP.NET Core's PBKDF2 `PasswordHasher`. The admin cookie is `HttpOnly`, `SameSite=Strict`, and `Secure` over HTTPS. Data-protection keys persist on a volume. Tokens come from `RandomNumberGenerator`.
 - **A03 Injection.** There is no raw SQL (EF Core, parameterised everywhere). React escapes all user text (names, notes, clues, answers). The only `dangerouslySetInnerHTML` is the QR code SVG generated locally from the join URL. The admin TV preview accepts messages only from the same origin.
 - **A04 Insecure Design.** Input is bounded everywhere: names are 16 characters, notes 80 (with a cooldown), drawings capped in strokes and points, imports at most 2,000 items, SignalR messages at most 64 KB. Reactions are rate-limited.
@@ -110,3 +110,12 @@ Passwords were limited to 10 tries a minute per address, so someone with many ad
 ## One HSTS header (2026-12-28, #197)
 
 The app sends `Strict-Transport-Security: max-age=63072000` (2 years) on HTTPS, so every host has it whatever proxy is in front. **Turn off HSTS in Nginx Proxy Manager**, or browsers get two headers. It leaves out `includeSubDomains`, which would force HTTPS on a host's unrelated subdomains.
+
+## Watch-only screens (2026-12-29, #10)
+
+A second TV can show the party from a link on the main TV ("Add a screen").
+
+- **Its own secret.** Each room has a random 128-bit watch token, separate from the host token and compared in constant time. A shared watch link never gives control: the hub gives the screen the `Watcher` role, and every command needs a player or the host (`HostAdvance` checks for the host).
+- **Kept out of logs.** The link is `/watch/CODE#token`. Browsers never send the `#fragment` to the server, so the token doesn't reach proxy logs or `Referer` headers. The watch page saves it for the tab and then wipes it from the address bar. Only the main TV's join reply carries it; snapshots don't.
+- **Limited.** At most 3 extra screens per room, and wrong tokens count toward the per-address failed-join limit (20 a minute), the same as wrong host tokens.
+- **What's left:** anyone who has the link can watch until the party ends, so treat it like the room code. Starting a new party makes a new link. Watch tokens are saved in `room_snapshots` with the other seat tokens.

@@ -57,6 +57,7 @@ The [seasons foundation](docs/epics/00-seasons-foundation.md) made the engine ho
 - **🎲 Surprises** (Head Elf toggle, on by default): 🎁 Santa's Mystery Gift (a random bonus for someone in the bottom half), 🎯 side bets on who wins the next game (+150), and 🕵️ secret missions: a private dare the Head Elf judges (+300).
 - **📇 Your North Pole record:** each phone remembers its results across parties: wins, podiums, every game's average and best, how you compare with people you've partied with, and your recent parties. Open it from the lobby, the end screen or the home page, and delete it there too; the Hall of Fame shows the Elf legends.
 - **⏸️ Pause:** dinner, the doorbell, the big game? The Head Elf pauses the party and it picks up with the same time left on the clock. At a Watch Party, everyone can predict the final score at halftime for points at the final whistle.
+- **📺 A second screen:** party spread across two rooms? Press **Add a screen** on the TV and open the link on another TV or laptop. It shows everything the TV does, but it can't skip, pause or end the party (up to 3 extra screens).
 - **🛠️ Survives restarts:** if the server restarts or updates mid-party, the party comes back. Phones and the TV rejoin by themselves, and an interrupted game restarts from its intro.
 - **⚙️ Game rules and TV preview in the admin:** tune rounds and timers per game, and see how a question looks on the TV at 1080p to 4K before saving it.
 

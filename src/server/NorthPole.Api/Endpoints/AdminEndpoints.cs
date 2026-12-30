@@ -216,6 +216,7 @@ public static class AdminEndpoints
         {
             r.Code, stage = r.Stage.ToString().ToLowerInvariant(), r.CreatedAt, r.LastActivity, r.RoundIndex,
             hostConnected = r.HostConnections > 0,
+            watchScreens = r.WatchScreens,
             players = r.Players.Select(p => new { p.Name, p.Avatar, p.Score, p.Connected }),
         })));
 
