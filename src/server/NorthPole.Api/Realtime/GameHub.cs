@@ -7,7 +7,8 @@ namespace NorthPole.Api.Realtime;
 /// <summary>
 /// Real-time endpoint for the TV ("host") and phones ("players").
 /// Server → client messages: "state" (a full view snapshot), "events" (cues and drawing
-/// strokes, TV only) and "kicked". Client → server: the methods below.
+/// strokes, TV and watch screens only) and "kicked". Client → server: the methods below.
+/// Roles: the TV (host token), extra watch-only screens (watch token) and phones (players).
 /// </summary>
 public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, NorthPole.Api.Security.HubGuard guard, ILogger<GameHub> log) : Hub
 {
@@ -21,18 +22,44 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
     {
         if (!guard.JoinAllowed(Ip)) return new { ok = false, error = TooManyTries };
         var room = rooms.Find(code);
-        if (room is not null && !System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
-                System.Text.Encoding.UTF8.GetBytes(room.HostToken), System.Text.Encoding.UTF8.GetBytes(hostToken ?? "")))
-            room = null;
-        if (room is null)
+        if (room is null || !room.IsHostToken(hostToken))
         {
             guard.JoinFailed(Ip);
             return new { ok = false, error = "That party has ended. Start a new one!" };
         }
 
+        Release(registry.Get(Context.ConnectionId)); // joining again on one connection counts once
         registry.Set(Context.ConnectionId, new ClientInfo(room.Code, ClientRole.Host, null));
         room.HostConnections++;
         await Groups.AddToGroupAsync(Context.ConnectionId, HostGroup(room.Code));
+        // Only the TV learns the watch token, to show the "Add a screen" link.
+        return new { ok = true, view = room.HostView(), strokes = room.QueryRound("strokes"), watchToken = room.WatchToken };
+    }
+
+    /// <summary>
+    /// An extra screen (a second TV) that shows what the TV shows and controls nothing: it gets the host's
+    /// snapshots and cues, but every command checks for a player or the host, so it can't skip or end anything.
+    /// </summary>
+    public async Task<object> JoinAsWatcher(string code, string watchToken)
+    {
+        if (!guard.JoinAllowed(Ip)) return new { ok = false, error = TooManyTries };
+        var room = rooms.Find(code);
+        if (room is null || !room.IsWatchToken(watchToken))
+        {
+            guard.JoinFailed(Ip);
+            return new { ok = false, error = "That party has ended, or this screen's link is out of date." };
+        }
+
+        var previous = registry.Get(Context.ConnectionId);
+        if (previous is not { Role: ClientRole.Watcher } || previous.RoomCode != room.Code)
+        {
+            if (!room.TryAddWatchScreen())
+                return new { ok = false, error = $"This party already has {Room.MaxWatchScreens} extra screens." };
+            Release(previous);
+            registry.Set(Context.ConnectionId, new ClientInfo(room.Code, ClientRole.Watcher, null));
+        }
+        await Groups.AddToGroupAsync(Context.ConnectionId, HostGroup(room.Code));
+        log.LogInformation("A watch screen joined {Room}", room.Code);
         return new { ok = true, view = room.HostView(), strokes = room.QueryRound("strokes") };
     }
 
@@ -44,6 +71,7 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
         var result = room.Join(name, avatar, token);
         if (!result.Ok) return new { ok = false, error = result.Error };
         var player = result.Player!;
+        if (registry.Get(Context.ConnectionId) is { Role: not ClientRole.Player } previous) Release(previous); // a screen turned phone
         registry.Set(Context.ConnectionId, new ClientInfo(room.Code, ClientRole.Player, player.Id));
         log.LogInformation("{Name} joined {Room}", player.Name, room.Code);
         return new { ok = true, token = player.Token, playerId = player.Id, view = room.PlayerView(player.Id) };
@@ -184,14 +212,21 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
     public override Task OnDisconnectedAsync(Exception? exception)
     {
         guard.Forget(Context.ConnectionId);
-        var info = registry.Remove(Context.ConnectionId);
-        if (info is not null && rooms.Find(info.RoomCode) is { } room)
-        {
-            if (info.Role == ClientRole.Host) room.HostConnections = Math.Max(0, room.HostConnections - 1);
-            else if (info.PlayerId is { } pid && !registry.PlayerHasOtherConnections(pid, Context.ConnectionId))
-                room.SetConnected(pid, false);
-        }
+        Release(registry.Remove(Context.ConnectionId));
         return base.OnDisconnectedAsync(exception);
+    }
+
+    /// <summary>Undoes what a connection's role counted: the TV's connection, a watch screen's seat, a phone's presence.</summary>
+    private void Release(ClientInfo? info)
+    {
+        if (info is null || rooms.Find(info.RoomCode) is not { } room) return;
+        switch (info.Role)
+        {
+            case ClientRole.Host: room.HostConnections = Math.Max(0, room.HostConnections - 1); break;
+            case ClientRole.Watcher: room.RemoveWatchScreen(); break;
+            case ClientRole.Player when info.PlayerId is { } pid && !registry.PlayerHasOtherConnections(pid, Context.ConnectionId):
+                room.SetConnected(pid, false); break;
+        }
     }
 
     private (Room Room, Guid PlayerId)? Me()

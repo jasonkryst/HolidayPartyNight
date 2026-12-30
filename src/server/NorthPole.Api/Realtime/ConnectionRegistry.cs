@@ -2,7 +2,8 @@ using System.Collections.Concurrent;
 
 namespace NorthPole.Api.Realtime;
 
-public enum ClientRole { Host, Player }
+/// <summary>Host = the TV; Watcher = an extra screen that only watches; Player = a phone.</summary>
+public enum ClientRole { Host, Player, Watcher }
 
 public sealed record ClientInfo(string RoomCode, ClientRole Role, Guid? PlayerId);
 

@@ -73,3 +73,15 @@ export const savedHost = (): SavedHost | null => {
 }
 export const saveHost = (h: SavedHost | null) =>
   h ? sessionStorage.setItem('np.host', JSON.stringify(h)) : sessionStorage.removeItem('np.host')
+
+// A watch screen keeps its token for the session, so a refresh keeps watching after the link's #token is cleared.
+export interface SavedWatch { code: string; token: string }
+export const savedWatch = (code: string): SavedWatch | null => {
+  try {
+    const w = JSON.parse(sessionStorage.getItem('np.watch') ?? 'null') as SavedWatch | null
+    return w && w.code === code ? w : null
+  } catch { return null }
+}
+export const saveWatch = (w: SavedWatch | null) => {
+  try { if (w) sessionStorage.setItem('np.watch', JSON.stringify(w)); else sessionStorage.removeItem('np.watch') } catch { /* private mode: no refresh, still works */ }
+}

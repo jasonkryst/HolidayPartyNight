@@ -20,6 +20,10 @@ interface Props {
   query: <T>(what: string) => Promise<T | undefined>
   onNext: () => void
   onLeave: () => void
+  /** A watch-only extra screen: no keyboard advance, no "New party", no analytics. */
+  readOnly?: boolean
+  /** The main TV's link for extra screens; shown behind "Add a screen". */
+  watchUrl?: string | null
 }
 
 /** The TV's text size at a 1920×1080 window, which every fixed pixel size on the TV was designed for. */
@@ -50,7 +54,7 @@ const SPOTLIGHT_MS = 4000
 const SPOTLIGHT_PER_BREAK = 4
 
 /** Everything the TV shows. A pure function of the latest host snapshot. */
-export function HostStage({ view, query, onNext, onLeave }: Props) {
+export function HostStage({ view, query, onNext, onLeave, readOnly = false, watchUrl }: Props) {
   const ui = view.game ? GAMES[view.game.id] : undefined
 
   const paused = !!view.paused
@@ -65,23 +69,25 @@ export function HostStage({ view, query, onNext, onLeave }: Props) {
     if (view.stage === 'finished' && finaleSong) return playSong(finaleSong, 3)
   }, [view.stage, finaleSong])
 
-  // Analytics (only the TV reports, so each event counts once per party). No names or codes.
+  // Analytics (only the main TV reports, so each event counts once per party). No names or codes.
   const players = view.players.length
   useEffect(() => {
+    if (readOnly) return
     if (view.stage === 'roundintro' && view.game) track('game_started', { game_id: view.game.id, round: view.roundIndex + 1, players })
     if (view.stage === 'finished') track('party_finished', { games: view.roundIndex + 1, players })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per stage change, not per player count
   }, [view.stage, view.roundIndex])
 
-  // Keyboard / TV-remote: Enter or → advances.
+  // Keyboard / TV-remote: Enter or → advances (on the main TV only).
   useEffect(() => {
+    if (readOnly) return
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return
       if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'MediaPlayPause') onNext()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onNext])
+  }, [onNext, readOnly])
 
   const answered: string[] = useMemo(() => answeredIds(view), [view])
   const root = useTvScale()
@@ -110,7 +116,7 @@ export function HostStage({ view, query, onNext, onLeave }: Props) {
         </div>
       </main>
       <NewsTicker view={view} hidden={!tickerVisible(view)} />
-      <TvFooter view={view} onLeave={onLeave} />
+      <TvFooter view={view} onLeave={onLeave} readOnly={readOnly} watchUrl={watchUrl} />
     </div>
   )
 }
@@ -306,8 +312,9 @@ function PodiumSteps({ view }: { view: HostView }) {
   )
 }
 
-function TvFooter({ view, onLeave }: { view: HostView; onLeave: () => void }) {
+function TvFooter({ view, onLeave, readOnly, watchUrl }: { view: HostView; onLeave: () => void; readOnly: boolean; watchUrl?: string | null }) {
   const [music, setMusic] = useState(musicEnabled())
+  const [adding, setAdding] = useState(false)
   const [full, setFull] = useState(!!document.fullscreenElement)
   useEffect(() => {
     const f = () => setFull(!!document.fullscreenElement)
@@ -324,10 +331,44 @@ function TvFooter({ view, onLeave }: { view: HostView; onLeave: () => void }) {
         <button className="key key--ghost key--small" onClick={() => full ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {})}>
           {full ? 'Exit full screen' : 'Full screen'}
         </button>
-        <button className="key key--ghost key--small" onClick={() => { if (confirm('End this party on the TV? Everyone will need a new code.')) onLeave() }}>
-          New party
-        </button>
+        {readOnly && <span className="tv__watching">📺 Watch-only screen</span>}
+        {!readOnly && watchUrl && (
+          <button className="key key--ghost key--small" onClick={() => setAdding(true)}>Add a screen</button>
+        )}
+        {!readOnly && (
+          <button className="key key--ghost key--small" onClick={() => { if (confirm('End this party on the TV? Everyone will need a new code.')) onLeave() }}>
+            New party
+          </button>
+        )}
       </span>
+      {adding && watchUrl && <AddScreen url={watchUrl} onClose={() => setAdding(false)} />}
     </footer>
+  )
+}
+
+/**
+ * The link for a second TV: it shows the party and controls nothing. Kept behind a button, not on the
+ * lobby, so it isn't on screen for everyone (phones only need the room code).
+ */
+function AddScreen({ url, onClose }: { url: string; onClose: () => void }) {
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    close.current?.focus()
+    // Capture phase, so Enter/→ here closes the panel instead of advancing the party.
+    const onKey = (e: KeyboardEvent) => { if (['Escape', 'Enter', 'ArrowRight'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); onClose() } }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+  return (
+    <div className="addscreen" role="dialog" aria-modal="true" aria-labelledby="addscreen-title" onClick={onClose}>
+      <div className="addscreen__card" onClick={(e) => e.stopPropagation()}>
+        <h2 id="addscreen-title">Add another screen</h2>
+        <p>Open this link on a second TV or laptop. It shows the party, but it can't skip, pause or end anything.</p>
+        <QrCode text={url} size={220} label="QR code for a watch-only screen" />
+        <code className="addscreen__url">{url}</code>
+        <p className="muted">Keep this link for screens you trust. Starting a new party makes a new one.</p>
+        <button ref={close} className="key key--gilt" onClick={onClose}>Done</button>
+      </div>
+    </div>
   )
 }

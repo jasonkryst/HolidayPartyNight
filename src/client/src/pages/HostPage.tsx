@@ -1,18 +1,14 @@
 import type { HubConnection } from '@microsoft/signalr'
 import { track } from '../lib/analytics'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ReactionLayer } from '../components/Reactions'
-import { ConnectionPill } from '../components/ConnectionPill'
+import { useCallback, useEffect, useState } from 'react'
 import { Backdrop } from '../components/Backdrop'
-import { HostStage } from '../host/HostStage'
+import { TvLive, type TvReply } from '../host/TvLive'
 import { api } from '../lib/api'
 import { registerAvatars } from '../lib/avatars'
-import { emit } from '../lib/bus'
-import { useRoomHub, type JoinReply } from '../lib/hub'
-import { playCue, unlockAudio } from '../lib/sound'
+import { unlockAudio } from '../lib/sound'
 import { saveHost, savedHost, type SavedHost } from '../lib/storage'
-import type { AppConfig, HostView, RoomEvent } from '../lib/types'
-import { setEdition, useEdition, useWords } from '../lib/edition'
+import type { AppConfig } from '../lib/types'
+import { setEdition, useWords } from '../lib/edition'
 
 /** /host — the TV. Start a party (with PIN if required), then show the stage. */
 export function HostPage() {
@@ -74,48 +70,14 @@ function HostGate({ message, onCreated }: { message: string | null; onCreated: (
 }
 
 function HostLive({ host, onGone }: { host: SavedHost; onGone: (msg: string) => void }) {
-  const [needsTap, setNeedsTap] = useState(true)
+  const [watchToken, setWatchToken] = useState<string | null>(null)
   const join = useCallback(async (conn: HubConnection) => {
-    const reply = await conn.invoke<JoinReply<HostView> & { strokes?: unknown }>('JoinAsHost', host.code, host.hostToken)
+    const reply = await conn.invoke<TvReply>('JoinAsHost', host.code, host.hostToken)
     if (!reply.ok) onGone(reply.error ?? 'That party has ended.')
-    else if (reply.strokes) emit('draw:replace', reply.strokes)
+    else if (typeof reply.watchToken === 'string') setWatchToken(reply.watchToken)
     return reply
   }, [host.code, host.hostToken, onGone])
-
-  const onEvents = useCallback((events: RoomEvent[]) => {
-    for (const e of events) {
-      if (e.name === 'cue') playCue(String(e.payload))
-      else emit(e.name, e.payload)
-    }
-  }, [])
-
-  const { view, status, invoke, send } = useRoomHub<HostView>({ enabled: true, key: host.code, join, onEvents })
-  const edition = useEdition(view?.edition)
-  const w = useWords()
-  const query = useCallback(<T,>(what: string) => what === 'strokes' ? invoke<T>('GetStrokes') : Promise.resolve(undefined), [invoke])
-
-  // After a TV refresh the browser blocks audio until someone clicks once.
-  useEffect(() => {
-    const unlock = () => { unlockAudio(); setNeedsTap(false) }
-    window.addEventListener('pointerdown', unlock, { once: true })
-    window.addEventListener('keydown', unlock, { once: true })
-    return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock) }
-  }, [])
-
-  // Chime when someone new hangs their ornament.
-  const count = view?.players.length ?? 0
-  const lastCount = useRef(count)
-  useEffect(() => { if (count > lastCount.current) playCue('join'); lastCount.current = count }, [count])
-
-  return (
-    <>
-      <Backdrop />
-      {view && edition
-        ? <HostStage view={view} query={query} onNext={() => send('HostAdvance')} onLeave={() => onGone('Party closed. Start a new one any time!')} />
-        : <div className="hostgate"><div className="hostgate__card"><h1>{w('tvLoading')}</h1></div></div>}
-      {needsTap && view && <div className="conn" style={{ background: 'var(--pine-deep)' }}>Click anywhere to turn on sound</div>}
-      <ReactionLayer />
-      <ConnectionPill status={status} />
-    </>
-  )
+  // The token rides in the #fragment: browsers never send it to the server, so it stays out of logs and Referer headers.
+  const watchUrl = watchToken ? `${window.location.origin}/watch/${host.code}#${watchToken}` : null
+  return <TvLive code={host.code} join={join} watchUrl={watchUrl} onLeave={() => onGone('Party closed. Start a new one any time!')} />
 }

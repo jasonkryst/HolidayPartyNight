@@ -9,6 +9,8 @@ public sealed record RoomState
 {
     public required string Code { get; init; }
     public required string HostToken { get; init; }
+    /// <summary>The extra screens' token. Older saves lack it: the restored room makes a new one.</summary>
+    public string? WatchToken { get; init; }
     public required Guid GameId { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
     public required RoomStage Stage { get; init; }

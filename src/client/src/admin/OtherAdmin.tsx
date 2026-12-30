@@ -3,7 +3,7 @@ import { api } from '../lib/api'
 import { TwoStep } from './TwoStep'
 
 export function RoomsAdmin() {
-  const [rooms, setRooms] = useState<{ code: string; stage: string; createdAt: string; hostConnected: boolean; players: { name: string; score: number; connected: boolean }[] }[]>([])
+  const [rooms, setRooms] = useState<{ code: string; stage: string; createdAt: string; hostConnected: boolean; watchScreens?: number; players: { name: string; score: number; connected: boolean }[] }[]>([])
   useEffect(() => {
     const load = () => api<typeof rooms>('/api/admin/rooms').then(setRooms).catch(() => {})
     void load()
@@ -21,7 +21,7 @@ export function RoomsAdmin() {
             <tr key={r.code}>
               <td><code>{r.code}</code></td>
               <td>{r.stage}</td>
-              <td>{r.hostConnected ? 'Connected' : 'Away'}</td>
+              <td>{r.hostConnected ? 'Connected' : 'Away'}{r.watchScreens ? ` (+${r.watchScreens} watch screen${r.watchScreens === 1 ? '' : 's'})` : ''}</td>
               <td>{r.players.map((p) => `${p.name} (${p.score})${p.connected ? '' : ' – away'}`).join(', ') || '—'}</td>
             </tr>
           ))}

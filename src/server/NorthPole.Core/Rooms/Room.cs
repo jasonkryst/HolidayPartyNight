@@ -53,6 +53,7 @@ public sealed partial class Room
     {
         Code = code;
         HostToken = NewToken();
+        WatchToken = NewToken();
         _catalog = catalog;
         _wall = clock;
         _clock = new PausableClock(clock);
@@ -69,6 +70,42 @@ public sealed partial class Room
 
     public string Code { get; }
     public string HostToken { get; private set; }
+    /// <summary>
+    /// Lets an extra screen (a second TV) show the party without controlling it. Separate from
+    /// <see cref="HostToken"/> so sharing a watch link never hands over the party.
+    /// </summary>
+    public string WatchToken { get; private set; }
+    /// <summary>Most extra screens at once, beside the TV itself.</summary>
+    public const int MaxWatchScreens = 3;
+    private int _watchScreens;
+    /// <summary>Extra screens connected now.</summary>
+    public int WatchScreens { get { lock (_sync) return _watchScreens; } }
+
+    /// <summary>Takes a seat for an extra screen; false when <see cref="MaxWatchScreens"/> are already watching.</summary>
+    public bool TryAddWatchScreen()
+    {
+        lock (_sync)
+        {
+            if (_watchScreens >= MaxWatchScreens) return false;
+            _watchScreens++;
+            return true;
+        }
+    }
+
+    /// <summary>An extra screen left (never goes below zero).</summary>
+    public void RemoveWatchScreen()
+    {
+        lock (_sync) _watchScreens = Math.Max(0, _watchScreens - 1);
+    }
+
+    /// <summary>True when <paramref name="given"/> is this room's host token (constant-time).</summary>
+    public bool IsHostToken(string? given) => SameToken(HostToken, given);
+
+    /// <summary>True when <paramref name="given"/> is this room's watch token (constant-time).</summary>
+    public bool IsWatchToken(string? given) => SameToken(WatchToken, given);
+
+    private static bool SameToken(string expected, string? given) =>
+        CryptographicOperations.FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(expected), System.Text.Encoding.UTF8.GetBytes(given ?? ""));
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset LastActivity { get; private set; }
     /// <summary>Identifies one play-through; "play again" starts a new one in the same room.</summary>
@@ -838,6 +875,7 @@ public sealed partial class Room
             {
                 Code = Code,
                 HostToken = HostToken,
+                WatchToken = WatchToken,
                 GameId = GameId,
                 CreatedAt = CreatedAt,
                 Stage = midRound ? RoomStage.RoundIntro : Stage,
@@ -874,6 +912,7 @@ public sealed partial class Room
         lock (room._sync)
         {
             room.HostToken = state.HostToken;
+            if (!string.IsNullOrEmpty(state.WatchToken)) room.WatchToken = state.WatchToken; // older saves keep the new one
             room.GameId = state.GameId;
             room.CreatedAt = state.CreatedAt;
             room.Pace = state.Pace;
