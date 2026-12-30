@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.24.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.23.0...v1.24.0) (2026-12-30)
+
+
+### Features
+
+* **tv:** watch-only second screen from an "Add a screen" link ([#218](https://github.com/jasonkryst/HolidayPartyNight/issues/218)) ([55380b2](https://github.com/jasonkryst/HolidayPartyNight/commit/55380b24b925612db7db657c8704912462990b38))
+
 ## [1.23.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.22.1...v1.23.0) (2026-12-30)
 
 
