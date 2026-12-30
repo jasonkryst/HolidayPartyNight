@@ -55,7 +55,7 @@ Chimney Drop, Secret Santa, Gift Auction (unless re-themed as a "basket auction"
 7. Paint the Egg mask for the drawing canvas (S)
 8. Who's Hatching? game, with cracking artwork in SVG (M)
 9. Content packs for the re-skinned games (M)
-10. Daytime mode: a lighter TV background option for bright rooms (S)
+10. ~~Daytime mode: a lighter TV background option for bright rooms (S)~~ Done (#132): Auto by the TV's clock, with Day/Evening override.
 11. Playtest with the family's kids; adjust timers for younger players (S)
 
 ## Acceptance

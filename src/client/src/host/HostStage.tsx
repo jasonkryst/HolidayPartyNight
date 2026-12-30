@@ -14,6 +14,7 @@ import { useCountdown } from '../lib/clock'
 import { musicEnabled, playCue, playSong, setMusicLevel, startMusic, stopMusic } from '../lib/sound'
 import type { HostPlayer, HostView, Shoutout } from '../lib/types'
 import { useEdition, useWords } from '../lib/edition'
+import type { DaylightMode } from '../lib/daylight'
 
 interface Props {
   view: HostView
@@ -24,7 +25,12 @@ interface Props {
   readOnly?: boolean
   /** The main TV's link for extra screens; shown behind "Add a screen". */
   watchUrl?: string | null
+  /** Daytime mode (light background) on this screen and its Auto/Day/Evening button. Any screen may change its own. */
+  daylight?: Daylight
 }
+
+interface Daylight { mode: DaylightMode; light: boolean; cycle: () => void }
+const DAYLIGHT_LABEL: Record<DaylightMode, string> = { auto: '🌗 Auto', day: '☀️ Day', night: '🌙 Evening' }
 
 /** The TV's text size at a 1920×1080 window, which every fixed pixel size on the TV was designed for. */
 const DESIGN_FONT_PX = 24.9
@@ -54,7 +60,7 @@ const SPOTLIGHT_MS = 4000
 const SPOTLIGHT_PER_BREAK = 4
 
 /** Everything the TV shows. A pure function of the latest host snapshot. */
-export function HostStage({ view, query, onNext, onLeave, readOnly = false, watchUrl }: Props) {
+export function HostStage({ view, query, onNext, onLeave, readOnly = false, watchUrl, daylight }: Props) {
   const ui = view.game ? GAMES[view.game.id] : undefined
 
   const paused = !!view.paused
@@ -116,7 +122,7 @@ export function HostStage({ view, query, onNext, onLeave, readOnly = false, watc
         </div>
       </main>
       <NewsTicker view={view} hidden={!tickerVisible(view)} />
-      <TvFooter view={view} onLeave={onLeave} readOnly={readOnly} watchUrl={watchUrl} />
+      <TvFooter view={view} onLeave={onLeave} readOnly={readOnly} watchUrl={watchUrl} daylight={daylight} />
     </div>
   )
 }
@@ -312,7 +318,7 @@ function PodiumSteps({ view }: { view: HostView }) {
   )
 }
 
-function TvFooter({ view, onLeave, readOnly, watchUrl }: { view: HostView; onLeave: () => void; readOnly: boolean; watchUrl?: string | null }) {
+function TvFooter({ view, onLeave, readOnly, watchUrl, daylight }: { view: HostView; onLeave: () => void; readOnly: boolean; watchUrl?: string | null; daylight?: Daylight }) {
   const [music, setMusic] = useState(musicEnabled())
   const [adding, setAdding] = useState(false)
   const [full, setFull] = useState(!!document.fullscreenElement)
@@ -331,6 +337,17 @@ function TvFooter({ view, onLeave, readOnly, watchUrl }: { view: HostView; onLea
         <button className="key key--ghost key--small" onClick={() => full ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {})}>
           {full ? 'Exit full screen' : 'Full screen'}
         </button>
+        {daylight && (
+          <button
+            className="key key--ghost key--small tv__daylight"
+            data-mode={daylight.mode}
+            aria-label={`Screen brightness: ${daylight.mode === 'auto' ? `Auto (${daylight.light ? 'day' : 'evening'} now)` : daylight.mode === 'day' ? 'Day' : 'Evening'}. Change`}
+            title="Auto follows this screen's clock: light from 7am to 6pm"
+            onClick={daylight.cycle}
+          >
+            {DAYLIGHT_LABEL[daylight.mode]}
+          </button>
+        )}
         {readOnly && <span className="tv__watching">📺 Watch-only screen</span>}
         {!readOnly && watchUrl && (
           <button className="key key--ghost key--small" onClick={() => setAdding(true)}>Add a screen</button>
