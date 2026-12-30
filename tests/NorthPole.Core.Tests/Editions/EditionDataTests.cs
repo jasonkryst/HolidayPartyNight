@@ -173,4 +173,24 @@ public class EditionDataTests
         Assert.Equal("Trivia quiz", EditionCatalog.Shared.Get("party-night").Skin(quiz).Kind.Name);
         Assert.Equal("Quick Quiz", EditionCatalog.Shared.Get("party-night").Skin(quiz).Name);
     }
+
+    [Fact]
+    public void The_bluffing_game_is_Tinsel_Tales_at_Christmas_and_Bluff_Buffet_at_Party_Night()
+    {
+        var game = GameCatalog.CreateDefault().Info(NorthPole.Core.Games.FibbingElves.FibbingElvesGame.GameId);
+        Assert.Equal("fibbing-elves", game.Id); // the id stays, so saved parties and settings still match
+        Assert.Equal("Tinsel Tales", EditionCatalog.Shared.Get("christmas").Skin(game).Name);
+        Assert.Equal("Bluff Buffet", EditionCatalog.Shared.Get("party-night").Skin(game).Name);
+    }
+
+    [Theory]
+    [InlineData("christmas")]
+    [InlineData("party-night")]
+    public void No_game_is_named_after_its_old_fibbing_name(string edition)
+    {
+        // #203: the old name sat too close to a well-known party game.
+        var e = EditionCatalog.Shared.Get(edition);
+        foreach (var g in GameCatalog.CreateDefault().All.Select(e.Skin))
+            Assert.DoesNotContain("fib", g.Name, StringComparison.OrdinalIgnoreCase);
+    }
 }

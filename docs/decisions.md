@@ -15,17 +15,17 @@ Calls made while building overnight (Dec 24–25, 2026) while the owner was asle
 - **Rooms in memory.** Restarting mid-party ends it, but all history is in Postgres. That's acceptable for a family event and keeps the engine simple.
 - **Head Elf = earliest-joined connected player.** The role passes automatically if their phone dies, so no one person's battery can stall the party. The TV can also advance with Enter or →.
 - **Late joiners spectate until the next game**, rather than joining a question half-way through.
-- **Everyone may change their vote or answer until time runs out** in voting and typing games, except where speed is the point (quiz) or where it would leak information (Fibbing Elves picks).
+- **Everyone may change their vote or answer until time runs out** in voting and typing games, except where speed is the point (quiz) or where it would leak information (Tinsel Tales picks).
 
 ## The games (creative license)
-Seven games were built, aiming for variety in *how* you play: speed (Reindeer Quiz), social voting (Naughty or Nice), bluffing (Fibbing Elves), physical mashing (Snowball Showdown), mind-matching (Merry Minds), drawing (Sketchy Santa) and estimation (Cocoa Estimates).
+Seven games were built, aiming for variety in *how* you play: speed (Reindeer Quiz), social voting (Naughty or Nice), bluffing (Tinsel Tales, first called Fibbing Elves), physical mashing (Snowball Showdown), mind-matching (Merry Minds), drawing (Sketchy Santa) and estimation (Cocoa Estimates).
 
 - **Snowball Showdown's sun.** A pure tap race is fun for 15 seconds. The "freeze when the sun comes out" twist adds attention and laughter. Heat 1 has no sun so people learn the controls first. Taps are rate-limited to a human ceiling (about 15/s) to stop auto-clickers.
 - **Sketchy Santa** picks up to 4 artists per game (not everyone), so a 10-player party isn't dominated by one game. Artists choose between two prompts. Wrong guesses scroll on the TV because it's funny, while "close" guesses stay private so they don't give away the answer.
 - **Naughty or Nice:** you can't vote for yourself (unless fewer than 3 people play). Points go for matching the majority, plus a small bonus for whoever is "on the list".
-- **Fibbing Elves** rejects fibs that are too close to the truth and pads the options with "house fibs" so there are always at least 4 to choose from.
+- **Tinsel Tales** rejects fibs that are too close to the truth and pads the options with "house fibs" so there are always at least 4 to choose from.
 - **Typed answers are matched forgivingly** (accents, case, "the", plurals, small typos scaled to word length), because players are 10 to 80 years old on phone keyboards.
-- **Content is aimed at age 10+** and fact-checked as well as possible. Fibbing Elves and Cocoa Estimates depend on true facts, so only well-documented ones were used.
+- **Content is aimed at age 10+** and fact-checked as well as possible. Tinsel Tales and Cocoa Estimates depend on true facts, so only well-documented ones were used.
 
 ## Added on Christmas morning (owner's request: "more games, more interactivity")
 - **Sleigh Sort, Chimney Drop and Secret Santa** add three new ways to play: ordering, timing and social deduction.
@@ -90,6 +90,11 @@ Seven games were built, aiming for variety in *how* you play: speed (Reindeer Qu
 - **A link behind a button, not on the lobby.** "Add a screen" opens a panel with a QR code and the link. Phones never need it, so it stays off the screen everyone sees.
 - **Up to 3 extra screens** per party: plenty for a home, and it bounds the fan-out.
 - **No sound tricks:** a watch screen plays the same cues and music as the TV (another room may want them); it has its own Music button.
+
+## Tinsel Tales (Dec 30, 2026, issue #203)
+- **Fibbing Elves is now Tinsel Tales** 📖 in the Christmas edition. The old name, and "fib" in names generally, sat too close to a well-known party game. Party Night keeps **Bluff Buffet**, and the planned editions use Bunny Tales, Ghost Stories and Turkey Tales.
+- **The game id stays `fibbing-elves`.** Saved rounds, records, admin content and game settings are all keyed by id, and names are looked up when shown, so past parties show the new name with no data migration. A test fails if any game's name contains "fib" again.
+- The way it plays is unchanged here; a distinct twist is tracked in #252.
 
 ## Out of scope for now
 Moderation of typed answers, multiple app instances. These are filed as GitHub issues for later.
