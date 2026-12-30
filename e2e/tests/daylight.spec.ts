@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { joinPhone, playOnly, resizeTv, startParty, TV_SIZES } from './support'
+import { address, joinPhone, playOnly, resizeTv, startParty, TV_SIZES } from './support'
 
 // Daytime mode (#132): a light TV background whose text passes WCAG AA contrast.
 
@@ -20,6 +20,12 @@ async function contrastProblems(page: Page): Promise<string[]> {
   return result.violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(' ')} ${n.html.slice(0, 80)}: ${n.failureSummary?.split('\n').pop()?.trim()}`))
 }
 
+/**
+ * Each test's TV gets its own client address: these tests reload the TV and start parties many times,
+ * which would run into the per-address rate limits shared with the other specs.
+ */
+let nextAddress = 100
+const ownAddress = async (tv: Page) => tv.context().setExtraHTTPHeaders({ 'X-Forwarded-For': address(nextAddress++) })
 const modeButton = (tv: Page) => tv.getByRole('button', { name: /Screen brightness/ })
 /** A time on the TV's own clock (its time zone is America/Chicago, see startParty). */
 const at = (hhmm: string) => new Date(`2026-12-30T${hhmm}:00-06:00`)
@@ -46,7 +52,7 @@ async function reloadTv(tv: Page) {
 }
 
 test('Auto follows the screen\'s clock; Day and Evening override it and are remembered on that TV only', async ({ browser }) => {
-  const party = await startParty(browser, (tv) => tv.clock.setFixedTime(at('21:00')))
+  const party = await startParty(browser, async (tv) => { await ownAddress(tv); await tv.clock.setFixedTime(at('21:00')) })
   try {
     const { tv } = party
     const html = tv.locator('html')
@@ -103,7 +109,7 @@ test('Auto follows the screen\'s clock; Day and Evening override it and are reme
 })
 
 test('Auto turns the screen to evening by itself as 6 pm passes', async ({ browser }) => {
-  const party = await startParty(browser, (tv) => tv.clock.install({ time: at('17:59') }))
+  const party = await startParty(browser, async (tv) => { await ownAddress(tv); await tv.clock.install({ time: at('17:59') }) })
   try {
     const html = party.tv.locator('html')
     await expect(html).toHaveAttribute('data-daylight', 'on')
@@ -116,6 +122,7 @@ test('Auto turns the screen to evening by itself as 6 pm passes', async ({ brows
 
 test('a saved setting that isn\'t Day or Evening counts as Auto', async ({ browser }) => {
   const party = await startParty(browser, async (tv) => {
+    await ownAddress(tv)
     await tv.clock.setFixedTime(at('10:00'))
     await tv.addInitScript(() => localStorage.setItem('np.tv.daylight', '<b>on</b>'))
   })
@@ -129,7 +136,7 @@ test('a saved setting that isn\'t Day or Evening counts as Auto', async ({ brows
 
 test('the contrast check catches light text on the daytime background', async ({ browser }) => {
   // Negative control: proves the AA check below would fail if a colour were wrong.
-  const party = await startParty(browser)
+  const party = await startParty(browser, ownAddress)
   try {
     await setMode(party.tv, 'day')
     await party.tv.addStyleTag({ content: '.lobby__title { color: #f4f0e6 !important; }' })
@@ -142,7 +149,7 @@ test('the contrast check catches light text on the daytime background', async ({
 for (const edition of ['Christmas', 'Party Night']) {
   test(`daytime ${edition}: every game's TV screen passes AA contrast`, async ({ browser }) => {
     test.setTimeout(300_000)
-    const party = await startParty(browser)
+    const party = await startParty(browser, ownAddress)
     try {
       const { tv } = party
       await setMode(tv, 'day')
