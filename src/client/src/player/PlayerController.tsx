@@ -60,6 +60,9 @@ export function PlayerController({ view, act, command, onLeave, react, sendNote 
         <div className="live" hidden={!!view.paused}>
         {view.stage !== 'lobby' && view.stage !== 'playing' && <MissionCard view={view} />}
         {view.stage !== 'lobby' && view.stage !== 'playing' && <JudgeCard view={view} run={run} />}
+        {view.stage === 'lobby' && view.champion?.id === view.you.id && (
+          <p className="champion-card"><span aria-hidden="true">🏆</span> You're the defending champion from {view.champion.since}. Hold on to your title!</p>
+        )}
         {view.stage === 'lobby' && (view.you.isHeadElf
           ? <HeadElfLobby view={view} run={run} command={command} />
           : <WaitingLobby view={view} onLeave={onLeave} />)}

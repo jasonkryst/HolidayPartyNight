@@ -34,6 +34,8 @@ public sealed record RoomState
     public List<Guid> UsedContent { get; init; } = [];
     /// <summary>The guest of honor's player id, if there is one.</summary>
     public Guid? Guest { get; init; }
+    /// <summary>Past winners found for this party (the defending champion), one per edition.</summary>
+    public List<Champion> Champions { get; init; } = [];
     public List<ShoutoutState> Spotlight { get; init; } = [];
     /// <summary>The Reunion host's family facts, and who wrote them.</summary>
     public List<Games.FamilyTree.FamilyFact> FamilyFacts { get; init; } = [];

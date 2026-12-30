@@ -806,6 +806,7 @@ public sealed partial class Room
             news = _news.Select(n => new { id = n.Id, kind = n.Kind, text = n.Text, avatar = n.Avatar }),
             awards = AwardsView(),
             guestId = Guest?.Id,
+            champion = ChampionView(),
             spotlight = SpotlightView(),
             paused = PausedView(),
             predictions = PredictionsView(null),
@@ -850,6 +851,7 @@ public sealed partial class Room
             inbox = _inbox.TryGetValue(p.Id, out var inbox) ? inbox.Select(n => new { id = n.Id, from = n.From, text = n.Text, toAll = n.ToAll }) : null,
             awards = AwardsView(),
             guestId = Guest?.Id,
+            champion = ChampionView(),
             paused = PausedView(),
             predictions = PredictionsView(p),
             canPredict = isHeadElf && _clock.Stopped && _pool is null && Occasion is { Predictions: true },
@@ -895,6 +897,7 @@ public sealed partial class Room
                 Tally = tally.SelectMany(kv => kv.Value.Select(r => new TallyState(kv.Key, r.Key, r.Value.Count, r.Value.Points))).ToList(),
                 UsedContent = _usedContent.ToList(),
                 Guest = Guest?.Id,
+                Champions = _champions.Values.ToList(),
                 FamilyFacts = _facts.ToList(),
                 FactsAuthor = _factsAuthor,
                 Paused = _clock.Stopped,
@@ -931,6 +934,7 @@ public sealed partial class Room
                     Score = p.Score, JoinedAt = p.JoinedAt, ProfileId = p.ProfileId, Connected = false,
                 });
             room._guestId = state.Guest;
+            foreach (var c in state.Champions) room._champions[c.Edition] = c;
             room._facts = state.FamilyFacts.Take(MaxFacts).ToList();
             room._factsAuthor = state.FactsAuthor;
             room.RestorePredictions(state.Predictions);
