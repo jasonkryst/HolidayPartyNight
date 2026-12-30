@@ -32,7 +32,7 @@
 ### Re-skinned (season content only)
 - **Reindeer Quiz → Bunny Brain Quiz**: spring and Easter trivia (traditions around the world, animal facts, chocolate stats).
 - **Naughty or Nice → Good Egg / Bad Egg**: superlatives.
-- **Fibbing Elves → Fibbing Bunnies**
+- **Tinsel Tales → Bunny Tales**
 - **Cocoa Estimates → Jellybean Jar**: estimating.
 - **Shelf Shuffle → Basket Shuffle**: memory, with spring emoji.
 - **Merry Minds**, **Odd Elf Out → Odd Egg Out**, **Sleigh Sort → Egg Sort**: content swaps.
@@ -41,7 +41,7 @@
 Chimney Drop, Secret Santa, Gift Auction (unless re-themed as a "basket auction" later) and Snowball Showdown (sun-melting doesn't make sense in spring, though "Puddle Jumping" could re-skin it).
 
 ## Content to write (about 1 day)
-- About 60 quiz questions, 40 superlatives, 40 Fibbing prompts, 25 estimation items, 40 ticker facts and 25 interviews.
+- About 60 quiz questions, 40 superlatives, 40 Bunny Tales prompts, 25 estimation items, 40 ticker facts and 25 interviews.
 - Interviews: only public-domain sources (Peter Rabbit, published in 1902, is public domain) or original jokes. **No** trademarked characters (no Peeps, Cadbury or modern cartoon bunnies).
 - Family-friendly, and religious-neutral by default. An optional "Easter story" quiz pack an admin can switch on.
 

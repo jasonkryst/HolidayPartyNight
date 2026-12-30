@@ -57,7 +57,7 @@ Every Christmas game with a neutral version comes along. These are re-skins: sam
 |---|---|---|---|
 | Reindeer Quiz | **Quick Quiz** ⚡ | Speedy multiple choice | General knowledge, emoji puzzles ("🍕🗼" = Pisa) |
 | Naughty or Nice | **Most Likely To…** 🙋 | Vote for someone in the room | The classic, with Family and After Dark tags |
-| Fibbing Elves | **Bluff Buffet** 🤥 | Write a fake answer, find the truth | Strange-but-true facts, any topic |
+| Tinsel Tales | **Bluff Buffet** 🤥 | Write a fake answer, find the truth | Strange-but-true facts, any topic |
 | Snowball Showdown | **Balloon Blowout** 🎈 | Tap to inflate, stop when the warning light comes on | The sun becomes a "pop alarm" |
 | Merry Minds | **Mind Meld** 🧠 | Match the crowd | "Name a pizza topping" |
 | Sketchy Santa | **Sketch It** ✏️ | One draws, the room guesses | Broad, kid-safe word lists |

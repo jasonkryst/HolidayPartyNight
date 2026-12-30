@@ -21,7 +21,7 @@ The [seasons foundation](docs/epics/00-seasons-foundation.md) made the engine ho
 |---|---|---|
 | 🦌 | **Reindeer Quiz** | Speedy multiple choice, including emoji puzzles like "🔔🔔🔔🛷". Faster correct answers score more. |
 | 📜 | **Naughty or Nice** | "Most likely to sneak a cookie meant for Santa…" Vote for someone in the room, and score by voting with the crowd. |
-| 🤥 | **Fibbing Elves** | A strange-but-true holiday fact with a word missing. Write a fake answer, then find the truth. You score for every elf you fool. |
+| 📖 | **Tinsel Tales** | A strange-but-true holiday fact with a word missing. Write a fake answer, then find the truth. You score for every elf you fool. |
 | ⛄ | **Snowball Showdown** | Tap as fast as you can to roll a giant snowman, but stop when the sun comes out or your snow melts. |
 | 🧠 | **Merry Minds** | "Name a Christmas cookie." Match what everyone else says. Lonely answers score nothing. |
 | 🎨 | **Sketchy Santa** | One player draws on their phone, the drawing appears live on the TV, and everyone else races to guess. |

@@ -34,7 +34,7 @@
 - **Reindeer Quiz → Pilgrim Pop Quiz**: harvest and food trivia, history checked for accuracy, and football trivia.
 - **Naughty or Nice → Second Helpings**: "most likely to…"
 - **Cocoa Estimates → How Many Calories?** / **How Much Did It Weigh?** (the turkey, the pie).
-- **Fibbing Elves → Fibbing Turkeys**, **Merry Minds**, **Odd Elf Out → Odd Gourd Out**, **Shelf Shuffle → Pantry Shuffle**
+- **Tinsel Tales → Turkey Tales**, **Merry Minds**, **Odd Elf Out → Odd Gourd Out**, **Shelf Shuffle → Pantry Shuffle**
 - **Cookie Jar Dare → Pie Grab**: grab pie slices before Grandma notices.
 - **Gift Auction → Leftovers Auction**: bid on leftovers with funny values.
 
@@ -42,7 +42,7 @@
 Chimney Drop, Secret Santa and Snowball Showdown.
 
 ## Content to write (about 1 day)
-- About 60 quiz questions, 40 superlatives, 40 Fibbing prompts, 25 estimation items, 15 recipes (5–6 steps each), 50 Table Talk prompts, 40 ticker facts and 25 interviews.
+- About 60 quiz questions, 40 superlatives, 40 Turkey Tales prompts, 25 estimation items, 15 recipes (5–6 steps each), 50 Table Talk prompts, 40 ticker facts and 25 interviews.
 - History: keep it accurate and respectful. Include Wampanoag perspectives in the facts, and avoid caricatures. Avoid trademarked parade or brand names in interviews.
 - Football: generic only. No NFL team marks.
 

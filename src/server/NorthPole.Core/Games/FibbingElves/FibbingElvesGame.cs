@@ -49,7 +49,7 @@ public sealed class FibbingElvesGame : GameModule
     private List<Option> _options = [];
 
     public override GameInfo Info { get; } = new(
-        GameId, "Fibbing Elves", "🤥", "Truth is stranger than tinsel.",
+        GameId, "Tinsel Tales", "📖", "Truth is stranger than tinsel.",
         [
             "A strange-but-true holiday fact appears with a word missing.",
             "Write a fake answer sneaky enough to fool everyone.",

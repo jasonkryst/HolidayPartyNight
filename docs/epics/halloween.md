@@ -52,7 +52,7 @@ Players dress their avatar: pick a base avatar, then a costume layer (witch hat,
 ### Re-skinned (season content only)
 - **Reindeer Quiz → Fright Night Quiz**: Halloween history (Samhain, jack-o'-lantern origins), monster lore, candy facts, and public-domain horror (Dracula, Frankenstein, Poe).
 - **Naughty or Nice → Trick or Treat?**: superlatives ("most likely to survive a haunted house").
-- **Fibbing Elves → Fibbing Ghosts**
+- **Tinsel Tales → Ghost Stories**
 - **Cocoa Estimates → Candy Count**: how many candy corns in the cauldron?
 - **Cookie Jar Dare → Candy Bowl Dare**: grab candy before the homeowner comes back.
 - **Gift Auction → Haunted Auction**: bid on cursed objects.
@@ -62,7 +62,7 @@ Players dress their avatar: pick a base avatar, then a costume layer (witch hat,
 Chimney Drop, Secret Santa and Snowball Showdown.
 
 ## Content to write (about 1.5 days, because of the three levels)
-- About 70 quiz questions, 40 superlatives, 40 Fibbing prompts, 25 estimation items, 60 secret words for Who's the Vampire, 30 story openers, 40 ticker facts and 25 interviews.
+- About 70 quiz questions, 40 superlatives, 40 Ghost Stories prompts, 25 estimation items, 60 secret words for Who's the Vampire, 30 story openers, 40 ticker facts and 25 interviews.
 - Every item tagged 🍬, 🎃 or 💀. Sweet needs enough items on its own to fill a party.
 - Interviews: public-domain characters only, like Dracula (Stoker, 1897), Frankenstein's creature (Shelley, 1818), Poe's raven and the Headless Horseman (Irving, 1820). **No** modern film monsters, slasher characters or brand mascots, and no trademarked candy names (say "chocolate bar", not the brand).
 - Cultural care: present Día de los Muertos respectfully, as its own tradition with facts and not costumes or caricature, or leave it out. No real-world tragedies in Scary content.
