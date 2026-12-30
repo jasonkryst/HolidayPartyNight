@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.23.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.22.1...v1.23.0) (2026-12-30)
+
+
+### Features
+
+* **party:** up to 16 players, with TV and phone layouts that fit them ([#217](https://github.com/jasonkryst/HolidayPartyNight/issues/217)) ([0b273ec](https://github.com/jasonkryst/HolidayPartyNight/commit/0b273ece7af65f502a09f6ea501537421ac90797))
+
 ## [1.22.1](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.22.0...v1.22.1) (2026-12-28)
 
 
