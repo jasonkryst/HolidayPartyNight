@@ -16,6 +16,13 @@ using NorthPole.Core.Games;
 using NorthPole.Core.Rooms;
 using NorthPole.Data;
 
+// The container health check (the chiseled image has no shell or curl): answer and exit before any setup.
+if (args is [HealthCheckCommand.Name])
+{
+    Environment.ExitCode = await HealthCheckCommand.RunAsync(HealthCheckCommand.PortFrom(Environment.GetEnvironmentVariable("ASPNETCORE_HTTP_PORTS")));
+    return;
+}
+
 // The built client lands in wwwroot (Docker copies it there). In development it may not exist yet;
 // make sure it does so static-file hosting doesn't refuse to start.
 Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
@@ -164,6 +171,8 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.PropertyNamin
 
 var app = builder.Build();
 app.Logger.LogInformation("Holiday Party Night {Version} starting ({Environment})", PublicEndpoints.AppVersion, app.Environment.EnvironmentName);
+if (HealthCheckCommand.TimeZoneProblem(Environment.GetEnvironmentVariable("TZ"), TimeZoneInfo.Local.Id) is { } tzProblem)
+    app.Logger.LogWarning("{Problem}", tzProblem);
 
 app.UseForwardedHeaders();
 app.UseLoggedExceptionHandler();

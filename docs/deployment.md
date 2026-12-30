@@ -89,15 +89,18 @@ gunzip -c northpole-2026-12-25.sql.gz | docker compose exec -T db psql -U northp
 If any admin uses two-step sign-in, back up the encryption keys too. Without them, authenticator codes stop working (recovery codes still do) and everyone has to sign in again.
 
 ```bash
-# backup
-docker compose exec -T app tar -cC /app/keys . > northpole-keys.tar
+# backup (into a folder; the app image has no shell or tar, so Docker copies them out)
+docker compose cp app:/app/keys/. ./northpole-keys
 # restore, then restart so they're used
-docker compose exec -T app tar -xC /app/keys < northpole-keys.tar && docker compose restart app
+docker compose cp ./northpole-keys/. app:/app/keys && docker compose restart app
 ```
 
 Keep the keys private, and away from the database backup: anyone with both could make admins' codes.
 
 ## Troubleshooting
+
+The app runs on a **chiseled** image: there is no shell, so `docker compose exec app sh` doesn't work. Use `docker compose logs app`, the admin Logs page, and the app's own commands (`docker compose exec app dotnet NorthPole.Api.dll healthcheck`, or `reset-mfa` from [admin.md](admin.md)). `docker compose ps` shows the health check's result.
+
 
 | Symptom | Fix |
 |---|---|

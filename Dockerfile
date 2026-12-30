@@ -25,8 +25,13 @@ COPY src/server/ src/server/
 RUN dotnet publish src/server/NorthPole.Api/NorthPole.Api.csproj -c Release -o /app --no-restore /p:UseAppHost=false \
     ${APP_VERSION:+/p:InformationalVersion=$APP_VERSION}
 
+# An empty keys folder, made here because the runtime image has no shell to run mkdir.
+RUN mkdir -p /keys
+
 # ---------- runtime
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+# Chiseled: no shell, package manager or root user, so far fewer packages for scanners to flag (#198).
+# "-extra" adds ICU and tzdata: answer matching normalises accents, and TZ picks the edition's day.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra AS runtime
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     ASPNETCORE_ENVIRONMENT=Production \
@@ -34,8 +39,10 @@ ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_gcServer=0
 COPY --from=server /app ./
 COPY --from=client /client/dist ./wwwroot
-# Keys volume must be writable by the non-root "app" user that ships with the image.
-RUN mkdir -p /app/keys && chown -R app:app /app/keys
-USER app
+# Keys volume must be writable by the non-root "app" user (UID 1654, the same as the previous image,
+# so existing volumes keep working).
+COPY --from=server --chown=1654:1654 /keys /app/keys
+USER 1654
 EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 CMD ["dotnet", "NorthPole.Api.dll", "healthcheck"]
 ENTRYPOINT ["dotnet", "NorthPole.Api.dll"]

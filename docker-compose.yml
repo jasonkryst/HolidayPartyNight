@@ -29,10 +29,11 @@ services:
     volumes:
       - keys:/app/keys
     healthcheck:
-      # The runtime image has no curl; use bash's /dev/tcp to check the port answers.
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /api/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q ok <&3'"]
+      # The chiseled runtime image has no shell or curl, so the app checks its own /api/health.
+      test: ["CMD", "dotnet", "NorthPole.Api.dll", "healthcheck"]
       interval: 30s
-      timeout: 5s
+      # Room for a slow ARM board to start the check (it's a short-lived dotnet process).
+      timeout: 10s
       retries: 3
       start_period: 40s
 

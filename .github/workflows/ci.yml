@@ -230,6 +230,10 @@ jobs:
               echo "$body" | grep -q '"status":"ok"' || { echo "::error::unexpected health response"; exit 1; }
               echo "$body" | grep -q "\"version\":\"${APP_VERSION%%+*}" || { echo "::error::image does not report version $APP_VERSION"; exit 1; }
               curl -fsS http://127.0.0.1:18080/ | grep -q '<div id="root">' || { echo "::error::client not served"; exit 1; }
+              # The image's own health check (no shell in the chiseled image): passes here, fails on a closed port.
+              docker exec smoke-app dotnet NorthPole.Api.dll healthcheck || { echo "::error::built-in health check failed"; exit 1; }
+              if docker exec -e ASPNETCORE_HTTP_PORTS=9 smoke-app dotnet NorthPole.Api.dll healthcheck; then echo "::error::health check passed on a closed port"; exit 1; fi
+              if docker exec smoke-app sh -c true 2>/dev/null; then echo "::error::the runtime image has a shell"; exit 1; fi
               exit 0
             fi
             sleep 2
