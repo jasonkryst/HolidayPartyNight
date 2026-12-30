@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.26.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.25.1...v1.26.0) (2026-12-30)
+
+
+### Features
+
+* **tv:** daytime mode, automatic by the screen's clock ([#267](https://github.com/jasonkryst/HolidayPartyNight/issues/267)) ([e6f29d4](https://github.com/jasonkryst/HolidayPartyNight/commit/e6f29d4c3120abfa25e39830161033286294e7af))
+
 ## [1.25.1](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.25.0...v1.25.1) (2026-12-30)
 
 
