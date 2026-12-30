@@ -82,6 +82,13 @@ No high or critical findings in either. Three libc6 findings have an Ubuntu fix 
 
 With no shell, the container health check is the app itself (`dotnet NorthPole.Api.dll healthcheck`): it calls only `http://127.0.0.1:<port>/api/health`, takes no other input, times out after 3 seconds and exits 0 or 1. Key backups use `docker compose cp` instead of `tar` inside the container ([deployment.md](deployment.md#backups)). Checked for Intel and ARM: the base image is published for both, and the release workflow builds both.
 
+## Wake lock and installable app (2026-12-30, #63)
+
+- **Screen Wake Lock** is requested only from our own pages: `Permissions-Policy` now says `screen-wake-lock=(self)`, so a framed page can't keep a screen on. The TV holds it while a party is open, phones from the first game to the podium; it's released in the lobby, when leaving, and by the browser whenever the tab is hidden. Refusals (battery saver, no HTTPS) are ignored.
+- **Web-app manifest** (`/manifest.webmanifest`) and its icons are static files from the app itself. The CSP adds `manifest-src 'self'` and `worker-src 'none'`: there is **no service worker**, so nothing is cached for offline use and `/api` and `/hub` responses can never be served stale. A service worker is left for later in #63.
+- Static files other than Vite's fingerprinted `/assets/*` are sent with `Cache-Control: no-cache`, so a new manifest, icon or `index.html` reaches installed apps on their next launch.
+- No personal data is involved: the manifest and icons are the same for everyone.
+
 ## Rate limits per address (2026-12-27, #89)
 
 One shared limit covered room codes and public content, so ten phones on one Wi-Fi could lock themselves out. While splitting it:
