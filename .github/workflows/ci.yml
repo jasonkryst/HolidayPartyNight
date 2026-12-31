@@ -173,8 +173,31 @@ jobs:
           cache-dependency-path: e2e/package-lock.json
       - run: npm ci
         working-directory: e2e
+      # Chromium and its Ubuntu packages are the same on every run: cache both, so a slow mirror can't
+      # eat the job's time limit (#269). The key changes with the Playwright version and each month,
+      # so the browser always matches and the packages stay recent; a miss just downloads as before.
+      - name: Playwright cache key
+        id: playwright
+        run: |
+          echo "version=$(node -p "require('./e2e/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - name: Cache Chromium and its system packages
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/playwright-apt/*.deb
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-ubuntu-24.04-${{ steps.playwright.outputs.version }}-${{ steps.playwright.outputs.month }}
+      - name: Keep the downloaded system packages for the cache
+        run: |
+          mkdir -p ~/.cache/playwright-apt/partial
+          printf 'Dir::Cache::Archives "%s/";\nBinary::apt::APT::Keep-Downloaded-Packages "true";\n' "$HOME/.cache/playwright-apt" \
+            | sudo tee /etc/apt/apt.conf.d/99playwright-cache >/dev/null
       - name: Playwright (starts the image with a throwaway Postgres; see scripts/e2e.sh)
         run: scripts/e2e.sh
+        env:
+          PLAYWRIGHT_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
       - name: Upload the report and traces
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
