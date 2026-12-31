@@ -47,7 +47,7 @@ public static class DefendingChampion
         if (tonight.Count < SameFamily) { room.SetChampions([]); return; }
         var opened = room.CreatedAt;
         var parties = await db.Games.AsNoTracking()
-            .Where(g => g.Status == "finished" && g.EndedAt != null && g.EndedAt < opened
+            .Where(g => g.Status == "finished" && g.Ending != "everyone" && g.EndedAt != null && g.EndedAt < opened
                 && g.Players.Count(p => p.ProfileId != null && tonight.Contains(p.ProfileId.Value)) >= SameFamily)
             .OrderByDescending(g => g.EndedAt)
             .Take(Candidates)

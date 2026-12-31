@@ -16,6 +16,8 @@ public sealed record RoomState
     public required RoomStage Stage { get; init; }
     public required Pace Pace { get; init; }
     public required bool DoubleFinale { get; init; }
+    /// <summary>Podium, or an award for everyone (#247). Older saves have none, so a podium.</summary>
+    public NorthPole.Core.Rooms.Ending PartyEnding { get; init; } = NorthPole.Core.Rooms.Ending.Podium;
     /// <summary>Mystery gifts, side bets and secret missions. Older saves lack it: default on.</summary>
     public bool Surprises { get; init; } = true;
     /// <summary>The party's edition. Saves from before editions existed are Christmas.</summary>

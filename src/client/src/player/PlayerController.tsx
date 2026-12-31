@@ -52,7 +52,7 @@ export function PlayerController({ view, act, command, onLeave, react, sendNote 
         <Crowned on={view.you.id === view.guestId}><Avatar id={view.you.avatar} size={40} /></Crowned>
         <span className="phone__me">
           <strong>{view.you.name}</strong>
-          <span>{view.you.score.toLocaleString()} pts{view.stage !== 'lobby' && view.you.rank ? ` · #${view.you.rank}` : ''}</span>
+          {view.ending !== 'everyone' && <span>{view.you.score.toLocaleString()} pts{view.stage !== 'lobby' && view.you.rank ? ` · #${view.you.rank}` : ''}</span>}
         </span>
         <span className="phone__code" aria-label={`Room ${view.roomCode}`}>{view.roomCode}</span>
       </header>
@@ -154,10 +154,14 @@ function RoundDone({ view, run, command }: { view: PlayerView; run: (cmd: string
   return (
     <section className="stack center">
       <p className="muted">After {view.game?.name}</p>
-      <div className={`bignum${view.surprises?.bet ? ' bignum--small' : ''}`}>#{view.you.rank}</div>
-      <p className="phone__score">{view.you.score.toLocaleString()} points{view.you.roundPoints > 0 ? ` (+${view.you.roundPoints.toLocaleString()} this game)` : ''}</p>
+      {view.ending === 'everyone'
+        ? <div className="bignum bignum--small" aria-hidden="true">🎉</div>
+        : <>
+          <div className={`bignum${view.surprises?.bet ? ' bignum--small' : ''}`}>#{view.you.rank}</div>
+          <p className="phone__score">{view.you.score.toLocaleString()} points{view.you.roundPoints > 0 ? ` (+${view.you.roundPoints.toLocaleString()} this game)` : ''}</p>
+        </>}
       <Halftime view={view} command={command} />
-      {view.surprises?.bet ? <BetPicker view={view} run={run} /> : <><p className="muted">Check the TV for the scoreboard!</p><Bulletin /></>}
+      {view.surprises?.bet ? <BetPicker view={view} run={run} /> : <><p className="muted">{view.ending === 'everyone' ? 'Nice one! Get ready for the next game.' : 'Check the TV for the scoreboard!'}</p><Bulletin /></>}
       {view.you.isHeadElf && <GuestPicker view={view} run={run} />}
     </section>
   )
@@ -166,12 +170,13 @@ function RoundDone({ view, run, command }: { view: PlayerView; run: (cmd: string
 function Finished({ view }: { view: PlayerView }) {
   const w = useWords()
   const r = view.you.rank
-  const line = r === 1 ? w('place1') : r === 2 ? w('place2') : r === 3 ? w('place3') : 'What a party! 🎉'
+  const everyone = view.ending === 'everyone'
+  const line = everyone ? 'You earned an award! 🎉' : r === 1 ? w('place1') : r === 2 ? w('place2') : r === 3 ? w('place3') : 'What a party! 🎉'
   return (
     <section className="stack center">
-      <div className="bignum">#{r}</div>
+      {!everyone && <div className="bignum">#{r}</div>}
       <h1>{line}</h1>
-      <p className="phone__score">{view.you.score.toLocaleString()} points</p>
+      {!everyone && <p className="phone__score">{view.you.score.toLocaleString()} points</p>}
       {view.awards?.filter((a) => a.player.id === view.you.id).map((a) => (
         <div key={a.title} className="award award--phone">
           <span className="award__icon" aria-hidden="true">{a.icon}</span>
@@ -179,7 +184,8 @@ function Finished({ view }: { view: PlayerView }) {
           <span className="award__why">{a.why}</span>
         </div>
       ))}
-      <MyRecord justFinished />
+      {/* Its points and averages would undo a no-losers party's hidden scores right at the end (#247); the record is on the home page. */}
+      {!everyone && <MyRecord justFinished />}
     </section>
   )
 }

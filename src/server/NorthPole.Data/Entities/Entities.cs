@@ -67,6 +67,8 @@ public sealed class GameRecord
     public string Edition { get; set; } = "christmas";
     /// <summary>What the party was for, e.g. "birthday". Null for editions without occasions and older parties.</summary>
     public string? Occasion { get; set; }
+    /// <summary>"podium", or "everyone" for a no-losers party (#247): saved without ranks, and left out of the Hall of Fame.</summary>
+    public string Ending { get; set; } = "podium";
     /// <summary>The content items its games drew, so the same players don't get them again soon.</summary>
     public List<Guid> ContentIds { get; set; } = [];
     public DateTimeOffset StartedAt { get; set; } = DateTimeOffset.UtcNow;

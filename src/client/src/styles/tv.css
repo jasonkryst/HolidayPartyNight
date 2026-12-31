@@ -309,3 +309,12 @@
 .lobby__champion { font-size: 1.3em; padding: 0.3em 0.8em; border-radius: var(--radius-m); border: 2px solid var(--gilt); background: rgb(0 0 0 / 0.22); }
 .lobby__champion strong { color: var(--gilt); }
 .intro__champion { font-size: 1.25em; font-weight: 700; color: var(--gilt); }
+
+/* ------------------------------------------------------------ no-losers party (#247) */
+/* Round results with no places, bars or points: just who played. */
+.board--plain .board__row { grid-template-columns: auto 1fr; }
+/* Up to 16 awards: four across, a little tighter, still readable from the couch. */
+.awards__grid--many { grid-template-columns: repeat(4, minmax(0, 17em)); gap: 0.7em; }
+.awards__grid--many .award { padding: 0.6em 0.8em; font-size: 0.85em; }
+.awards--everyone { position: relative; }
+.board--plain .board__row:first-child { background: rgb(0 0 0 / 0.22); } /* nobody's in the lead */

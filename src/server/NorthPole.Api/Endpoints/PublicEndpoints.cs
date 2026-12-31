@@ -146,7 +146,8 @@ public static class PublicEndpoints
         {
             // ?edition=<id> narrows every list to that edition's parties; only known edition ids filter.
             var only = NorthPole.Core.Editions.EditionCatalog.Shared.Find(edition)?.Id;
-            var finished = db.Games.AsNoTracking().Where(g => g.Status == "finished" && (only == null || g.Edition == only));
+            // A no-losers party (#247) never enters the Hall of Fame: it has no winner, and its scores were never shown.
+            var finished = db.Games.AsNoTracking().Where(g => g.Status == "finished" && g.Ending != "everyone" && (only == null || g.Edition == only));
             var recent = await finished
                 .OrderByDescending(g => g.EndedAt)
                 .Take(12)

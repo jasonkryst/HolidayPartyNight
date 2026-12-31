@@ -188,14 +188,26 @@ export function HeadElfLobby({ view, run, command }: { view: PlayerView; run: Ru
         ))}
       </fieldset>
 
-      <label className={`pace__opt finale-opt${view.doubleFinale ? ' pace__opt--on' : ''}`}>
-        <input type="checkbox" checked={view.doubleFinale} onChange={(e) => void run('configure', { doubleFinale: e.target.checked })} />
-        🔥 Last game scores double points
-      </label>
+      <fieldset className="pace">
+        <legend>How it ends</legend>
+        {(['podium', 'everyone'] as const).map((e) => (
+          <label key={e} className={`pace__opt${view.ending === e ? ' pace__opt--on' : ''}`}>
+            <input type="radio" name="ending" checked={view.ending === e} onChange={() => void run('configure', { ending: e })} />
+            {e === 'podium' ? '🏆 Scores and a podium' : '🎉 Everyone gets an award (no scores shown)'}
+          </label>
+        ))}
+      </fieldset>
+
+      {view.ending !== 'everyone' && (
+        <label className={`pace__opt finale-opt${view.doubleFinale ? ' pace__opt--on' : ''}`}>
+          <input type="checkbox" checked={view.doubleFinale} onChange={(e) => void run('configure', { doubleFinale: e.target.checked })} />
+          🔥 Last game scores double points
+        </label>
+      )}
 
       <label className={`pace__opt finale-opt${view.surprises?.on ? ' pace__opt--on' : ''}`}>
         <input type="checkbox" checked={view.surprises?.on ?? true} onChange={(e) => void run('configure', { surprises: e.target.checked })} />
-        🎲 Surprises: mystery gifts, side bets &amp; secret missions
+        {view.ending === 'everyone' ? '🎲 Surprises: secret missions' : <>🎲 Surprises: mystery gifts, side bets &amp; secret missions</>}
       </label>
 
       <button

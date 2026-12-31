@@ -62,6 +62,8 @@ public sealed class Edition
     public required IReadOnlyDictionary<string, string> Words { get; init; }
     /// <summary>Party awards by id (see Room.AwardRules).</summary>
     public required IReadOnlyDictionary<string, AwardText> Awards { get; init; }
+    /// <summary>Friendly awards anyone can get, for a party where everyone gets one (#247). At least one per seat.</summary>
+    public IReadOnlyList<AwardText> Cheers { get; init; } = [];
     /// <summary>Secret-mission dares.</summary>
     public required IReadOnlyList<string> Missions { get; init; }
     /// <summary>Quick-reply notes offered on phones.</summary>

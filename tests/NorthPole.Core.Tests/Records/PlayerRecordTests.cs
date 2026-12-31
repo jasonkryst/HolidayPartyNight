@@ -150,4 +150,37 @@ public class PlayerRecordTests
         Add("christmas", ["retired-game", Quiz], (_me, [500, 100]), (_bo, [250, 50]));
         Assert.Equal([Quiz], Record().Games!.Select(g => g.Id));
     }
+
+    // ---------------------------------------------------------------- no-losers parties (#247)
+
+    /// <summary>A no-losers party: scores kept, but nobody was given a place.</summary>
+    private Guid AddEveryone(string[] games, params (Guid Who, int[] Points)[] players)
+    {
+        var id = Add("christmas", games, players);
+        var i = _parties.FindIndex(p => p.Id == id);
+        _parties[i] = _parties[i] with { Everyone = true };
+        for (var s = 0; s < _seats.Count; s++) if (_seats[s].GameId == id) _seats[s] = _seats[s] with { Rank = null };
+        return id;
+    }
+
+    [Fact]
+    public void A_no_losers_party_counts_as_a_party_but_never_a_win_or_podium()
+    {
+        AddEveryone([Quiz], (_me, [900]), (_bo, [100]));
+        var r = Record();
+        Assert.Equal((1, 0, 0), (r.Parties, r.Wins, r.Podiums));
+        var recent = Assert.Single(r.Recent!);
+        Assert.True(recent.Everyone);
+        Assert.Null(recent.Rank);
+        Assert.Equal(900, recent.Score); // their own record still has their points
+    }
+
+    [Fact]
+    public void In_a_no_losers_party_a_round_without_points_still_counts_as_played()
+    {
+        AddEveryone([Quiz, Quiz], (_me, [0, 300]), (_bo, [100, 100]));
+        var quiz = Line(Quiz);
+        Assert.Equal(2, quiz.Plays);
+        Assert.Equal(150, quiz.Average);
+    }
 }

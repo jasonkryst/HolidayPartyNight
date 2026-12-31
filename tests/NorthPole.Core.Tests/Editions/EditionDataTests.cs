@@ -193,4 +193,35 @@ public class EditionDataTests
         foreach (var g in GameCatalog.CreateDefault().All.Select(e.Skin))
             Assert.DoesNotContain("fib", g.Name, StringComparison.OrdinalIgnoreCase);
     }
+
+    // ---------------------------------------------------------------- cheers (#247)
+
+    [Fact]
+    public void Every_edition_has_a_different_cheer_for_every_seat()
+    {
+        foreach (var e in EditionCatalog.Shared.All)
+        {
+            Assert.True(e.Cheers.Count >= Room.MaxPlayers, $"{e.Id} has {e.Cheers.Count} cheers");
+            Assert.Equal(e.Cheers.Count, e.Cheers.Select(c => c.Title).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            Assert.DoesNotContain(e.Cheers, c => e.Awards.Values.Any(a => a.Title == c.Title));
+        }
+    }
+
+    [Theory]
+    [InlineData("{ \"icon\": \"🎶\", \"title\": \"Happy Hummer\", \"why\": \"Brought the good vibes.\" }", "", "needs at least 16 cheers")]
+    [InlineData("\"title\": \"Happy Hummer\"", "\"title\": \"Best Laugh\"", "cheer 'Best Laugh' twice")]
+    [InlineData("\"title\": \"Happy Hummer\"", "\"title\": \"Guest of Honor\"", "is also an award")]
+    [InlineData("\"title\": \"Happy Hummer\"", "\"title\": \"\"", "needs an icon, a title")]
+    public void Bad_cheers_fail_validation(string find, string replace, string expected)
+    {
+        // Party Night has 18 cheers: drop three so a fourth missing one leaves 15.
+        var json = Builtin("party-night");
+        if (expected.StartsWith("needs at least"))
+            foreach (var t in new[] { "Wild Card", "Ray of Sunshine", "Good Sport" })
+                json = System.Text.RegularExpressions.Regex.Replace(json, @"\s*\{ ""icon"": ""[^""]+"", ""title"": """ + t + @"""[^}]*\},?", "");
+        Assert.Contains(find, json);
+        var bad = json.Replace(find, replace);
+        if (replace == "") bad = System.Text.RegularExpressions.Regex.Replace(bad, @",(\s*)\]", "$1]"); // no trailing comma
+        Assert.Contains(Problems(bad), p => p.Contains(expected));
+    }
 }

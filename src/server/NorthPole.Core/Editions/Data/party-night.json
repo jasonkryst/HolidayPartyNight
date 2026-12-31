@@ -228,6 +228,27 @@
     "estimator": { "icon": "📏", "title": "Human Calculator", "why": "Closest estimates of the night." },
     "dud": { "icon": "🗑️", "title": "Dud Collector", "why": "Bought a dud at the auction. Ouch." }
   },
+  // Friendly awards for a party where everyone gets one (#247): at least 16, none sharing an award's title.
+  "cheers": [
+    { "icon": "🌟", "title": "Star of the Show", "why": "Shone in every game." },
+    { "icon": "😂", "title": "Best Laugh", "why": "The laugh everyone heard." },
+    { "icon": "🤝", "title": "Team Spirit", "why": "Cheered everyone on." },
+    { "icon": "🎈", "title": "Life of the Party", "why": "Kept the good times rolling." },
+    { "icon": "🧠", "title": "Big Ideas", "why": "Always had a clever answer." },
+    { "icon": "😎", "title": "Coolest Cat", "why": "Never lost their cool." },
+    { "icon": "🎯", "title": "Go-Getter", "why": "Gave every game their best shot." },
+    { "icon": "🎨", "title": "Creative Spark", "why": "Brought the imagination." },
+    { "icon": "💖", "title": "Kindest Player", "why": "Looked out for everyone." },
+    { "icon": "🚀", "title": "Rising Star", "why": "Got better every game." },
+    { "icon": "🎉", "title": "Party Starter", "why": "Got the fun going." },
+    { "icon": "📣", "title": "Loudest Cheer", "why": "The loudest cheers of the night." },
+    { "icon": "🦉", "title": "Night Owl", "why": "Still going strong at the end." },
+    { "icon": "🍀", "title": "Lucky Charm", "why": "Brought the good luck." },
+    { "icon": "🎲", "title": "Wild Card", "why": "Kept us all guessing." },
+    { "icon": "🌈", "title": "Ray of Sunshine", "why": "Brightened the room." },
+    { "icon": "🏅", "title": "Good Sport", "why": "Played fair and had fun." },
+    { "icon": "🎶", "title": "Happy Hummer", "why": "Brought the good vibes." }
+  ],
   "missions": [
     "Get someone to say the word \"pizza\".",
     "Get three different people to high-five you.",

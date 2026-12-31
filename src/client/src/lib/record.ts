@@ -13,7 +13,7 @@ export interface PlayerRecord {
   bestGame: GameLine | null
   games: GameLine[] | null
   editions: { id: string; name: string; emoji: string; parties: number; wins: number; bestScore: number }[] | null
-  recent: { endedAt: string | null; edition: string; emoji: string; rank: number | null; score: number; top: { name: string; icon: string; points: number } | null }[] | null
+  recent: { endedAt: string | null; edition: string; emoji: string; rank: number | null; score: number; top: { name: string; icon: string; points: number } | null; everyone?: boolean }[] | null
 }
 
 /** Kept until the page is reloaded or another party ends. */

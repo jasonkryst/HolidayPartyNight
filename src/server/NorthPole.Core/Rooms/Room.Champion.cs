@@ -39,7 +39,7 @@ public sealed partial class Room
     private Player? ChampionPlayer() =>
         _champions.TryGetValue(Edition.Id, out var c) ? _players.FirstOrDefault(p => p.ProfileId == c.ProfileId) : null;
 
-    private object? ChampionView() => ChampionPlayer() is { } p && _champions.TryGetValue(Edition.Id, out var c)
+    private object? ChampionView() => !ScoresHidden && ChampionPlayer() is { } p && _champions.TryGetValue(Edition.Id, out var c)
         ? new { id = p.Id, since = $"{Edition.Label} {c.WonAt.Year}" }
         : null;
 }

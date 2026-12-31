@@ -132,7 +132,8 @@ public sealed class GameHub(RoomManager rooms, ConnectionRegistry registry, Nort
                 if (data.ValueKind == JsonValueKind.Object && data.TryGetProperty("pace", out var pc) && Enum.TryParse<Pace>(pc.GetString(), true, out var p)) pace = p;
                 bool? doubleFinale = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("doubleFinale", out var df) && df.ValueKind is JsonValueKind.True or JsonValueKind.False ? df.GetBoolean() : null;
                 bool? surprises = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("surprises", out var sp) && sp.ValueKind is JsonValueKind.True or JsonValueKind.False ? sp.GetBoolean() : null;
-                return room.Configure(id, playlist, pace, doubleFinale, surprises);
+                Ending? ending = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("ending", out var en) && en.ValueKind == JsonValueKind.String && Enum.TryParse<Ending>(en.GetString(), true, out var e) && Enum.IsDefined(e) ? e : null;
+                return room.Configure(id, playlist, pace, doubleFinale, surprises, ending);
             case "edition":
                 var editionId = data.ValueKind == JsonValueKind.Object && data.TryGetProperty("id", out var ed) ? ed.GetString() : null;
                 return room.ChooseEdition(id, editionId);

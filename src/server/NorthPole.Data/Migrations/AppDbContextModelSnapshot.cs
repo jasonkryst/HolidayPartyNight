@@ -228,6 +228,13 @@ namespace NorthPole.Data.Migrations
                     b.Property<DateTimeOffset?>("EndedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Ending")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("podium");
+
                     b.Property<string>("Occasion")
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");

@@ -147,6 +147,27 @@
     "estimator": { "icon": "☕", "title": "Human Calculator", "why": "Closest estimates of the night." },
     "dud": { "icon": "🪨", "title": "Coal Collector", "why": "Bought a dud at the Gift Auction. Ouch." }
   },
+  // Friendly awards for a party where everyone gets one (#247): at least 16, none sharing an award's title.
+  "cheers": [
+    { "icon": "🌟", "title": "Brightest Smile", "why": "Lit up the room all night." },
+    { "icon": "🎶", "title": "Carol Captain", "why": "Brought the festive spirit to every game." },
+    { "icon": "🤝", "title": "Team Player", "why": "Cheered everyone on." },
+    { "icon": "🧣", "title": "Coziest Competitor", "why": "Kept things warm and friendly." },
+    { "icon": "🍪", "title": "Cookie Champion", "why": "The sweetest sport at the party." },
+    { "icon": "❄️", "title": "Cool as Ice", "why": "Never lost their chill." },
+    { "icon": "🦌", "title": "Reindeer Spirit", "why": "Pulled their weight and then some." },
+    { "icon": "🎁", "title": "Best Surprise", "why": "Kept us guessing all night." },
+    { "icon": "🔔", "title": "Jingle Giggler", "why": "The best laugh in the room." },
+    { "icon": "🧝", "title": "Elf of the Year", "why": "Worked hard and played harder." },
+    { "icon": "⛄", "title": "Snow Wonder", "why": "A flurry of great ideas." },
+    { "icon": "🕯️", "title": "Shining Light", "why": "Made every game merrier." },
+    { "icon": "🎄", "title": "Tree Topper", "why": "Always up for the next game." },
+    { "icon": "🛷", "title": "Sleigh Rider", "why": "Enjoyed every minute of the ride." },
+    { "icon": "🌙", "title": "Night Owl", "why": "Still going strong at the end." },
+    { "icon": "🧸", "title": "Kindest Elf", "why": "Looked out for everyone." },
+    { "icon": "🎉", "title": "Party Starter", "why": "Got the fun going." },
+    { "icon": "📣", "title": "Loudest Cheer", "why": "The loudest cheers of the night." }
+  ],
   "missions": [
     "Get someone to say the word \"reindeer\".",
     "Get three different people to high-five you.",
