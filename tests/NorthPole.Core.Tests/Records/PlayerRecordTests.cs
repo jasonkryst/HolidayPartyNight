@@ -183,4 +183,36 @@ public class PlayerRecordTests
         Assert.Equal(2, quiz.Plays);
         Assert.Equal(150, quiz.Average);
     }
+
+    // ---------------------------------------------------------------- certificates (#239)
+
+    [Fact]
+    public void A_recent_party_carries_their_name_and_awards_for_a_certificate()
+    {
+        var id = Add("christmas", [Quiz], (_me, [900]), (_bo, [100]));
+        var i = _seats.FindIndex(s => s.GameId == id && s.ProfileId == _me);
+        _seats[i] = _seats[i] with { Name = "Grandma" };
+        var mySeat = _seats[i].PlayerId;
+        var boSeat = _seats.Single(s => s.GameId == id && s.ProfileId == _bo).PlayerId;
+        // A second seat for me (the phone rejoined), with the guest-of-honor award on it.
+        var again = Guid.NewGuid();
+        _seats.Add(new Seat(id, again, _me, 0, null, Start, "Grandma"));
+        SeatAward[] awards =
+        [
+            new(id, mySeat, "🧠", "Walking Encyclopedia", "Most quiz answers right."),
+            new(id, again, "👑", "Guest of Honor", "The brightest star on the tree tonight."),
+            new(id, boSeat, "🎯", "Deadeye Delivery", "Best aim down the chimney."),
+        ];
+        var recent = Assert.Single(Build(_me, _parties, _seats, _rounds, _points, GameCatalog.CreateDefault(), EditionCatalog.Shared, awards).Recent!);
+        Assert.Equal("Grandma", recent.Name);
+        Assert.Equal(new[] { "Walking Encyclopedia", "Guest of Honor" }, recent.Awards!.Select(a => a.Title));
+        Assert.DoesNotContain(recent.Awards!, a => a.Title == "Deadeye Delivery"); // Bo's, not mine
+    }
+
+    [Fact]
+    public void A_party_without_an_award_has_none_to_print()
+    {
+        Add("christmas", [Quiz], (_me, [100]), (_bo, [900]));
+        Assert.Empty(Record().Recent!.Single().Awards!);
+    }
 }

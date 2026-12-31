@@ -3,6 +3,7 @@ import { ApiError } from '../lib/api'
 import { useWords } from '../lib/edition'
 import { deletePlayerRecord, usePlayerRecord, type PlayerRecord } from '../lib/record'
 import { onProfileForgotten } from '../lib/storage'
+import { PrintCertificate } from './Certificate'
 
 /** "Your North Pole record": this phone's results across every finished party, with the whole story a tap away. */
 export function MyRecord({ justFinished = false }: { justFinished?: boolean }) {
@@ -102,6 +103,12 @@ function RecordButton({ record }: { record: PlayerRecord }) {
                 <span className="recordpage__main">
                   <strong>{p.endedAt ? day(p.endedAt) : p.edition}</strong>
                   <small>{n(p.score)} points{p.top && <> · best: {p.top.icon} {p.top.name}, {n(p.top.points)}</>}</small>
+                  {p.name && p.endedAt && p.awards?.map((a) => (
+                    <span key={a.title} className="recordpage__award">
+                      {a.icon} {a.title}{' '}
+                      <PrintCertificate className="linkish" label="🖨️ Certificate" cert={{ ...a, name: p.name!, edition: p.edition, emoji: p.emoji, year: new Date(p.endedAt!).getFullYear() }} />
+                    </span>
+                  ))}
                 </span>
                 {p.everyone ? <span className="recordpage__place" title="Everyone got an award">🎉</span> : p.rank && <span className="recordpage__place">{place(p.rank)}</span>}
               </li>

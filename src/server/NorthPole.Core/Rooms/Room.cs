@@ -390,6 +390,14 @@ public sealed partial class Room
     // ---------------------------------------------------------------- party awards
 
     private sealed record PartyAward(string Icon, string Title, string Why, Player Player);
+    /// <summary>An award as it was given, for saving with the party (#239).</summary>
+    public sealed record GivenAward(Guid PlayerId, string Icon, string Title, string Why);
+
+    /// <summary>The awards handed out at the end (empty until the party is finished).</summary>
+    public IReadOnlyList<GivenAward> GivenAwards
+    {
+        get { lock (_sync) return Stage == RoomStage.Finished ? _awards.Select(a => new GivenAward(a.Player.Id, a.Icon, a.Title, a.Why)).ToList() : []; }
+    }
     /// <summary>Id = the award's key in the edition's "awards" (its icon, title and why).</summary>
     private sealed record AwardRule(string Id, string[] Reasons, bool ByPoints);
 

@@ -163,6 +163,42 @@ namespace NorthPole.Data.Migrations
                     b.ToTable("content", (string)null);
                 });
 
+            modelBuilder.Entity("NorthPole.Data.Entities.GameAwardRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("GameId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Why")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameId", "PlayerId");
+
+                    b.ToTable("game_awards", (string)null);
+                });
+
             modelBuilder.Entity("NorthPole.Data.Entities.GamePlayerRecord", b =>
                 {
                     b.Property<long>("Id")
@@ -403,6 +439,15 @@ namespace NorthPole.Data.Migrations
                     b.HasOne("NorthPole.Data.Entities.AdminUser", null)
                         .WithMany()
                         .HasForeignKey("AdminUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("NorthPole.Data.Entities.GameAwardRecord", b =>
+                {
+                    b.HasOne("NorthPole.Data.Entities.GameRecord", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -12,6 +12,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<GameRecord> Games => Set<GameRecord>();
     public DbSet<GamePlayerRecord> GamePlayers => Set<GamePlayerRecord>();
     public DbSet<GameRoundRecord> GameRounds => Set<GameRoundRecord>();
+    public DbSet<GameAwardRecord> GameAwards => Set<GameAwardRecord>();
     public DbSet<ScoreEventRecord> ScoreEvents => Set<ScoreEventRecord>();
     public DbSet<RoomSnapshotRecord> RoomSnapshots => Set<RoomSnapshotRecord>();
     public DbSet<LogRecord> Logs => Set<LogRecord>();
@@ -96,6 +97,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.HasKey(x => x.Code);
             e.Property(x => x.Code).HasMaxLength(8);
             e.Property(x => x.State).HasColumnType("jsonb");
+        });
+
+        b.Entity<GameAwardRecord>(e =>
+        {
+            e.ToTable("game_awards");
+            e.Property(x => x.Icon).HasMaxLength(16);
+            e.Property(x => x.Title).HasMaxLength(80);
+            e.Property(x => x.Why).HasMaxLength(160);
+            e.HasIndex(x => new { x.GameId, x.PlayerId });
+            e.HasOne<GameRecord>().WithMany().HasForeignKey(x => x.GameId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<GameRoundRecord>(e =>
