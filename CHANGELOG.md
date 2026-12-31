@@ -2,6 +2,13 @@
 
 All notable changes to Holiday Party Night (Christmas edition: North Pole Party Night). Versions follow [Semantic Versioning](https://semver.org/); this file is written by [release-please](https://github.com/googleapis/release-please) from conventional commit titles (see [docs/ci-cd.md](docs/ci-cd.md)).
 
+## [1.29.0](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.28.1...v1.29.0) (2026-12-31)
+
+
+### Features
+
+* **party:** everyone gets an award, an optional no-losers way to play ([#292](https://github.com/jasonkryst/HolidayPartyNight/issues/292)) ([6251ceb](https://github.com/jasonkryst/HolidayPartyNight/commit/6251ceb515501c31e67786ae73e20c5100db3268))
+
 ## [1.28.1](https://github.com/jasonkryst/HolidayPartyNight/compare/v1.28.0...v1.28.1) (2026-12-31)
 
 
