@@ -254,7 +254,7 @@ public sealed partial class Room
 
     // ---------------------------------------------------------------- flow
 
-    public string? Configure(Guid byPlayer, IReadOnlyList<string>? playlist, Pace? pace, bool? doubleFinale = null, bool? surprises = null)
+    public string? Configure(Guid byPlayer, IReadOnlyList<string>? playlist, Pace? pace, bool? doubleFinale = null, bool? surprises = null, Ending? ending = null)
     {
         lock (_sync)
         {
@@ -269,6 +269,7 @@ public sealed partial class Room
             if (pace is not null) Pace = pace.Value;
             if (doubleFinale is not null) DoubleFinale = doubleFinale.Value;
             if (surprises is not null) Surprises = surprises.Value;
+            if (ending is not null) Ending = ending.Value;
             MarkDirty();
             Changed();
             return null;
@@ -473,6 +474,7 @@ public sealed partial class Room
     /// <summary>Live "North Pole News" headlines about how the round changed the standings.</summary>
     private void RoundHeadlines()
     {
+        if (ScoresHidden) return; // leads, climbs, hauls and shutouts are all standings
         var gameName = _module is null ? "that game" : Edition.Skin(_module.Info).Name;
         var after = RankMap();
         var leader = Ranking().FirstOrDefault();
@@ -680,11 +682,11 @@ public sealed partial class Room
         _stageEndsAt = null;
         _module = null;
         Cue("finale");
-        _awards = ComputeAwards();
+        _awards = ScoresHidden ? AwardsForEveryone() : ComputeAwards();
         _mission = null;
         BatchWhispers();
         foreach (var a in _awards) AddNews("award", $"{a.Icon} {a.Title}: {a.Player.Name}! {a.Why}", a.Player.Avatar);
-        if (Ranking().FirstOrDefault() is { Score: > 0 } champ) AddNews("win", Edition.Say("news.win", ("name", champ.Name), ("score", champ.Score.ToString("N0", System.Globalization.CultureInfo.InvariantCulture))), champ.Avatar);
+        if (!ScoresHidden && Ranking().FirstOrDefault() is { Score: > 0 } champ) AddNews("win", Edition.Say("news.win", ("name", champ.Name), ("score", champ.Score.ToString("N0", System.Globalization.CultureInfo.InvariantCulture))), champ.Avatar);
         FlushWhispers();
         _observer.GameEnded(this, Ranking());
         MarkDirty();
@@ -694,7 +696,8 @@ public sealed partial class Room
     /// <summary>When on, the last game of a multi-game party scores double.</summary>
     public bool DoubleFinale { get; private set; } = true;
 
-    private bool IsFinaleRound => DoubleFinale && _playlist.Count > 1 && _roundIndex == _playlist.Count - 1;
+    // An everyone-wins party has no standings to shake up, so no double-points finale.
+    private bool IsFinaleRound => DoubleFinale && !ScoresHidden && _playlist.Count > 1 && _roundIndex == _playlist.Count - 1;
 
     private const string SideBetReason = "side-bet", GiftReason = "mystery-gift", MissionReason = "mission", PredictionReason = "prediction";
 
@@ -783,18 +786,19 @@ public sealed partial class Room
             pace = Pace.ToString().ToLowerInvariant(),
             doubleFinale = DoubleFinale,
             finale = IsFinaleRound,
+            ending = Ending.ToString().ToLowerInvariant(),
             maxPlayers = MaxPlayers,
             players = _players.OrderBy(p => p.JoinOrder).Select(p => new
             {
                 id = p.Id,
                 name = p.Name,
                 avatar = p.Avatar,
-                score = p.Score,
-                roundPoints = _roundPoints.GetValueOrDefault(p.Id),
+                score = ScoresHidden ? 0 : p.Score,
+                roundPoints = ScoresHidden ? 0 : _roundPoints.GetValueOrDefault(p.Id),
                 connected = p.Connected,
                 isHeadElf = headElf?.Id == p.Id,
             }),
-            ranking = Ranking().Select(p => p.Id),
+            ranking = ScoresHidden ? _players.OrderBy(p => p.JoinOrder).Select(p => p.Id) : Ranking().Select(p => p.Id),
             playlist = _playlist.Select(Info),
             edition = Edition.Id,
             occasion = OccasionView(),
@@ -819,7 +823,7 @@ public sealed partial class Room
         var headElf = HeadElf();
         var isHeadElf = headElf?.Id == p.Id;
         var participant = _ctx?.IsParticipant(p) ?? false;
-        var rank = Ranking().ToList().IndexOf(p) + 1;
+        var rank = ScoresHidden ? 0 : Ranking().ToList().IndexOf(p) + 1;
         return new
         {
             roomCode = Code,
@@ -830,7 +834,8 @@ public sealed partial class Room
             pace = Pace.ToString().ToLowerInvariant(),
             doubleFinale = DoubleFinale,
             finale = IsFinaleRound,
-            you = new { id = p.Id, name = p.Name, avatar = p.Avatar, score = p.Score, rank, roundPoints = _roundPoints.GetValueOrDefault(p.Id), isHeadElf },
+            ending = Ending.ToString().ToLowerInvariant(),
+            you = new { id = p.Id, name = p.Name, avatar = p.Avatar, score = ScoresHidden ? 0 : p.Score, rank, roundPoints = ScoresHidden ? 0 : _roundPoints.GetValueOrDefault(p.Id), isHeadElf },
             headElfName = headElf?.Name,
             playerCount = _players.Count,
             players = _players.OrderBy(x => x.JoinOrder).Select(x => new { id = x.Id, name = x.Name, avatar = x.Avatar, connected = x.Connected }),
@@ -882,6 +887,7 @@ public sealed partial class Room
                 CreatedAt = CreatedAt,
                 Stage = midRound ? RoomStage.RoundIntro : Stage,
                 Pace = Pace,
+                PartyEnding = Ending,
                 DoubleFinale = DoubleFinale,
                 Surprises = Surprises,
                 Edition = Edition.Id,
@@ -920,6 +926,7 @@ public sealed partial class Room
             room.CreatedAt = state.CreatedAt;
             room.Pace = state.Pace;
             room.DoubleFinale = state.DoubleFinale;
+            room.Ending = state.PartyEnding;
             room.Surprises = state.Surprises;
             room.Occasion = room.Edition.Occasions.FirstOrDefault(o => o.Id == state.Occasion) ?? room.Occasion;
             // Saves from before editions are Christmas parties, already under way unless still in the lobby.

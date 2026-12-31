@@ -141,7 +141,7 @@ function round(gameId: string, reveal: boolean, d: PreviewDraft): { phase: strin
 export function previewView(req: PreviewRequest): HostView | null {
   const now = Date.now()
   const base = {
-    roomCode: 'XMAS', gameId: 'preview', version: 1, serverNow: now, pace: 'normal' as const, doubleFinale: false,
+    roomCode: 'XMAS', gameId: 'preview', version: 1, serverNow: now, pace: 'normal' as const, doubleFinale: false, ending: 'podium' as const,
     awards: null, finale: false, maxPlayers: 10, ranking: ELVES.map((e) => e.id), playlist: [req.game],
     players: ELVES.map((p, i) => ({ ...p, score: 4200 - i * 550, roundPoints: 0, connected: true, isHeadElf: i === 0 })),
   }

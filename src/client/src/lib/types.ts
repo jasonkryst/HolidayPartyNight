@@ -39,6 +39,8 @@ interface CommonView {
   stageEndsAt: number
   pace: 'normal' | 'relaxed'
   doubleFinale: boolean
+  /** 'everyone': a no-losers party (#247). Totals and ranks are hidden (the server sends 0) and everyone gets an award. */
+  ending: 'podium' | 'everyone'
   /** Superlatives, only once the party is finished. */
   awards: PartyAward[] | null
   /** The guest of honor's player id, if the host crowned someone. */

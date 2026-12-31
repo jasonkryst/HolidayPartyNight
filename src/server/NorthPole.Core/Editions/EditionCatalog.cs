@@ -67,6 +67,7 @@ public sealed partial class EditionCatalog
         Skins = f.Skins ?? [],
         Words = f.Words,
         Awards = f.Awards,
+        Cheers = f.Cheers ?? [],
         Missions = f.Missions,
         QuickNotes = f.QuickNotes,
         Reactions = f.Reactions,
@@ -86,6 +87,11 @@ public sealed partial class EditionCatalog
             if (e.Avatars.Count < Rooms.Room.MaxPlayers) problems.Add($"{e.Id}: needs at least {Rooms.Room.MaxPlayers} avatars (one per player)");
             if (e.Avatars.Distinct().Count() != e.Avatars.Count) problems.Add($"{e.Id}: duplicate avatars");
             if (e.Missions.Count == 0) problems.Add($"{e.Id}: no missions");
+            // Everyone-gets-an-award parties need one distinct cheer per seat, none sharing a regular award's title.
+            if (e.Cheers.Count < Rooms.Room.MaxPlayers) problems.Add($"{e.Id}: needs at least {Rooms.Room.MaxPlayers} cheers, has {e.Cheers.Count}");
+            foreach (var dup in e.Cheers.GroupBy(c => c.Title, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1)) problems.Add($"{e.Id}: cheer '{dup.Key}' twice");
+            foreach (var cheer in e.Cheers.Where(ch => e.Awards.Values.Any(a => string.Equals(a.Title, ch.Title, StringComparison.OrdinalIgnoreCase)))) problems.Add($"{e.Id}: cheer '{cheer.Title}' is also an award");
+            foreach (var cheer in e.Cheers.Where(ch => string.IsNullOrWhiteSpace(ch.Icon) || string.IsNullOrWhiteSpace(ch.Title) || string.IsNullOrWhiteSpace(ch.Why) || ch.Title.Length > 40 || ch.Why.Length > 80)) problems.Add($"{e.Id}: cheer '{cheer.Title}' needs an icon, a title up to 40 and a why up to 80 characters");
             if (e.Reactions.Count is < 4 or > 10 || e.Reactions.Distinct().Count() != e.Reactions.Count) problems.Add($"{e.Id}: needs 4–10 distinct reactions");
             ValidateLook(e, problems);
             ValidateOccasions(e, problems);
@@ -172,5 +178,5 @@ public sealed partial class EditionCatalog
         AvatarArt[] Avatars, string[] Games, Dictionary<string, GameSkin>? Skins,
         Dictionary<string, string> Words, Dictionary<string, AwardText> Awards,
         string[] Missions, string[] QuickNotes, string[] Reactions,
-        EditionLook? Look, Song[]? Music, Occasion[]? Occasions = null);
+        EditionLook? Look, Song[]? Music, Occasion[]? Occasions = null, AwardText[]? Cheers = null);
 }

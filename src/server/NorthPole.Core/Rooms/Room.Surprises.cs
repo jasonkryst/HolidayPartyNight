@@ -105,7 +105,7 @@ public sealed partial class Room
 
         // Santa's Mystery Gift: someone in the bottom half gets a boost.
         var connected = Ranking().Where(p => p.Connected).ToList();
-        if (Surprises && connected.Count >= 2 && _random.NextDouble() < GiftChance)
+        if (Surprises && !ScoresHidden && connected.Count >= 2 && _random.NextDouble() < GiftChance)
         {
             var bottom = connected.Skip(connected.Count / 2).ToList();
             var lucky = bottom[_random.Next(bottom.Count)];
@@ -122,7 +122,8 @@ public sealed partial class Room
             _mission = null;
         }
 
-        // A personal line about the standings for everyone.
+        // A personal line about the standings for everyone (none when scores are hidden).
+        if (ScoresHidden) return;
         var after = RankMap();
         var ranked = Ranking().ToList();
         foreach (var p in _players)
@@ -211,7 +212,7 @@ public sealed partial class Room
         }
     }
 
-    private bool BetsOpen => Surprises && !_ending && Stage == RoomStage.RoundResults && _roundIndex + 1 < _playlist.Count && _players.Count(p => p.Connected) >= 3;
+    private bool BetsOpen => Surprises && !ScoresHidden && !_ending && Stage == RoomStage.RoundResults && _roundIndex + 1 < _playlist.Count && _players.Count(p => p.Connected) >= 3;
 
     private object SurprisesPlayerView(Player p, bool isHeadElf)
     {

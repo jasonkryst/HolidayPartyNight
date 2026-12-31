@@ -100,7 +100,7 @@ export function HostStage({ view, query, onNext, onLeave, readOnly = false, watc
 
   return (
     <div ref={root} className={`tv tv--${view.stage}`}>
-      <Garland players={view.players} active={answered} showScores={view.stage !== 'lobby'} guestId={view.guestId} championId={view.champion?.id} />
+      <Garland players={view.players} active={answered} showScores={view.stage !== 'lobby' && view.ending !== 'everyone'} guestId={view.guestId} championId={view.champion?.id} />
       <main className="tv__main">
         {paused && <FitBox min={0.5}><PauseScreen view={view} /></FitBox>}
         {/* Hidden, not removed, while paused: a game's screen keeps what it had (a half-finished drawing). */}
@@ -208,11 +208,11 @@ function Results({ view }: { view: HostView }) {
   return (
     <section className="results">
       <h1 className="results__title">After {view.game?.name}</h1>
-      <Scoreboard players={ranked} guestId={view.guestId} />
+      <Scoreboard players={ranked} guestId={view.guestId} plain={view.ending === 'everyone'} />
       <FinalWhistle view={view} />
       {view.spotlight && <Spotlight view={view} wall={view.spotlight} />}
       <div className="results__foot">
-        <p className="results__next">{view.predictions?.waiting ? 'The podium is waiting for the final whistle… 🏁' : next ? <>Up next: <strong>{next.icon} {next.name}</strong></> : 'Next: crowning the champion! 👑'}</p>
+        <p className="results__next">{view.predictions?.waiting ? 'The podium is waiting for the final whistle… 🏁' : next ? <>Up next: <strong>{next.icon} {next.name}</strong></> : view.ending === 'everyone' ? 'Next: an award for everyone! 🎉' : 'Next: crowning the champion! 👑'}</p>
         {view.surprises?.betsOpen && (
           <p className="results__bets">🎯 Side bets are open on your phones: who wins {next?.name}? <strong>{view.surprises.betCount}</strong> {view.surprises.betCount === 1 ? 'bet' : 'bets'} in</p>
         )}
@@ -242,20 +242,23 @@ function Spotlight({ view, wall }: { view: HostView; wall: Shoutout[] }) {
   )
 }
 
-export function Scoreboard({ players, guestId }: { players: HostPlayer[]; guestId?: string | null }) {
+/** The standings; `plain` (a no-losers party, #247) lists everyone with no places, bars or points. */
+export function Scoreboard({ players, guestId, plain = false }: { players: HostPlayer[]; guestId?: string | null; plain?: boolean }) {
   const max = Math.max(1, ...players.map((p) => p.score))
   return (
     // More than 6 players: two columns (top half left, the rest right) so everyone fits on the TV;
     // past 10 (up to 16) the rows get slimmer too.
-    <ol className={`board${players.length > 6 ? ' board--two' : ''}${players.length > DENSE_AFTER ? ' board--dense' : ''}`} style={players.length > 6 ? { gridTemplateRows: `repeat(${Math.ceil(players.length / 2)}, auto)` } : undefined}>
+    <ol className={`board${plain ? ' board--plain' : ''}${players.length > 6 ? ' board--two' : ''}${players.length > DENSE_AFTER ? ' board--dense' : ''}`} style={players.length > 6 ? { gridTemplateRows: `repeat(${Math.ceil(players.length / 2)}, auto)` } : undefined}>
       {players.map((p, i) => (
         <li key={p.id} className="board__row" style={{ animationDelay: `${i * 70}ms` }}>
-          <span className="board__place">{i + 1}</span>
+          {!plain && <span className="board__place">{i + 1}</span>}
           <Crowned on={p.id === guestId}><Avatar id={p.avatar} size={56} off={!p.connected} /></Crowned>
           <span className="board__name">{p.name}</span>
-          <span className="board__bar"><span style={{ width: `${(p.score / max) * 100}%` }} /></span>
-          {p.roundPoints > 0 && <span className="board__delta">+{p.roundPoints.toLocaleString()}</span>}
-          <span className="board__score">{p.score.toLocaleString()}</span>
+          {!plain && <>
+            <span className="board__bar"><span style={{ width: `${(p.score / max) * 100}%` }} /></span>
+            {p.roundPoints > 0 && <span className="board__delta">+{p.roundPoints.toLocaleString()}</span>}
+            <span className="board__score">{p.score.toLocaleString()}</span>
+          </>}
         </li>
       ))}
     </ol>
@@ -264,6 +267,12 @@ export function Scoreboard({ players, guestId }: { players: HostPlayer[]; guestI
 
 /** Alternates between the podium and the awards ceremony. */
 function Podium({ view }: { view: HostView }) {
+  // A no-losers party (#247) has no podium: everyone's award is the ending.
+  if (view.ending === 'everyone') return <Awards view={view} everyone />
+  return <RankedEnding view={view} />
+}
+
+function RankedEnding({ view }: { view: HostView }) {
   const awards = view.awards ?? []
   const [showAwards, setShowAwards] = useState(false)
   useEffect(() => {
@@ -274,14 +283,18 @@ function Podium({ view }: { view: HostView }) {
   return showAwards && awards.length ? <Awards view={view} /> : <PodiumSteps view={view} />
 }
 
-function Awards({ view }: { view: HostView }) {
+function Awards({ view, everyone = false }: { view: HostView; everyone?: boolean }) {
+  const w = useWords()
+  const awards = view.awards ?? []
+  const many = awards.length > 6
   useEffect(() => { playCue('fanfare') }, [])
   return (
-    <section className="awards">
-      <h1 className="podium__title">🏅 Awards night</h1>
-      <ul className="awards__grid">
-        {(view.awards ?? []).map((a, i) => (
-          <li key={a.title} className="award" style={{ animationDelay: `${0.3 + i * 0.9}s` }}>
+    <section className={`awards${everyone ? ' awards--everyone' : ''}`}>
+      {everyone && <Confetti run />}
+      <h1 className="podium__title">{everyone ? '🎉 An award for everyone!' : '🏅 Awards night'}</h1>
+      <ul className={`awards__grid${many ? ' awards__grid--many' : ''}`}>
+        {awards.map((a, i) => (
+          <li key={a.title} className="award" style={{ animationDelay: `${0.3 + i * (many ? 0.35 : 0.9)}s` }}>
             <span className="award__icon" aria-hidden="true">{a.icon}</span>
             <span className="award__title">{a.title}</span>
             <span className="award__who"><Avatar id={a.player.avatar} size={44} /> {a.player.name}</span>
@@ -289,6 +302,7 @@ function Awards({ view }: { view: HostView }) {
           </li>
         ))}
       </ul>
+      {everyone && <p className="muted">The {w('host')} can start another party from their phone.</p>}
     </section>
   )
 }

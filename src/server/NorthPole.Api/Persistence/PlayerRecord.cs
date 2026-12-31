@@ -16,7 +16,8 @@ public static class PlayerRecord
     public const int PlaysToRank = 3;
     public const int RecentParties = 10;
 
-    public sealed record Party(Guid Id, string Edition, DateTimeOffset? EndedAt);
+    /// <param name="Everyone">A no-losers party (#247): nobody has a place, and everyone stayed for the record's purposes.</param>
+    public sealed record Party(Guid Id, string Edition, DateTimeOffset? EndedAt, bool Everyone = false);
     /// <param name="Rank">Final placing. Null for someone who left before the end.</param>
     public sealed record Seat(Guid GameId, Guid PlayerId, Guid ProfileId, int Score, int? Rank, DateTimeOffset JoinedAt);
     public sealed record Round(Guid GameId, int Index, string GameType, DateTimeOffset StartedAt);
@@ -28,7 +29,7 @@ public static class PlayerRecord
     /// <param name="Of">How many players are ranked at this game.</param>
     public sealed record GameLine(string Id, string Name, string Icon, int Plays, int Average, int Best, int? Rank, int? Of);
     public sealed record EditionLine(string Id, string Name, string Emoji, int Parties, int Wins, int BestScore);
-    public sealed record RecentLine(DateTimeOffset? EndedAt, string Edition, string Emoji, int? Rank, int Score, TopMoment? Top);
+    public sealed record RecentLine(DateTimeOffset? EndedAt, string Edition, string Emoji, int? Rank, int Score, TopMoment? Top, bool Everyone = false);
     public sealed record TopMoment(string Name, string Icon, int Points);
 
     private sealed record Play(Guid GameId, Guid ProfileId, string GameType, int Points, DateTimeOffset StartedAt);
@@ -36,7 +37,7 @@ public static class PlayerRecord
     public static async Task<View> LoadAsync(AppDbContext db, Guid profileId, GameCatalog catalog, CancellationToken ct)
     {
         var games = db.Games.AsNoTracking().Where(g => g.Status == "finished" && g.Players.Any(p => p.ProfileId == profileId));
-        var parties = await games.Select(g => new Party(g.Id, g.Edition, g.EndedAt)).ToListAsync(ct);
+        var parties = await games.Select(g => new Party(g.Id, g.Edition, g.EndedAt, g.Ending == "everyone")).ToListAsync(ct);
         if (parties.Count == 0) return new View(0);
         var ids = games.Select(g => g.Id);
         var seats = await db.GamePlayers.AsNoTracking().Where(p => p.ProfileId != null && ids.Contains(p.GameId))
@@ -60,7 +61,7 @@ public static class PlayerRecord
         var attended = parties.Where(p => mine.ContainsKey(p.Id)).OrderByDescending(p => p.EndedAt).ToList();
         if (attended.Count == 0) return new View(0);
 
-        var plays = PlaysOf(seats, rounds, points).Where(p => catalog.Contains(p.GameType)).ToList();
+        var plays = PlaysOf(seats, rounds, points, parties.Where(p => p.Everyone).Select(p => p.Id).ToHashSet()).Where(p => catalog.Contains(p.GameType)).ToList();
         var editionOf = attended.ToDictionary(p => p.Id, p => editions.Get(p.Edition));
         GameInfo Skinned(Play p) => editionOf[p.GameId].Skin(catalog.Info(p.GameType));
 
@@ -91,7 +92,7 @@ public static class PlayerRecord
             attended.Take(RecentParties).Select(p =>
             {
                 var top = tops.TryGetValue(p.Id, out var t) ? new TopMoment(Skinned(t).Name, Skinned(t).Icon, t.Points) : null;
-                return new RecentLine(p.EndedAt, editionOf[p.Id].Label, editionOf[p.Id].Emoji, mine[p.Id].Rank, mine[p.Id].Score, top);
+                return new RecentLine(p.EndedAt, editionOf[p.Id].Label, editionOf[p.Id].Emoji, mine[p.Id].Rank, mine[p.Id].Score, top, p.Everyone);
             }).ToList());
     }
 
@@ -99,7 +100,7 @@ public static class PlayerRecord
     /// Who played what. A round with no points is still a play, or averages would only count good rounds,
     /// unless they weren't there for it: they joined after it began, or left the party early.
     /// </summary>
-    private static IEnumerable<Play> PlaysOf(IReadOnlyList<Seat> seats, IReadOnlyList<Round> rounds, IReadOnlyList<RoundPoints> points)
+    private static IEnumerable<Play> PlaysOf(IReadOnlyList<Seat> seats, IReadOnlyList<Round> rounds, IReadOnlyList<RoundPoints> points, IReadOnlySet<Guid> everyone)
     {
         var scored = points.ToDictionary(p => (p.GameId, p.PlayerId, p.Round, p.GameType), p => p.Points);
         var seatsAt = seats.ToLookup(s => s.GameId);
@@ -107,7 +108,8 @@ public static class PlayerRecord
             foreach (var s in seatsAt[r.GameId])
             {
                 var has = scored.TryGetValue((r.GameId, s.PlayerId, r.Index, r.GameType), out var pts);
-                if (has || (s.Rank is not null && s.JoinedAt <= r.StartedAt)) yield return new Play(r.GameId, s.ProfileId, r.GameType, pts, r.StartedAt);
+                // No ranks in a no-losers party, so there everyone who'd joined counts as there for the round.
+                if (has || ((s.Rank is not null || everyone.Contains(r.GameId)) && s.JoinedAt <= r.StartedAt)) yield return new Play(r.GameId, s.ProfileId, r.GameType, pts, r.StartedAt);
             }
     }
 

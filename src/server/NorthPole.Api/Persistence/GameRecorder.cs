@@ -18,6 +18,7 @@ public sealed class GameRecorder(DbWriteQueue queue) : IRoomObserver
             Pace = room.Pace.ToString().ToLowerInvariant(),
             Edition = room.Edition.Id,
             Occasion = room.Occasion?.Id,
+            Ending = room.Ending.ToString().ToLowerInvariant(),
             Players = players.Select(p => new GamePlayerRecord { GameId = room.GameId, PlayerId = p.Id, Name = p.Name, Avatar = p.Avatar, JoinedAt = p.JoinedAt, ProfileId = p.ProfileId }).ToList(),
         };
         queue.Enqueue(db => { db.Games.Add(record); return Task.CompletedTask; });
@@ -95,10 +96,12 @@ public sealed class GameRecorder(DbWriteQueue queue) : IRoomObserver
     {
         var game = room.GameId;
         var scores = ranking.Select(p => (p.Id, p.Score)).ToList();
+        var everyone = room.ScoresHidden;
         var now = DateTimeOffset.UtcNow;
         queue.Enqueue(async db =>
         {
-            await UpdateScores(db, game, scores, ranks: true);
+            // A no-losers party (#247) keeps its scores for game averages, but nobody gets a place.
+            await UpdateScores(db, game, scores, ranks: !everyone);
             await db.Games.Where(g => g.Id == game)
                 .ExecuteUpdateAsync(s => s.SetProperty(g => g.Status, "finished").SetProperty(g => g.EndedAt, now));
         });

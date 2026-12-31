@@ -103,7 +103,7 @@ function RecordButton({ record }: { record: PlayerRecord }) {
                   <strong>{p.endedAt ? day(p.endedAt) : p.edition}</strong>
                   <small>{n(p.score)} points{p.top && <> · best: {p.top.icon} {p.top.name}, {n(p.top.points)}</>}</small>
                 </span>
-                {p.rank && <span className="recordpage__place">{place(p.rank)}</span>}
+                {p.everyone ? <span className="recordpage__place" title="Everyone got an award">🎉</span> : p.rank && <span className="recordpage__place">{place(p.rank)}</span>}
               </li>
             ))}
           </Section>
