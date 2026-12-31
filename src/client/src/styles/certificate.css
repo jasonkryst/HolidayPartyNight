@@ -1,0 +1,30 @@
+/* ------------------------------------------------------------ award certificate (#239) */
+/* Only ever printed: on screen it isn't shown; when printing, it's the only thing on the page. */
+.certificate { display: none; }
+
+@media print {
+  @page { size: auto; margin: 12mm; }
+  html, body { background: #fff !important; }
+  body > #root, canvas.snow { display: none !important; }
+  .certificate {
+    display: flex; align-items: center; justify-content: center;
+    /* Fits the printable area of both A4 (186×273 mm) and US Letter (192×255 mm) at 12 mm margins. */
+    width: 100%; height: 250mm; box-sizing: border-box; break-inside: avoid; page-break-inside: avoid;
+    color: #1d2a24; font-family: var(--font-body, system-ui, sans-serif);
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .certificate__frame {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5mm;
+    width: 100%; height: 100%; box-sizing: border-box; padding: 14mm 12mm; text-align: center;
+    /* The edition's colours: a gilt frame around a pine one, on white paper to save ink. */
+    border: 3mm double var(--pine, #0e3b2e); outline: 1.2mm solid var(--gilt, #f2b53a); outline-offset: -6mm;
+    border-radius: 4mm;
+  }
+  .certificate__kicker { margin: 0; font-size: 14pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pine, #0e3b2e); }
+  .certificate__heading { margin: 0; font-family: var(--font-display, Georgia, serif); font-size: 32pt; color: var(--pine, #0e3b2e); }
+  .certificate__icon { font-size: 64pt; line-height: 1; }
+  .certificate__title { margin: 0; font-family: var(--font-display, Georgia, serif); font-weight: 800; font-size: 28pt; color: var(--cranberry-on-paper, #8f1a27); }
+  .certificate__to { margin: 0; font-size: 13pt; font-style: italic; }
+  .certificate__name { margin: 0; padding: 0 8mm 2mm; border-bottom: 0.6mm solid var(--gilt, #f2b53a); font-family: var(--font-display, Georgia, serif); font-size: 26pt; font-weight: 800; overflow-wrap: anywhere; max-width: 100%; }
+  .certificate__why { margin: 0; font-size: 14pt; }
+}

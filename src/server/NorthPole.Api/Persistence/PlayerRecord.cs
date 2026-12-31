@@ -19,7 +19,11 @@ public static class PlayerRecord
     /// <param name="Everyone">A no-losers party (#247): nobody has a place, and everyone stayed for the record's purposes.</param>
     public sealed record Party(Guid Id, string Edition, DateTimeOffset? EndedAt, bool Everyone = false);
     /// <param name="Rank">Final placing. Null for someone who left before the end.</param>
-    public sealed record Seat(Guid GameId, Guid PlayerId, Guid ProfileId, int Score, int? Rank, DateTimeOffset JoinedAt);
+    /// <param name="Name">What they called themselves at that party (for its certificate, #239).</param>
+    public sealed record Seat(Guid GameId, Guid PlayerId, Guid ProfileId, int Score, int? Rank, DateTimeOffset JoinedAt, string? Name = null);
+    /// <summary>An award given to a seat at a party's end (#239).</summary>
+    public sealed record SeatAward(Guid GameId, Guid PlayerId, string Icon, string Title, string Why);
+    public sealed record AwardLine(string Icon, string Title, string Why);
     public sealed record Round(Guid GameId, int Index, string GameType, DateTimeOffset StartedAt);
     public sealed record RoundPoints(Guid GameId, Guid PlayerId, int Round, string GameType, int Points);
 
@@ -29,7 +33,9 @@ public static class PlayerRecord
     /// <param name="Of">How many players are ranked at this game.</param>
     public sealed record GameLine(string Id, string Name, string Icon, int Plays, int Average, int Best, int? Rank, int? Of);
     public sealed record EditionLine(string Id, string Name, string Emoji, int Parties, int Wins, int BestScore);
-    public sealed record RecentLine(DateTimeOffset? EndedAt, string Edition, string Emoji, int? Rank, int Score, TopMoment? Top, bool Everyone = false);
+    /// <param name="Name">Their name at that party, and <paramref name="Awards"/> what they won there: enough to print a certificate (#239).</param>
+    public sealed record RecentLine(DateTimeOffset? EndedAt, string Edition, string Emoji, int? Rank, int Score, TopMoment? Top, bool Everyone = false,
+        string? Name = null, IReadOnlyList<AwardLine>? Awards = null);
     public sealed record TopMoment(string Name, string Icon, int Points);
 
     private sealed record Play(Guid GameId, Guid ProfileId, string GameType, int Points, DateTimeOffset StartedAt);
@@ -41,7 +47,10 @@ public static class PlayerRecord
         if (parties.Count == 0) return new View(0);
         var ids = games.Select(g => g.Id);
         var seats = await db.GamePlayers.AsNoTracking().Where(p => p.ProfileId != null && ids.Contains(p.GameId))
-            .Select(p => new Seat(p.GameId, p.PlayerId, p.ProfileId!.Value, p.Score, p.Rank, p.JoinedAt)).ToListAsync(ct);
+            .Select(p => new Seat(p.GameId, p.PlayerId, p.ProfileId!.Value, p.Score, p.Rank, p.JoinedAt, p.Name)).ToListAsync(ct);
+        var mySeats = seats.Where(s => s.ProfileId == profileId).Select(s => s.PlayerId).ToList();
+        var awards = await db.GameAwards.AsNoTracking().Where(a => ids.Contains(a.GameId) && mySeats.Contains(a.PlayerId))
+            .Select(a => new SeatAward(a.GameId, a.PlayerId, a.Icon, a.Title, a.Why)).ToListAsync(ct);
         var rounds = await db.GameRounds.AsNoTracking().Where(r => r.EndedAt != null && ids.Contains(r.GameId))
             .Select(r => new Round(r.GameId, r.RoundIndex, r.GameType, r.StartedAt)).ToListAsync(ct);
         var bonuses = Room.BonusReasons;
@@ -49,11 +58,11 @@ public static class PlayerRecord
             .GroupBy(e => new { e.GameId, e.PlayerId, e.RoundIndex, e.GameType })
             .Select(g => new RoundPoints(g.Key.GameId, g.Key.PlayerId, g.Key.RoundIndex, g.Key.GameType, g.Sum(e => e.Points)))
             .ToListAsync(ct);
-        return Build(profileId, parties, seats, rounds, points, catalog, EditionCatalog.Shared);
+        return Build(profileId, parties, seats, rounds, points, catalog, EditionCatalog.Shared, awards);
     }
 
     public static View Build(Guid me, IReadOnlyList<Party> parties, IReadOnlyList<Seat> seats, IReadOnlyList<Round> rounds,
-        IReadOnlyList<RoundPoints> points, GameCatalog catalog, EditionCatalog editions)
+        IReadOnlyList<RoundPoints> points, GameCatalog catalog, EditionCatalog editions, IReadOnlyList<SeatAward>? awards = null)
     {
         // The same phone can have had two seats at one party (it left and joined again): the better one counts.
         var mine = seats.Where(s => s.ProfileId == me).GroupBy(s => s.GameId)
@@ -92,7 +101,10 @@ public static class PlayerRecord
             attended.Take(RecentParties).Select(p =>
             {
                 var top = tops.TryGetValue(p.Id, out var t) ? new TopMoment(Skinned(t).Name, Skinned(t).Icon, t.Points) : null;
-                return new RecentLine(p.EndedAt, editionOf[p.Id].Label, editionOf[p.Id].Emoji, mine[p.Id].Rank, mine[p.Id].Score, top, p.Everyone);
+                // Awards from any of their seats at that party (a phone that rejoined has two).
+                var seatIds = seats.Where(s => s.ProfileId == me && s.GameId == p.Id).Select(s => s.PlayerId).ToHashSet();
+                var won = (awards ?? []).Where(a => a.GameId == p.Id && seatIds.Contains(a.PlayerId)).Select(a => new AwardLine(a.Icon, a.Title, a.Why)).ToList();
+                return new RecentLine(p.EndedAt, editionOf[p.Id].Label, editionOf[p.Id].Emoji, mine[p.Id].Rank, mine[p.Id].Score, top, p.Everyone, mine[p.Id].Name, won);
             }).ToList());
     }
 

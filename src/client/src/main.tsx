@@ -14,6 +14,7 @@ import './styles/admin.css'
 import './styles/short-phone.css'
 import './styles/editions.css'
 import './styles/daylight.css'
+import './styles/certificate.css'
 
 installClientLogging()
 

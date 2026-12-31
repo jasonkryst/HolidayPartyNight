@@ -92,6 +92,18 @@ public sealed class GamePlayerRecord
     public DateTimeOffset JoinedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+/// <summary>An award handed out at a party's end (#239), so its certificate can be printed later from the player's record.</summary>
+public sealed class GameAwardRecord
+{
+    public long Id { get; set; }
+    public Guid GameId { get; set; }
+    /// <summary>The seat (game_players.PlayerId) it went to; the name is on that seat.</summary>
+    public Guid PlayerId { get; set; }
+    public required string Icon { get; set; }
+    public required string Title { get; set; }
+    public required string Why { get; set; }
+}
+
 public sealed class GameRoundRecord
 {
     public long Id { get; set; }

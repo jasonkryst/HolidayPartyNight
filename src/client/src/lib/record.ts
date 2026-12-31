@@ -13,7 +13,9 @@ export interface PlayerRecord {
   bestGame: GameLine | null
   games: GameLine[] | null
   editions: { id: string; name: string; emoji: string; parties: number; wins: number; bestScore: number }[] | null
-  recent: { endedAt: string | null; edition: string; emoji: string; rank: number | null; score: number; top: { name: string; icon: string; points: number } | null; everyone?: boolean }[] | null
+  recent: { endedAt: string | null; edition: string; emoji: string; rank: number | null; score: number; top: { name: string; icon: string; points: number } | null; everyone?: boolean
+    /** Their name at that party and what they won there, for printing certificates (#239). */
+    name?: string | null; awards?: { icon: string; title: string; why: string }[] | null }[] | null
 }
 
 /** Kept until the page is reloaded or another party ends. */

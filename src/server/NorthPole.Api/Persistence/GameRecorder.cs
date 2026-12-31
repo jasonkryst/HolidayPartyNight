@@ -97,9 +97,12 @@ public sealed class GameRecorder(DbWriteQueue queue) : IRoomObserver
         var game = room.GameId;
         var scores = ranking.Select(p => (p.Id, p.Score)).ToList();
         var everyone = room.ScoresHidden;
+        var awards = room.GivenAwards;
         var now = DateTimeOffset.UtcNow;
         queue.Enqueue(async db =>
         {
+            // Saved so each player can print their certificate later (#239). Edition text, never anything typed by players.
+            db.GameAwards.AddRange(awards.Select(a => new GameAwardRecord { GameId = game, PlayerId = a.PlayerId, Icon = Clip(a.Icon, 16), Title = Clip(a.Title, 80), Why = Clip(a.Why, 160) }));
             // A no-losers party (#247) keeps its scores for game averages, but nobody gets a place.
             await UpdateScores(db, game, scores, ranks: !everyone);
             await db.Games.Where(g => g.Id == game)
@@ -120,4 +123,6 @@ public sealed class GameRecorder(DbWriteQueue queue) : IRoomObserver
             if (ranks == true) row.Rank = ordered.FindIndex(x => x.Score == s.Score) + 1;
         }
     }
+
+    private static string Clip(string s, int max) => s.Length <= max ? s : s[..max];
 }

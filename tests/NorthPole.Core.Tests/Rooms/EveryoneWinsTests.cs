@@ -150,4 +150,19 @@ public class EveryoneWinsTests
         Assert.Null(h.Room.Configure(h.P("Ann").Id, null, null, ending: Ending.Everyone));
         Assert.Equal(JsonValueKind.Null, Tv(h.Room).GetProperty("champion").ValueKind);
     }
+
+    [Fact]
+    public void The_awards_as_given_are_there_to_save_once_the_party_ends()
+    {
+        var h = Party(Ending.Everyone, "Ann", "Ben", "Cat");
+        Assert.Empty(h.Room.GivenAwards);
+        Assert.Null(h.Room.StartGame(h.P("Ann").Id));
+        PlayRound(h, new() { ["Ann"] = 60, ["Ben"] = 100, ["Cat"] = 60 });
+        Assert.Empty(h.Room.GivenAwards); // not until the end
+        h.Room.EndGame(h.P("Ann").Id);
+        var given = h.Room.GivenAwards;
+        Assert.Equal(h.Players.Select(p => p.Id), given.Select(a => a.PlayerId));
+        var tv = Tv(h.Room).GetProperty("awards").EnumerateArray().Select(a => a.GetProperty("title").GetString()).ToList();
+        Assert.Equal(tv, given.Select(a => a.Title));
+    }
 }

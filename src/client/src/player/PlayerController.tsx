@@ -5,7 +5,8 @@ import { Crowned } from '../components/Crowned'
 import { GAMES } from '../games'
 import { buzz } from '../lib/sound'
 import type { GameInfo, PlayerView } from '../lib/types'
-import { useWords } from '../lib/edition'
+import { useEdition, useWords } from '../lib/edition'
+import { PrintCertificate } from '../components/Certificate'
 import { useWakeLock } from '../lib/wakeLock'
 import { GuestPicker } from './GuestPicker'
 import { HeadElfLobby } from './HeadElfLobby'
@@ -171,6 +172,7 @@ function Finished({ view }: { view: PlayerView }) {
   const w = useWords()
   const r = view.you.rank
   const everyone = view.ending === 'everyone'
+  const edition = useEdition(view.edition)
   const line = everyone ? 'You earned an award! 🎉' : r === 1 ? w('place1') : r === 2 ? w('place2') : r === 3 ? w('place3') : 'What a party! 🎉'
   return (
     <section className="stack center">
@@ -182,6 +184,7 @@ function Finished({ view }: { view: PlayerView }) {
           <span className="award__icon" aria-hidden="true">{a.icon}</span>
           <span className="award__title">{a.title}</span>
           <span className="award__why">{a.why}</span>
+          {edition && <PrintCertificate cert={{ icon: a.icon, title: a.title, why: a.why, name: view.you.name, edition: edition.label, emoji: edition.emoji, year: new Date(view.serverNow).getFullYear() }} />}
         </div>
       ))}
       {/* Its points and averages would undo a no-losers party's hidden scores right at the end (#247); the record is on the home page. */}
