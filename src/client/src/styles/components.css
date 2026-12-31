@@ -234,7 +234,7 @@
 .note-toast--compact .note-toast__text { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .note-toast--compact strong { display: inline; margin-right: 0.35em; }
 .note-toast--compact .note-toast__close { width: 40px; height: 40px; margin: -0.35rem -0.5rem -0.35rem 0; }
-.note-toast strong { display: block; color: var(--cranberry); }
+.note-toast strong { display: block; color: var(--cranberry-on-paper); }
 .note-toast__anon { font-size: 1.8rem; }
 @keyframes toast-in { from { transform: translateY(-120%); } }
 

@@ -22,6 +22,11 @@
   --a1: var(--leaf); --a1-deep: var(--leaf-deep);
   --a2: var(--gilt); --a2-deep: var(--gilt-deep);
   --a3: var(--ice); --a3-deep: var(--ice-deep);
+  /* Text on each answer colour. The client replaces these with whichever of ink or white reads best on
+     the edition's colour (lib/edition.ts), so a light answer colour gets dark text (#270). */
+  --a0-ink: #fff; --a1-ink: #fff; --a2-ink: var(--ink); --a3-ink: var(--ink);
+  --on-cranberry: var(--frost);
+  --cranberry-on-paper: var(--cranberry);
 
   --font-display: 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
   --font-body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;

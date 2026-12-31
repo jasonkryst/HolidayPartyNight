@@ -101,7 +101,7 @@ Seven games were built, aiming for variety in *how* you play: speed (Reindeer Qu
 - **Per screen, TV only.** The main TV and each watch screen have their own setting. `<html data-daylight="on">` is set only while a TV stage is mounted, so phones and other pages never change.
 - **Colours stay the edition's own.** The colour tokens are roles, so daytime mode turns the text roles (frost, gilt, kraft, leaf) into dark shades of the edition's colours with `color-mix()`, and the few places that use them as a *fill* keep the original light colour (`--fill-*`). Fixed fallbacks cover browsers without `color-mix()`.
 - **WCAG AA is tested, not eyeballed.** `daylight.spec.ts` runs axe-core's colour-contrast rule on the lobby at every TV size and on every game's intro, round and end screen, in Christmas and Party Night, plus a negative control that proves the check fails on light text.
-- **Found along the way:** in the dark (evening) look, Party Night's light red and green tiles carry white text below AA. Daytime mode darkens those tiles a shade; the evening look is tracked in #270.
+- **Found along the way:** in the dark (evening) look, Party Night's light red and green tiles carried white text below AA. Fixed in #270 (below).
 
 ## Defending champion (Dec 30, 2026, issue #240)
 - **Whose title it is:** for each edition, the family's last party is the most recent finished one that ended before this room opened and that **at least 2 of tonight's phones** played (so a work party with one of you doesn't count, and tonight's earlier games don't either). Its winner is the champion only if they're here; an older win never stands in. A tie for first means no champion. The owner chose this over "last calendar year only" so year-round Party Night works too.
@@ -112,6 +112,11 @@ Seven games were built, aiming for variety in *how* you play: speed (Reindeer Qu
 - **Wake lock first, no service worker.** The owner chose the wake lock plus a manifest: Chrome and Edge install from the manifest alone, and leaving out a service worker avoids the classic stale-version bug. #63 stays open for the service worker, the update toast and a host-only install hint.
 - **When screens stay awake:** the TV (and watch screens) for as long as the party is open; phones from the first game to the podium, not in the lobby. `useWakeLock` asks again when the tab becomes visible, because browsers drop the lock on hide.
 - **Brand:** the installed app is "Holiday Party Night" ("Party Night" under the icon), with the ornament icon on the Christmas green. The page `<title>` is unchanged.
+
+## Evening contrast (Dec 30, 2026, issue #270)
+- **Text picks its colour from what it sits on.** When an edition loads, the client measures each answer colour and the cranberry tab colour (WCAG contrast) and sets `--a0-ink` … `--a3-ink` and `--on-cranberry` to the edition's ink or white, whichever reads better. A light colour (Party Night's `#ff6b6b` and `#06d6a0`) gets dark text; Christmas is unchanged. New editions are covered without anyone checking by eye.
+- **Cranberry lettering on kraft paper** (toasts, scrolls, Santa's letter, awards, ticker, phone bulletin) uses `--cranberry-on-paper`: the edition's cranberry if it reaches 4.5:1 on its paper colour, else its deep shade, else that shade darkened until it does.
+- **Tested on every screen, in both looks.** `daylight.spec.ts` plays every game in Christmas and Party Night and runs axe's colour-contrast rule on each TV screen by day and in the evening, plus a player's phone each round. That also caught two small phone issues (a faint "next…" placeholder in Sleigh Sort, and the news label on toasts).
 
 ## Out of scope for now
 Moderation of typed answers, multiple app instances. These are filed as GitHub issues for later.

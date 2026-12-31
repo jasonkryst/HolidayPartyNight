@@ -109,10 +109,10 @@
 .answer-grid .key { min-height: 30vw; max-height: 180px; font-size: var(--step-1); padding: 0.5em; flex-direction: column; text-align: center; }
 .answer-grid .key .shape { font-size: 1.6em; line-height: 1; }
 .answer-grid--text .key { min-height: 88px; font-size: var(--step-0); }
-.answer-0 { --key: var(--a0) !important; --key-deep: var(--a0-deep) !important; }
-.answer-1 { --key: var(--a1) !important; --key-deep: var(--a1-deep) !important; }
-.answer-2 { --key: var(--a2) !important; --key-deep: var(--a2-deep) !important; --key-ink: var(--ink) !important; }
-.answer-3 { --key: var(--a3) !important; --key-deep: var(--a3-deep) !important; --key-ink: var(--ink) !important; }
+.answer-0 { --key: var(--a0) !important; --key-deep: var(--a0-deep) !important; --key-ink: var(--a0-ink) !important; }
+.answer-1 { --key: var(--a1) !important; --key-deep: var(--a1-deep) !important; --key-ink: var(--a1-ink) !important; }
+.answer-2 { --key: var(--a2) !important; --key-deep: var(--a2-deep) !important; --key-ink: var(--a2-ink) !important; }
+.answer-3 { --key: var(--a3) !important; --key-deep: var(--a3-deep) !important; --key-ink: var(--a3-ink) !important; }
 .key.is-picked { outline: 5px solid var(--frost); outline-offset: 3px; }
 .key.is-dim { filter: grayscale(0.8) brightness(0.6); }
 .verdict { font-family: var(--font-display); font-weight: 800; font-size: var(--step-4); text-align: center; line-height: 1; }
@@ -146,10 +146,10 @@
 
 /* ------------------------------------------------------------ bulletins, bets, missions */
 .bulletin { display: grid; gap: 0.35rem; margin-top: 0.4rem; padding: 0.7rem 0.9rem; border-radius: var(--radius-m); background: var(--kraft); color: var(--pine-deep); text-align: left; }
-.bulletin__tab { justify-self: start; padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--cranberry); color: var(--frost); font-family: var(--font-display); font-weight: 800; font-size: 0.8rem; letter-spacing: 0.05em; }
-.bulletin__tab--live { background: #b3121f; }
+.bulletin__tab { justify-self: start; padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--cranberry); color: var(--on-cranberry); font-family: var(--font-display); font-weight: 800; font-size: 0.8rem; letter-spacing: 0.05em; }
+.bulletin__tab--live { background: #b3121f; color: #fff; }
 .bulletin__text { margin: 0; font-size: 0.95rem; line-height: 1.35; animation: rise 0.4s backwards; }
-.bulletin__text strong { color: var(--cranberry-deep); }
+.bulletin__text strong { color: var(--cranberry-on-paper); }
 .bulletin__from { opacity: 0.7; font-weight: 600; }
 .betcard { display: grid; gap: 0.6rem; width: 100%; padding: 0.9rem; border-radius: var(--radius-m); background: rgb(0 0 0 / 0.25); text-align: center; }
 .betcard h2 { margin: 0; font-size: var(--step-1); }
